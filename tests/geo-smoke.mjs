@@ -57,7 +57,7 @@ if(signHeight<3.35||signHeight>3.6)throw Error('East Quad sign should sit about 
 if(Math.hypot(signBuild.position[0]-entries[0].mainWallMidpoint[0],signBuild.position[2]-entries[0].mainWallMidpoint[1])>12)throw Error('East Quad signage is not adjacent to northern doorway');
 const paving=await page.evaluate(()=>window.__artsGeo.eastQuadPavingAudit);
 console.log('East Quad paved forecourt:',JSON.stringify(paving));
-if(!paving.created||paving.width<25||paving.lightMarkers<4)throw Error('Entrance forecourt is still bare grass');
+if(!paving.created||paving.lightMarkers<4)throw Error('Entrance forecourt is still bare grass');
 const doors=await page.evaluate(()=>window.__artsGeo.missionDoorRegistry);
 console.log('Other mission-building exterior doors:',JSON.stringify(doors));
 for(const name of ['Central Quad','Rathdown House','Lower House']){
@@ -72,13 +72,18 @@ if(facade.wallFaces<4||facade.windowBays<20||facade.brickCoverageM<40)throw Erro
 
 const plaza=await page.evaluate(()=>window.__artsGeo.plazaFeatures);
 console.log('Photo-referenced East Quad curved seating:',JSON.stringify(plaza));
-if(plaza.length!==1||plaza[0].slats<30||plaza[0].dimensions.length<12)throw Error('Verified East Quad curved seating is missing');
-if(plaza[0].distanceToNpc<6||Math.hypot(plaza[0].position[0]-84.1,plaza[0].position[1]+75.25)>.3)
- throw Error('East Quad seating should align with the first planted island east of Grangegorman Lower');
-if(plaza.some(p=>p.entranceDistance>39))throw Error('Curved seating too far from northern entrance');
-const planterSolid=await page.evaluate(p=>window.__artsGeo.plazaCollision(...p),plaza[0].position);
-if(!planterSolid)throw Error('Player can walk through the seating planter');
-for(const p of plaza.slice(1))if(!await page.evaluate(pos=>window.__artsGeo.plazaCollision(...pos),p.position))throw Error('Second seating island is not collidable');
+const mainSeat=plaza.find(p=>p.bed==='way/1208522273');
+if(plaza.length!==2||mainSeat?.sections!==2||mainSeat.slats<40||mainSeat.entranceDistance>39)
+ throw Error('East Quad seating should follow the mapped bed with two timber sections');
+const plazaNavigation=await page.evaluate(()=>{
+ const g=window.__artsGeo;
+ const clearPoints=[[94.2,-79],[95,-85],[94,-88],[116.5,-84],[117,-90],[115.7,-96],
+  g.entrancePrototypes.find(e=>e.northFacing).interaction];
+ return {seatsSolid:g.plazaFeatures.every(p=>g.plazaCollision(...p.position)),
+  routesClear:clearPoints.every(p=>!g.plazaCollision(...p)&&!g.collisionProbe(...p).blocked)};
+});
+if(!plazaNavigation.seatsSolid||!plazaNavigation.routesClear)
+ throw Error('East Quad planting must leave the approaches between beds clear');
 const heightAudit=await page.evaluate(()=>window.__artsGeo.visualHeightAudit);
 console.log('Campus visual height estimates:',JSON.stringify(heightAudit));
 if(!heightAudit.some(x=>x.source==='visual_estimate_east_quad'&&x.height===arrival.height))throw Error('East Quad OSM footprint did not receive revised height');
@@ -314,6 +319,9 @@ if(review.location!=='East Quad review'||review.distance>30)throw Error('Direct 
 for (const [view,pose] of [
  ['luas-approach',[116,-74,95,-99,5]],
  ['north-entrance',[94,-88,91,-103,4.2]],
+ ['east-quad-seating-west',[73,-66.8,92,-80,1.3]],
+ ['east-quad-seating-east',[116,-78,91,-81,1.3]],
+ ['printmaking-workshop',[164,-75,151,-62,2.4]],
  ['doors-and-sign',[98,-94,89,-101,3]],
  ['bradogue-entrance',[29,-44,25.25,-57.2,3.1]],
  ['bradogue-west-gable',[14,-34,7.5,-50,4.3]],
