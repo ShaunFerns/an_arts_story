@@ -125,7 +125,9 @@ function plantBed(scene,bed,heightAt,pavedArea,{trees,count,seed,name,winter=fal
  for(const [x,n,height,width] of trees)add(x,n,height,width,false);
  for(let i=0,added=0;i<count*12&&added<count;i++){
   const before=plants.length;
-  add(a+w*random(),b+d*random(),.24+.52*random(),.52+.64*random(),true);
+  const x=a+w*random(),n=b+d*random(),growth=random();
+  const height=winter?.12+.47*growth**2:.24+.52*growth;
+  add(x,n,height,.52+.64*random(),true);
   added+=plants.length-before;
  }
  addPlanting(scene,plants,name);
@@ -198,8 +200,10 @@ function addSeat(scene,heightAt,{id,edge,sections},entrance){
   scene.add(group);
  }
  const centre=curve.getPointAt(.48),position=[centre.x,centre.z];
- return {kind:'concrete_planting_edge_with_timber_seating',bed:id,position,sections:sections.length,slats,
-  entranceDistance:Math.hypot(position[0]-entrance.mainWallMidpoint[0],position[1]-entrance.mainWallMidpoint[1])};
+ return {edge:outline,info:{
+  kind:'concrete_planting_edge_with_timber_seating',bed:id,position,sections:sections.length,slats,
+  entranceDistance:Math.hypot(position[0]-entrance.mainWallMidpoint[0],position[1]-entrance.mainWallMidpoint[1]),
+ }};
 }
 
 const eastQuadBeds=[
@@ -220,8 +224,10 @@ export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea)
   const bed=features.find(f=>f.id===layout.id);
   if(!bed)continue;
   outlines.push(bed.coords);
-  plantBed(scene,bed,heightAt,pavedArea,{...layout,name:'East Quad · planted bed '+layout.id,seed:17+i*91,winter:true});
-  if(layout.edge)seating.push(addSeat(scene,heightAt,layout,entrance));
+  const seat=layout.edge?addSeat(scene,heightAt,layout,entrance):null;
+  if(seat)seating.push(seat.info);
+  plantBed(scene,bed,heightAt,pavedArea,{...layout,name:'East Quad · planted bed '+layout.id,seed:17+i*91,
+   winter:true,blocked:(x,n)=>seat?.edge.some(([a,b])=>Math.hypot(a-x,b-n)<.91)});
  }
  ribbon(scene,[[130.7,-84.4],[134.3,-85.6],[140.4,-87.5],[142.7,-88.5]],
   [[.04,.086],[.25,.47],[-.06,.47],[-.10,.086]],rust,heightAt,'East Quad · weathering steel garden edge');
