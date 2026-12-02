@@ -778,6 +778,9 @@ function buildEastQuadFacade(){
  const glassSpandrel=forecourtGlass.clone();
  glassSpandrel.color.setHex(0x263646);
  const forecourtFloors=[[.24,4.8],[5.48,13.58],[14.28,23.36]];
+ // Long wing, left to right as seen from the forecourt. The photographed
+ // middle band swaps glass and louvres within the brick bays.
+ const groundAndTopLouvres=[1,1,-1,-1,-1,-1,1];
  const detailBox=new THREE.BoxGeometry(1,1,1);
  const glassGeo=new THREE.BoxGeometry(.98,2.9,.055);
  const frameGeo=new THREE.BoxGeometry(1.13,3.04,.10);
@@ -912,12 +915,11 @@ function buildEastQuadFacade(){
    if(signWall)eastQuadFacadeAudit.signWallWindows={columns,bronzePanels:4,glassOn:'viewer’s right',upperRows:2};
   }
   if(leftWing||leftOuterWing){
-   const stacks=leftWing?8:4,spacing=(len-.8)/stacks;
+   const stacks=leftWing?groundAndTopLouvres.length:4,spacing=(len-.8)/stacks;
+   const glazingByBand=forecourtFloors.map(()=>[]);
    for(let i=0;i<stacks;i++){
     const x=(i+.5-stacks/2)*spacing;
-    const goldSide=i>=stacks-3||i%4===3?-1:1;
     const glazingWidth=spacing*.48,screenWidth=spacing*.29;
-    const glassX=x-goldSide*spacing*.16,screenX=x+goldSide*spacing*.25;
     for(const [row,[low,high]] of forecourtFloors.entries()){
      if(leftOuterWing&&row>0){
       for(const [sill,head] of row===1?[[5.65,9.25],[9.90,13.50]]:[[14.2,17.8],[18.45,22.05],[22.70,25.25]]){
@@ -925,6 +927,9 @@ function buildEastQuadFacade(){
       }
       continue;
      }
+     const goldSide=leftWing?groundAndTopLouvres[i]*(row===1?-1:1):i>=stacks-3?-1:1;
+     const glassX=x-goldSide*spacing*.16,screenX=x+goldSide*spacing*.25;
+     glazingByBand[row].push(glassX);
      framedGlass(glassX,glazingWidth,low,high,row>0);
      if(row===0)detail(glassX,(high+low)/2,.161,.046,high-low-.10,.025,frameMat);
      detail(screenX,(low+high)/2,.075,screenWidth,high-low,.088,goldScreen);
@@ -934,6 +939,7 @@ function buildEastQuadFacade(){
    if(leftWing){
     eastQuadFacadeAudit.forecourtWindowStacks=stacks;
     eastQuadFacadeAudit.forecourtWindowBands=forecourtFloors.length;
+    eastQuadFacadeAudit.forecourtGlazingByBand=glazingByBand;
    }
   }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;

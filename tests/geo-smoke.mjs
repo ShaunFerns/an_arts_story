@@ -70,6 +70,13 @@ if(facade.signWallWindows?.columns!==5||facade.signWallWindows.bronzePanels!==4|
  facade.signWallWindows.glassOn!=='viewer’s right')throw Error('East Quad’s first window row lost its bronze panels and right-hand glazing');
 if(facade.forecourtWindowBands!==3||facade.signWallWindows.upperRows!==2)
  throw Error('East Quad should have three window bands along the forecourt and two upper rows on the sign wall');
+const [groundBand,middleBand,topBand]=facade.forecourtGlazingByBand;
+if(groundBand.length!==7||groundBand.some((x,i)=>x!==topBand[i]||Math.abs(x-middleBand[i])<1)||
+ !(middleBand[0]>groundBand[0]&&middleBand[2]<groundBand[2]))
+ throw Error('East Quad glazing should switch sides within the photographed brick bays');
+const markers=await page.evaluate(()=>window.__artsGeo.street.boundaryMarkers);
+if(markers.length!==2||markers[0][0]<55||markers[1][0]>45)
+ throw Error('Expected the East Quad boundary marker and the plaque across the road');
 if(facade.wallFaces<4||facade.windowBays<20||facade.brickCoverageM<40)throw Error('East Quad still has untextured building sides');
 
 if(!facade.overhang||facade.overhang.clearance<4||facade.overhang?.depth<2||facade.overhang?.roofHeight<=arrival.height)

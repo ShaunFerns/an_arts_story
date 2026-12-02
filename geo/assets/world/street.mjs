@@ -77,6 +77,48 @@ function wayfindingLabel(irish,english,arrow='') {
  };
 }
 
+const campusNameIrish='GRÁINSEACH GHORMÁIN';
+const campusNameEnglish='GRANGEGORMAN';
+
+function addBoundaryMarkers(scene,features,heightAt){
+ function mount(name,point,tangent,width,height,depth,bottom,color,draw){
+  const [dx,dn]=tangent,span=Math.hypot(dx,dn);
+  const position=[point[0]+dn/span*.55,point[1]-dx/span*.55];
+  const marker=new THREE.Group();
+  marker.name=name;
+  marker.position.set(position[0],heightAt(...position)+bottom+height/2,-position[1]);
+  marker.rotation.y=Math.atan2(dn,dx);
+  const backing=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),finish(color));
+  backing.castShadow=true;
+  const text=new THREE.Mesh(new THREE.PlaneGeometry(width,height),symbolTexture(draw,512,512));
+  text.position.z=depth/2+.006;
+  marker.add(backing,text);
+  scene.add(marker);
+  return position;
+ }
+
+ // The upright marker caps the mapped East Quad boundary wall. Across
+ // the road, the landscape-format plaque sits at the ramp end of the wall.
+ const upright=features.find(f=>f.id==='way/1308293960').coords;
+ const opposite=features.find(f=>f.id==='way/1331021999').coords;
+ const forward=(a,b)=>b.map((v,i)=>v-a[i]);
+ const east=mount('East Quad · Grangegorman boundary pillar',upright[1],forward(...upright),.82,3.8,.34,1.05,0x928474,
+  (ctx,w,h)=>{
+   ctx.translate(w*.82,h*.94);
+   ctx.scale(h/w,w/h);
+   ctx.rotate(-Math.PI/2);
+   ctx.fillStyle='#fffcf0';ctx.font='bold 105px Arial';
+   ctx.fillText(campusNameIrish,0,0,w*.68);
+  });
+ const west=mount('Grangegorman · bilingual ramp plaque',interpolate(...opposite.slice(0,2),.09),
+  forward(opposite[1],opposite[0]),3.12,1.56,.14,.87,0x9b816c,(ctx,w,h)=>{
+   ctx.textAlign='center';ctx.fillStyle='#fff9eb';ctx.font='bold 43px Arial';
+   ctx.fillText(campusNameIrish,w/2,h*.67,w*.85);
+   ctx.fillText(campusNameEnglish,w/2,h*.81,w*.85);
+  });
+ return [east,west];
+}
+
 export function addCampusStreet(scene,features,heightAt) {
  const surface=grangegormanAsphalt(),paving=groundFinish('granite');
  const coords=[...campusStreetWays].flatMap((id,i)=>features.find(f=>f.id===id).coords.slice(i?1:0));
@@ -186,5 +228,6 @@ export function addCampusStreet(scene,features,heightAt) {
  sign(scene,heightAt,at(streetNorth,5.18),direction(streetNorth),[
   {width:1.69,height:.30,y:1.48,draw:wayfindingLabel('Gráinseach Ghormáin Íochtarach','Grangegorman Lower')},
  ],'Grangegorman Lower · bilingual street name');
- return {parking,signs:4,crossings:[-12,-68]};
+ const boundaryMarkers=addBoundaryMarkers(scene,features,heightAt);
+ return {parking,signs:4+boundaryMarkers.length,crossings:[-12,-68],boundaryMarkers};
 }
