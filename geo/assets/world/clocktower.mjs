@@ -15,6 +15,10 @@ const brick=material(0x805e50);
 const timber=material(0x454036);
 const iron=material(0x313431);
 const glass=material(0x435e64,.34);
+const chapelRender=material(0xc9c5b6);
+const chapelBase=material(0x979385);
+const chapelTrim=material(0xaba591);
+const chapelGlazing=material(0x37484e,.36);
 const sash=material(0x9d9c91);
 const copper=material(0x648f7e,.55);
 const dial=material(0x343733);
@@ -35,8 +39,8 @@ const rearSections=[
  {name:'Canted spine and former chapel',bounds:[-15,16,10.85,22.66],eaves:10.08,rise:1.96,axis:1,ridge:[.15,5.25]},
  {name:'Connecting corridor',bounds:[-12,4,22.66,31.20],eaves:9.48,rise:1.43,axis:1,ridge:[-3.55,5.95],gable:true},
  {name:'North return',bounds:[-12,31,31.20,43.45],eaves:9.65,rise:2.85,axis:0,ridge:[37.2,6.28],gable:true},
- {name:'East range',bounds:[-13,17,43.45,54.55],eaves:8.46,rise:1.25,axis:1,ridge:[-.20,10.1]},
- {name:'Low east service roofs',bounds:[-13,17,54.55,79],eaves:4.64,rise:.23,axis:0,ridge:[63,13.2],gable:true},
+ {name:'East range',bounds:[-13,17,43.45,64.45],eaves:9.35,rise:1.65,axis:1,ridge:[-.20,10.1]},
+ {name:'Low east service roofs',bounds:[-13,17,64.45,79],eaves:4.64,rise:.23,axis:0,ridge:[71.7,7.3],gable:true},
 ];
 const split=(polygon,plane)=>{
  const part=[];
@@ -217,7 +221,8 @@ export function addClockTower(scene,feature,heightAt,masonry) {
       Math.abs(other.bounds[atCut===near?3:2]-atCut)<1e-5&&
       (a[0]+b[0])/2>other.bounds[0]&&(a[0]+b[0])/2<other.bounds[1]);
      const bottom=adjacent?Math.min(region.eaves,adjacent.eaves)-.025:region.eaves-.025;
-     quad([a[0],a[1],bottom],[b[0],b[1],bottom],v(b),v(a),masonry);
+     const paleEdge=perimeter&&Math.max(a[0],b[0])<-9&&near>=31.20&&far<=64.45;
+     quad([a[0],a[1],bottom],[b[0],b[1],bottom],v(b),v(a),paleEdge?chapelRender:masonry);
     }
    }
   }
@@ -275,6 +280,28 @@ export function addClockTower(scene,feature,heightAt,masonry) {
   for(const s of [-.35,0,.35])block(u+s,d,eaves+1.62,.21,.21,.37,brick);
  }
 
+ // The later site photographs show pale render and three paired lancets
+ // on the long south-facing rear wall, next to the lower workshop range.
+ let chapelLancets=0;
+ function lancet(x,z,normalU,normalD,angle) {
+  chapelLancets++;
+  function pointed(scale,y,offset,finish){
+   const shape=new THREE.Shape();
+   shape.moveTo(-.92,-1.47);shape.lineTo(.92,-1.47);shape.lineTo(.92,.44);
+   shape.quadraticCurveTo(.83,1.10,0,1.66);
+   shape.quadraticCurveTo(-.83,1.10,-.92,.44);shape.closePath();
+   const surface=finish.clone();surface.side=THREE.DoubleSide;
+   const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),surface);
+   mesh.position.set(-x-normalU*offset,y,-z-normalD*offset);
+   mesh.rotation.y=angle;mesh.scale.setScalar(scale);group.add(mesh);
+  }
+  pointed(1,6.14,.043,chapelTrim);
+  pointed(.86,6.14,.059,chapelGlazing);
+  block(x+normalU*.083,z+normalD*.083,5.91,.083,.061,2.24,chapelTrim,angle);
+  block(x+normalU*.085,z+normalD*.085,6.52,1.46,.054,.072,chapelTrim,angle);
+  block(x+normalU*.085,z+normalD*.085,4.61,1.96,.21,.115,chapelTrim,angle);
+ }
+
  // Remaining sides retain the mapped boundary, including the two rear courts.
  const courtyardRoof=(u,d)=>rearSections.find(({bounds:[lo,hi,near,far]})=>
   u>=lo&&u<=hi&&d>=near&&d<=far);
@@ -286,13 +313,33 @@ export function addClockTower(scene,feature,heightAt,masonry) {
   const section=courtyardRoof(u,d);
   const h=section?.eaves??frontEaves;
   const floor=Math.min(-.12,...[a,b].map(p=>heightAt(...worldPoint(...p))-group.position.y-.08));
-  quad([a[0],a[1],floor],[b[0],b[1],floor],[b[0],b[1],h],[a[0],a[1],h],masonry);
-  const bays=Math.round(len/4.4);
   const n1=-dd/len,n2=du/len;
   const angle=Math.atan2(-dd,du);
+  const southRear=u<-9&&d>29&&d<64.45&&n1<-.9;
+  const chapel=southRear&&section===rearSections[3];
+  const face=(low,high,finish)=>quad([a[0],a[1],low],[b[0],b[1],low],[b[0],b[1],high],[a[0],a[1],high],finish);
+  if(southRear){
+   face(floor,chapel?2.45:3.58,chapel?chapelBase:masonry);
+   face(chapel?2.45:3.58,h,chapelRender);
+   if(chapel){
+    block(u+n1*.085,d+n2*.085,h+.025,len,.23,.13,slate,angle);
+    block(u+n1*.046,d+n2*.046,2.46,len,.12,.125,chapelTrim,angle);
+    for(const depth of [50.3,55.25,60.15]){
+     const t=(depth-a[1])/dd;
+     if(t<=0||t>=1)continue;
+     const x=a[0]+t*du;
+     lancet(x,depth,n1,n2,angle);
+     block(x+n1*.056,depth+n2*.056,1.42,1.39,.12,1.44,chapelTrim,angle);
+     block(x+n1*.131,depth+n2*.131,1.42,1.23,.045,1.28,glass,angle);
+     block(x+n1*.157,depth+n2*.157,1.43,1.20,.04,.063,chapelTrim,angle);
+    }
+    return;
+   }
+  }else face(floor,h,masonry);
+  const bays=Math.round(len/4.4);
   for(let j=0;j<bays;j++){
    const t=(j+.5)/bays,x=a[0]+t*du+n1*.08,z=a[1]+t*dd+n2*.08;
-   for(const y of h>8?[1.67,4.5,7.36]:h>6?[1.62,4.42]:[1.72]){
+   for(const y of southRear?[1.62,4.25]:h>8?[1.67,4.5,7.36]:h>6?[1.62,4.42]:[1.72]){
     if(section===rearSections[0]&&y===7.36&&d>13){
      const pointed=new THREE.Shape();
      pointed.moveTo(-.51,-.86);pointed.lineTo(.51,-.86);pointed.lineTo(.51,.23);
@@ -314,7 +361,7 @@ export function addClockTower(scene,feature,heightAt,masonry) {
    }
   }
  }
- const depthBreaks=[10.85,22.66,31.20,43.45,54.55];
+ const depthBreaks=rearSections.map(({bounds})=>bounds[2]);
  for(const [i,a] of outline.entries()){
   const b=outline[(i+1)%outline.length];
   // The long west-facing strips and their short returns are defined above.
@@ -345,6 +392,6 @@ export function addClockTower(scene,feature,heightAt,masonry) {
  return {id:feature.id,name:feature.name,palette:'heritage',wallMaterial:'clockStone',
   windowCount:wings.reduce((total,{bays})=>total+bays.length*3,0)-3,streetBays:wings.map(wing=>wing.bays.length),storeys:3,
   front:worldPoint(0,0),tower:worldPoint(0,towerD),streetNormal:east.map(x=>-x),
-  rearSections:rearSections.map(s=>s.name),
+  rearSections:rearSections.map(s=>s.name),chapelLancets,
   roof:{profile:'hip',eaves:frontEaves,ridge:frontEaves+2.65,cupola:true}};
 }

@@ -667,7 +667,7 @@ function createEastQuadEntry(north=true){
  const info={name:north?'East Quad northern main entrance (photo-referenced)':'East Quad secondary entry (provisional)',face:[seg.a,seg.b],width:6.65,
   mainWallMidpoint:[cx,cn],position:[group.position.x,-group.position.z],
   interaction:north?m.position:(target||m.position),northFacing:north,provisional:true,doorComposition:north?'northern glazed atrium, side doors and revolving entrance':'secondary glazed door / revolving door / glazed door',sourcePhoto:north?'https://www.ste.ie/east-quad-grangegorman-ahr-architects':null,
-  wallLength:seg.length,distanceFromOriginalApproach:seg.distance,
+  source:feature.id,wallLength:seg.length,distanceFromOriginalApproach:seg.distance,
   sign:null};
  entryPrototypes.push(info);
  return info;
@@ -878,6 +878,7 @@ function buildEastQuadFacade(){
       continue;
      }
      framedGlass(glassX,glazingWidth,low,high,row>0);
+     if(row===0)detail(glassX,(high+low)/2,.161,.046,high-low-.10,.025,frameMat);
      detail(screenX,(low+high)/2,.075,screenWidth,high-low,.088,goldScreen);
     }
    }

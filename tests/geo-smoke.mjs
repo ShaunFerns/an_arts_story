@@ -57,7 +57,7 @@ if(signHeight<3.35||signHeight>3.6)throw Error('East Quad sign should sit about 
 if(Math.hypot(signBuild.position[0]-entries[0].mainWallMidpoint[0],signBuild.position[2]-entries[0].mainWallMidpoint[1])>12)throw Error('East Quad signage is not adjacent to northern doorway');
 const paving=await page.evaluate(()=>window.__artsGeo.eastQuadPavingAudit);
 console.log('East Quad paved forecourt:',JSON.stringify(paving));
-if(!paving.created||paving.lightMarkers<4)throw Error('Entrance forecourt is still bare grass');
+if(!paving.created||paving.lightMarkers<4||paving.ingroundLights<20)throw Error('East Quad forecourt paving or lighting is missing');
 const doors=await page.evaluate(()=>window.__artsGeo.missionDoorRegistry);
 console.log('Other mission-building exterior doors:',JSON.stringify(doors));
 for(const name of ['Central Quad','Rathdown House','Lower House']){

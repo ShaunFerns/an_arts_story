@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ribbon} from './exterior.mjs';
+import {groundFinish} from './surfaces.mjs';
 
 const bark=new THREE.MeshStandardMaterial({color:0x645042,roughness:1});
 const foliage=new THREE.MeshStandardMaterial({roughness:.93,side:THREE.DoubleSide});
@@ -217,8 +218,41 @@ const eastQuadBeds=[
 ];
 export const eastQuadBedIds=new Set(eastQuadBeds.map(bed=>bed.id));
 
+function addEastQuadIngroundLights(scene,footprint,entrance,heightAt){
+ const [right,left]=entrance.face;
+ const rightIndex=footprint.indexOf(right),leftIndex=footprint.indexOf(left);
+ const runs=[
+  [footprint[leftIndex+1],footprint[leftIndex+2],16],
+  [footprint[rightIndex-2],footprint[rightIndex-1],10],
+ ];
+ const bezel=finish(0x807d72);
+ const diffuser=new THREE.MeshStandardMaterial({color:0xe9e0ca,emissive:0xffe6bc,emissiveIntensity:.42,roughness:.65});
+ let total=0;
+ for(const [a,b,count] of runs){
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const dx=(b[0]-a[0])/span,dn=(b[1]-a[1])/span;
+  for(let i=0;i<count;i++){
+   const along=(i+.5)*span/count;
+   const x=a[0]+along*dx-dn*.80,n=a[1]+along*dn+dx*.80;
+   const y=heightAt(x,n)+.105;
+   const length=i%2===0?.85:1.55;
+   const rim=addBlock(scene,bezel,x,y,-n,length+.045,.035,.086);
+   const lens=addBlock(scene,diffuser,x,y+.015,-n,length,.012,.057);
+   rim.rotation.y=lens.rotation.y=Math.atan2(dn,dx);
+   rim.castShadow=lens.castShadow=false;
+   total++;
+  }
+ }
+ return total;
+}
+
 export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea){
  addPaving(pavedArea);
+ const footprint=features.find(f=>f.id===entrance.source)?.coords;
+ const ingroundLights=footprint?addEastQuadIngroundLights(scene,footprint,entrance,heightAt):0;
+ // Larger stone flags fill the recessed doorway before meeting the banded paving.
+ pavedArea([[87.82,-90.68],[96.14,-91.22],[96.14,-103.31],[95.73,-105.19],[86.34,-104.01]],
+  groundFinish('granite'),.118,'East Quad · stone entrance apron',3);
  const seating=[],outlines=[];
  for(const [i,layout] of eastQuadBeds.entries()){
   const bed=features.find(f=>f.id===layout.id);
@@ -245,7 +279,7 @@ export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea)
    scene.add(mesh);
   }
  }
- return {paving:{created:true,lightMarkers:poles.length},seating,
+ return {paving:{created:true,lightMarkers:poles.length,ingroundLights},seating,
   blocks:(x,n)=>outlines.some(poly=>contains(poly,x,n))};
 }
 

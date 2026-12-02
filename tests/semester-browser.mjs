@@ -91,6 +91,7 @@ try {
   const clock=audit.facades.find(f=>f.id==='way/516824969');
   assert.deepEqual(clock.streetBays,[6,5,6]);
   assert.equal(clock.storeys,3);
+  assert.equal(clock.chapelLancets,3);
   assert(clock.roof.cupola&&clock.streetNormal[0]<-.9&&clock.tower[0]>clock.front[0]);
   assert.deepEqual(clock.rearSections,[
     'Canted spine and former chapel','Connecting corridor','North return','East range','Low east service roofs',
