@@ -72,10 +72,15 @@ if(facade.forecourtWindowBands!==3||facade.signWallWindows.upperRows!==2)
  throw Error('East Quad should have three window bands along the forecourt and two upper rows on the sign wall');
 if(facade.wallFaces<4||facade.windowBays<20||facade.brickCoverageM<40)throw Error('East Quad still has untextured building sides');
 
+if(!facade.overhang||facade.overhang.clearance<4||facade.overhang?.depth<2||facade.overhang?.roofHeight<=arrival.height)
+ throw Error('East Quad should step up at its end wing and have a covered walk under it');
+if(!await page.evaluate(()=>!window.__artsGeo.collisionProbe(141,-107).blocked&&window.__artsGeo.collisionProbe(141,-110).blocked))
+ throw Error('The covered walk should be passable up to the recessed wall');
+
 const plaza=await page.evaluate(()=>window.__artsGeo.plazaFeatures);
 console.log('Photo-referenced East Quad curved seating:',JSON.stringify(plaza));
 const mainSeat=plaza.find(p=>p.bed==='way/1208522273');
-if(plaza.length!==2||mainSeat?.sections!==2||mainSeat.slats<40||mainSeat.entranceDistance>39)
+if(plaza.length!==2||!plaza.some(p=>p.entranceFacingSeat)||mainSeat?.sections!==2||mainSeat.slats<40||mainSeat.entranceDistance>39)
  throw Error('East Quad seating should follow the mapped bed with two timber sections');
 const plazaNavigation=await page.evaluate(()=>{
  const g=window.__artsGeo;

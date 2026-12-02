@@ -26,6 +26,7 @@ const vector=(x,y,z)=>new THREE.Vector3(x,y,z);
 const vertical=vector(0,1,0);
 const hues=[0x354923,0x47602d,0x586b33,0x6a7337,0x788443,0x72613a].map(c=>new THREE.Color(c));
 const shrubHues=[0x454d2f,0x59623b,0x62623c,0x77704b,0x9a895b].map(c=>new THREE.Color(c));
+const dryPlantHues=[0x88754b,0x94835a,0x756841,0x5e653e].map(c=>new THREE.Color(c));
 
 export function addPlanting(parent,plants,name) {
  const branches=[],leaves=[];
@@ -48,12 +49,21 @@ export function addPlanting(parent,plants,name) {
   const random=generator(seed),ground=vector(x,y,z);
   if(shrub){
    const spread=width/2;
+   if(shrub==='grasses'){
+    for(let i=0;i<18;i++){
+     const angle=i*2.39996,reach=spread*(.24+random()*.82);
+     const tip=ground.clone().add(vector(Math.cos(angle)*reach,height*(.64+random()*.42),Math.sin(angle)*reach));
+     branch(ground,tip,.005);
+     spray(tip,spread*.10,height*.19,2,dryPlantHues,random);
+    }
+    continue;
+   }
    for(let i=0;i<5;i++){
     const angle=random()*Math.PI*2,span=spread*(.18+random()*.5);
     const tip=ground.clone().add(vector(Math.cos(angle)*span,height*(.57+random()*.37),Math.sin(angle)*span));
     branch(ground,tip,.013);
-    spray(tip,spread*.54,spread*.63,23,shrubHues,random);
-    spray(ground.clone().lerp(tip,.57),spread*.45,spread*.6,12,shrubHues,random);
+    spray(tip,spread*.54,spread*(winter?.41:.63),23,shrubHues,random);
+    spray(ground.clone().lerp(tip,.57),spread*.45,spread*(winter?.40:.6),12,shrubHues,random);
    }
    continue;
   }
@@ -98,9 +108,29 @@ export function addPlanting(parent,plants,name) {
 }
 
 const finish=(color)=>new THREE.MeshStandardMaterial({color,roughness:.94});
-const soil=finish(0x514537),stone=finish(0x9a978a),seatConcrete=finish(0x56595a);
+const soil=finish(0x514537),stone=finish(0x9a978a),seatConcrete=finish(0x62615b);
 const rust=finish(0x774f3c),poleMetal=finish(0x343d46),lampGlass=finish(0xc0caca);
 const seatTimber=[0x756c57,0x645d4e,0x6c6654].map(finish);
+let winterGround;
+function winterGroundFinish(){
+ if(winterGround)return winterGround;
+ const canvas=document.createElement('canvas');
+ canvas.width=128;canvas.height=128;
+ const ctx=canvas.getContext('2d'),random=generator(314);
+ const tones=['#4a462e','#504a32','#5b5837','#625e39','#5f6039','#44482e'];
+ ctx.fillStyle=tones[0];ctx.fillRect(0,0,128,128);
+ for(let i=0;i<2000;i++){
+  ctx.fillStyle=tones[Math.floor(random()*tones.length)];
+  ctx.fillRect(Math.floor(random()*128),Math.floor(random()*128),1+random()*5,1+random()*3);
+ }
+ const map=new THREE.CanvasTexture(canvas);
+ map.colorSpace=THREE.SRGBColorSpace;
+ map.wrapS=map.wrapT=THREE.RepeatWrapping;
+ map.repeat.set(.70,.70);
+ winterGround=new THREE.MeshStandardMaterial({map,roughness:.98});
+ return winterGround;
+}
+
 
 function contains(poly,x,n){
  return poly.reduce((hit,[a,b],i)=>{
@@ -111,7 +141,7 @@ function contains(poly,x,n){
 
 function plantBed(scene,bed,heightAt,pavedArea,{trees,count,seed,name,winter=false,level=.125,blocked=()=>false}){
  const poly=bed.coords;
- pavedArea(poly,soil,level,name+' soil',winter?2:0);
+ pavedArea(poly,winter?winterGroundFinish():soil,level,name+' soil',winter?2:0);
  ribbon(scene,poly,[[.075,level-.06],[.075,level+.035],[-.075,level+.035],[-.075,level-.06]],
   stone,heightAt,name+' edge');
  const east=poly.map(p=>p[0]),north=poly.map(p=>p[1]);
@@ -128,7 +158,8 @@ function plantBed(scene,bed,heightAt,pavedArea,{trees,count,seed,name,winter=fal
   const before=plants.length;
   const x=a+w*random(),n=b+d*random(),growth=random();
   const height=winter?.12+.47*growth**2:.24+.52*growth;
-  add(x,n,height,.52+.64*random(),true);
+  const grass=winter&&growth>.70;
+  add(x,n,height,grass?.45+.32*random():.52+.64*random(),grass?'grasses':true);
   added+=plants.length-before;
  }
  addPlanting(scene,plants,name);
@@ -208,13 +239,15 @@ function addSeat(scene,heightAt,{id,edge,sections},entrance){
 }
 
 const eastQuadBeds=[
-  {id:'way/1208522273',trees:[[82,-74.7,5.5,2.4],[87.6,-77.2,5,2.1]],count:42,
+  {id:'way/1208522273',trees:[[82,-74.7,5.5,2.4],[87.6,-77.2,5,2.1]],count:51,
    edge:[[78.8,-71],[81,-71.7],[85.5,-73],[89.1,-74.1],[91.4,-74.6],[92.3,-75.6],[92.1,-77]],
    sections:[[.12,.33],[.38,.61]]},
-  {id:'way/1208522270',trees:[[102.5,-83.6,5.9,2.6],[107.3,-82.4,5,2.2]],count:46,
-   edge:[[98.2,-77.6],[100,-76.9],[104.2,-78.2],[108.4,-79.7]],sections:[[.24,.49]]},
-  {id:'way/1208522272',trees:[[126.1,-94.8,11.6,8.5],[134.7,-94.2,10.5,7.3],[139,-93,5.5,2.8]],count:64},
-  {id:'way/1208522271',trees:[[149,-95.5,5.1,2.4]],count:24},
+  {id:'way/1208522270',trees:[[102.5,-83.6,5.9,2.6],[107.3,-82.4,5,2.2]],count:59,
+   edge:[[98.2,-77.6],[100,-76.9],[104.2,-78.2],[108.4,-79.7]],sections:[[.24,.49]],
+   returnEdge:[[109.2,-86.91],[106.5,-89.12],[105.2,-89.86],[103.2,-88.85],
+    [101,-87.77],[98.6,-86.59],[97.25,-85.35]]},
+  {id:'way/1208522272',trees:[[126.1,-94.8,11.6,8.5],[134.7,-94.2,10.5,7.3],[139,-93,5.5,2.8]],count:80},
+  {id:'way/1208522271',trees:[[149,-95.5,5.1,2.4]],count:30},
 ];
 export const eastQuadBedIds=new Set(eastQuadBeds.map(bed=>bed.id));
 
@@ -259,9 +292,12 @@ export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea)
   if(!bed)continue;
   outlines.push(bed.coords);
   const seat=layout.edge?addSeat(scene,heightAt,layout,entrance):null;
-  if(seat)seating.push(seat.info);
+  const insideSeat=layout.returnEdge?addSeat(scene,heightAt,{...layout,edge:layout.returnEdge,
+   sections:[[.28,.55]]},entrance):null;
+  if(seat)seating.push(insideSeat?{...seat.info,entranceFacingSeat:insideSeat.info.position}:seat.info);
+  const benchEdge=[...(seat?.edge??[]),...(insideSeat?.edge??[])];
   plantBed(scene,bed,heightAt,pavedArea,{...layout,name:'East Quad · planted bed '+layout.id,seed:17+i*91,
-   winter:true,blocked:(x,n)=>seat?.edge.some(([a,b])=>Math.hypot(a-x,b-n)<.91)});
+   winter:true,blocked:(x,n)=>benchEdge.some(([a,b])=>Math.hypot(a-x,b-n)<.91)});
  }
  ribbon(scene,[[130.7,-84.4],[134.3,-85.6],[140.4,-87.5],[142.7,-88.5]],
   [[.04,.086],[.25,.47],[-.06,.47],[-.10,.086]],rust,heightAt,'East Quad · weathering steel garden edge');

@@ -82,6 +82,16 @@ const terrainModel={
   siteReference:'https://github.com/ShaunFerns/an_arts_story/blob/main/docs/terrain-elevation-provisional-model.md'
 };
 const eastFeature=zone.find(f=>f.kind==='building'&&(f.id==='way/810540713'||/east quad/i.test(f.name||'')));
+// The projecting end block follows the mapped upper footprint. Its glazed
+// ground level sits back under the canopy, leaving a covered walking strip.
+const eastQuadCanopy={face:14,soffit:4.85,depth:2.45,roof:26.3};
+const eastQuadGround=eastFeature?.coords.map((point,index,outline)=>{
+ const end=eastQuadCanopy.face;
+ if(index!==end-1&&index!==end)return point;
+ const a=outline[end-1],b=outline[end],dx=b[0]-a[0],dn=b[1]-a[1],span=Math.hypot(dx,dn);
+ return [point[0]+dn/span*eastQuadCanopy.depth,point[1]-dx/span*eastQuadCanopy.depth];
+});
+
 const tramFeature=zone.find(f=>f.kind==='poi'&&/^Broadstone - University$/i.test(f.name||''))
   ||zone.find(f=>/Broadstone - University/i.test(f.name||'')&&f.tags?.railway==='tram_stop');
 if(!eastFeature||!tramFeature)throw Error('The verified OSM Luas and East Quad anchors are required for terrain');
@@ -261,6 +271,27 @@ function visualBuildingHeight(f){
  return {height,source};
 }
 const visualHeightAudit=[], facadeBuildings=[];
+function addEastQuadMass(outline){
+ const wall=mat(0x887768),roof=23.8;
+ polygonMesh(eastQuadGround,eastQuadCanopy.soffit,wall);
+ polygonMesh(outline,roof-eastQuadCanopy.soffit,wall,'building',eastQuadCanopy.soffit);
+ // Extend each wing up to its own parapet, with a lower roof over the atrium.
+ const points=outline.slice(0,-1);
+ function clipX(poly,edge,keepEast){
+  return poly.flatMap((a,i)=>{
+   const b=poly[(i+1)%poly.length],inside=p=>keepEast?p[0]>=edge:p[0]<=edge;
+   if(inside(a)===inside(b))return inside(a)?[a]:[];
+   const crossing=[edge,a[1]+(b[1]-a[1])*(edge-a[0])/(b[0]-a[0])];
+   return inside(a)?[a,crossing]:[crossing];
+  });
+ }
+ for(const [footprint,top] of [
+  [clipX(points,87.8,false),24.5],
+  [clipX(clipX(points,95.8,true),131.8,false),24.5],
+  [clipX(points,131.8,true),eastQuadCanopy.roof],
+ ])polygonMesh([...footprint,footprint[0]],top-roof,wall,'building',roof);
+}
+
 const retainedStoneSites=zone.filter(f=>f.kind==='building'&&buildingPalette(f)==='heritage'&&
  buildingDesign(f,'heritage',8).stone)
  .map(f=>({centre:midpoint(f.coords),material:shellMaterial('heritage',f,8)}));
@@ -354,9 +385,10 @@ for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MA
   counts.building++;
   continue;
  }
+ if(f===eastFeature){addEastQuadMass(f.coords);counts.building++;continue;}
  if(f.id===clockTowerId||f.id===saintLaurenceId){counts.building++;continue;}
- const mesh=polygonMesh(f.coords,design.eaves,f.id==='way/810540713'?mat(0x77736d):shellMaterial(palette,f,height), 'building',f.id==='way/281880562'?4.15:0);
- if(mesh&&f.id!=='way/810540713'&&(dist<186||palette!=='context')&&dist<430)
+ const mesh=polygonMesh(f.coords,design.eaves,shellMaterial(palette,f,height), 'building',f.id==='way/281880562'?4.15:0);
+ if(mesh&&(dist<186||palette!=='context')&&dist<430)
   facadeBuildings.push({feature:f,height,base:mesh.base,palette,design});
  if(mesh)counts.building++;
 }
@@ -518,7 +550,7 @@ pavedArea([[23.37,-56.43],[27.05,-57.91],[31.22,-57.19],[32.04,-54.22],
  [27.04,-53.36],[23.44,-54.81]],groundFinish('setts'),.076,'Bradogue · east gable approach');
 pavedArea([[5.65,-49.26],[9.32,-50.72],[8.91,-47.89],[5.58,-45.19],
  [3.8,-46.50],[4.76,-48.89]],groundFinish('setts'),.076,'Bradogue · west gable approach');
-const collision=makeCollisionWorld([...zone,...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18});
+const collision=makeCollisionWorld([...zone.map(f=>f===eastFeature?{...f,coords:eastQuadGround}:f),...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18});
 
 // East Quad exterior entry prototype: source-faithful footprint, provisional
 // door composition informed by the user's observation (door / revolving / door).
@@ -744,7 +776,7 @@ function buildEastQuadFacade(){
   color:0x749bb5,roughness:.19,metalness:.16,clearcoat:.32,
  });
  const glassSpandrel=forecourtGlass.clone();
- glassSpandrel.color.setHex(0x4a6686);
+ glassSpandrel.color.setHex(0x263646);
  const forecourtFloors=[[.24,4.8],[5.48,13.58],[14.28,23.36]];
  const detailBox=new THREE.BoxGeometry(1,1,1);
  const glassGeo=new THREE.BoxGeometry(.98,2.9,.055);
@@ -767,26 +799,40 @@ function buildEastQuadFacade(){
   const leftWing=i===leftWingFace;
   const leftOuterWing=i===leftWingFace+2;
   const wall=new THREE.Group();wall.position.set(cx+ox*.095,base,-cn-on*.095);wall.rotation.y=ang;
-  function surface(width,height,x,y){
+  let lowerWall=wall,lowerLength=len;
+  const wallHeight=main?23.8:leftOuterWing||i===leftWingFace+1?eastQuadCanopy.roof:buildingHeight;
+  const recessed=i>=eastQuadCanopy.face-1&&i<=eastQuadCanopy.face+1;
+  if(recessed){
+   const [ga,gb]=[eastQuadGround[i-1],eastQuadGround[i]];
+   const [gx,gn]=eastQuadOutward(ga,gb);
+   lowerLength=Math.hypot(gb[0]-ga[0],gb[1]-ga[1]);
+   lowerWall=new THREE.Group();
+   lowerWall.position.set((ga[0]+gb[0])/2+gx*.095,base,-(ga[1]+gb[1])/2-gn*.095);
+   lowerWall.rotation.y=Math.atan2(gx,-gn);
+   scene.add(lowerWall);
+  }
+  function surface(width,height,x,y,parent=wall){
    const map=bricks.clone();
    map.repeat.set(width/2.36,height/2.36);
    map.needsUpdate=true;
    const face=new THREE.Mesh(new THREE.PlaneGeometry(width,height),
      new THREE.MeshStandardMaterial({map,roughness:.92}));
-   face.position.set(x,y,0);face.receiveShadow=true;wall.add(face);
+   face.position.set(x,y,0);face.receiveShadow=true;parent.add(face);
    return face;
   }
   if(main){
    const {width:opening,height:top}=eastQuadAtrium,sideWidth=(len-opening)/2;
-   surface(len,buildingHeight-top,0,(buildingHeight+top)/2);
+   surface(len,wallHeight-top,0,(wallHeight+top)/2);
    if(sideWidth>0)for(const side of [-1,1])surface(sideWidth,top,side*(opening+sideWidth)/2,top/2);
   }else{
-   const face=surface(len,buildingHeight,0,buildingHeight/2);
+   const low=recessed?eastQuadCanopy.soffit:0;
+   const face=surface(len,wallHeight-low,0,(wallHeight+low)/2);
+   if(recessed)surface(lowerLength,low,0,low/2,lowerWall);
    if(signWall)face.name='EastQuadRightSignBrickWall';
   }
   eastQuadFacadeAudit.brickCoverageM+=len;
   const band=new THREE.Mesh(new THREE.BoxGeometry(len,.16,.16),bronzeMat);
-  band.position.set(0,buildingHeight-.28,.10);wall.add(band);
+  band.position.set(0,wallHeight-.28,.10);wall.add(band);
   if(signWall){
    // World points on the existing return, measured from the atrium corner.
    // Plane +Z and the UV winding both face the plaza.
@@ -810,7 +856,7 @@ function buildEastQuadFacade(){
   function detail(x,y,z,width,height,depth,material){
    const mesh=new THREE.Mesh(detailBox,material);
    mesh.position.set(x,y,z);mesh.scale.set(width,height,depth);
-   mesh.receiveShadow=true;wall.add(mesh);
+   mesh.receiveShadow=true;(y<eastQuadCanopy.soffit?lowerWall:wall).add(mesh);
   }
   function framedGlass(x,width,low,high,tall=false,material=forecourtGlass){
    const y=(low+high)/2,height=high-low;
@@ -869,12 +915,14 @@ function buildEastQuadFacade(){
    const stacks=leftWing?8:4,spacing=(len-.8)/stacks;
    for(let i=0;i<stacks;i++){
     const x=(i+.5-stacks/2)*spacing;
-    const goldSide=i%4===3?-1:1;
+    const goldSide=i>=stacks-3||i%4===3?-1:1;
     const glazingWidth=spacing*.48,screenWidth=spacing*.29;
     const glassX=x-goldSide*spacing*.16,screenX=x+goldSide*spacing*.25;
     for(const [row,[low,high]] of forecourtFloors.entries()){
      if(leftOuterWing&&row>0){
-      if(row===2||i%2===0)slot(x,spacing*.40,row===1?10:17.2,row===1?14:22.8);
+      for(const [sill,head] of row===1?[[5.65,9.25],[9.90,13.50]]:[[14.2,17.8],[18.45,22.05],[22.70,25.25]]){
+       if(i!==1||row===2)slot(x,spacing*.37,sill,head);
+      }
       continue;
      }
      framedGlass(glassX,glazingWidth,low,high,row>0);
@@ -882,6 +930,7 @@ function buildEastQuadFacade(){
      detail(screenX,(low+high)/2,.075,screenWidth,high-low,.088,goldScreen);
     }
    }
+   if(leftOuterWing)eastQuadFacadeAudit.overhang={depth:eastQuadCanopy.depth,clearance:eastQuadCanopy.soffit,roofHeight:wallHeight};
    if(leftWing){
     eastQuadFacadeAudit.forecourtWindowStacks=stacks;
     eastQuadFacadeAudit.forecourtWindowBands=forecourtFloors.length;
@@ -889,12 +938,16 @@ function buildEastQuadFacade(){
   }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;
   if(main||signWall||cornerWall||leftWing||leftOuterWing||len<2.1)continue;
+  if(recessed&&lowerLength>3.1){
+   const lowerBays=Math.floor(lowerLength/3.75);
+   for(let j=0;j<lowerBays;j++)framedGlass((j+.5-lowerBays/2)*lowerLength/lowerBays,1.30,.42,3.8);
+  }
   const spacing=3.75;
   const bays=Math.max(1,Math.floor((len-.5)/spacing));
   for(let bay=0;bay<bays;bay++){
    const offset=(bay+.5)*len/bays-len/2;
    for(const y of [2.15,6.95,11.31,15.67,20.03]){
-    if(secondary&&y<4&&Math.abs(offset)<4.6)continue;
+    if(y<4&&(recessed||(secondary&&Math.abs(offset)<4.6)))continue;
     const px=wall.position.x+Math.cos(ang)*offset+ox*.19;
     const pz=wall.position.z-Math.sin(ang)*offset-on*.19;
     windows.push({px,py:base+y,pz,ang,ox,on});
@@ -916,6 +969,15 @@ function buildEastQuadFacade(){
  eastQuadFacadeAudit.windowBays=windows.length+detailedWindows;
 }
 buildEastQuadFacade();
+const canopyFace=eastQuadCanopy.face;
+const [canopyA,canopyB]=eastFeature.coords.slice(canopyFace-1,canopyFace+1);
+const [groundA,groundB]=eastQuadGround.slice(canopyFace-1,canopyFace+1);
+const canopySoffit=pavedArea([canopyA,canopyB,groundB,groundA],
+ new THREE.MeshStandardMaterial({color:0xc2bdb0,roughness:.88,side:THREE.BackSide}),
+ eastQuadCanopy.soffit+.006,'East Quad · canopy soffit');
+canopySoffit.receiveShadow=false;
+pavedArea([canopyA,canopyB,groundB,groundA],groundFinish('granite'),.113,'East Quad · covered walkway',2);
+
 
 const {paving:eastQuadPavingAudit,seating:eastQuadPlazaFeatures,blocks:intersectsPlanter}=
  addEastQuadForecourt(scene,zone,eastQuadEntrance,groundHeight,pavedArea);
