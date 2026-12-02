@@ -68,6 +68,8 @@ const facade=await page.evaluate(()=>window.__artsGeo.eastQuadFacadeAudit);
 console.log('Full East Quad facade build:',JSON.stringify(facade));
 if(facade.signWallWindows?.columns!==5||facade.signWallWindows.bronzePanels!==4||
  facade.signWallWindows.glassOn!=='viewer’s right')throw Error('East Quad’s first window row lost its bronze panels and right-hand glazing');
+if(facade.forecourtWindowBands!==3||facade.signWallWindows.upperRows!==2)
+ throw Error('East Quad should have three window bands along the forecourt and two upper rows on the sign wall');
 if(facade.wallFaces<4||facade.windowBays<20||facade.brickCoverageM<40)throw Error('East Quad still has untextured building sides');
 
 const plaza=await page.evaluate(()=>window.__artsGeo.plazaFeatures);

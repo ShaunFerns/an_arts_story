@@ -24,6 +24,24 @@ export function addPrintmakingWorkshop(scene,feature,ground){
  const cladding=new THREE.MeshStandardMaterial({map:ribMap,roughness:.8,side:THREE.DoubleSide});
  const finish=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
  const metal=finish(0x424c54),roof=finish(0x303b47),seam=finish(0x222d37);
+ // The photo shows dark blue modules separated by slim frames. Use one
+ // textured, instanced module for each position across the three slopes.
+ const cells=document.createElement('canvas');
+ cells.width=128;cells.height=192;
+ const cellContext=cells.getContext('2d');
+ cellContext.fillStyle='#404d59';
+ cellContext.fillRect(0,0,128,192);
+ for(let row=0;row<9;row++)for(let col=0;col<6;col++){
+  cellContext.fillStyle=['#182b4b','#1a3055','#1e365a','#1c3150'][(row*7+col*5)%4];
+  cellContext.fillRect(3+col*20.4,3+row*20.7,19.5,19.8);
+ }
+ const cellMap=new THREE.CanvasTexture(cells);
+ cellMap.colorSpace=THREE.SRGBColorSpace;
+ cellMap.anisotropy=4;
+ const solarGlass=new THREE.MeshPhysicalMaterial({
+  map:cellMap,roughness:.27,metalness:.22,clearcoat:.6,
+ });
+ const solarFrame=finish(0x29323e,.55);
  const door=finish(0x8b8e88),frame=finish(0x969b96,.61),trim=finish(0x222b30);
  const glass=new THREE.MeshPhysicalMaterial({color:0x70858b,roughness:.22,metalness:.27,clearcoat:.65});
  const unit=new THREE.BoxGeometry(1,1,1);
@@ -73,6 +91,18 @@ export function addPrintmakingWorkshop(scene,feature,ground){
   for(let j=1;j<5;j++)box(seam,(j/5-.5)*span,.057,0,.022,.018,depth+.24,panel);
   for(let j=1;j<8;j++)box(seam,0,.057,(j/8-.5)*depth,span,.018,.024,panel);
   for(const z of [-face-.09,face+.09])box(metal,0,.005,z,span,.12,.08,panel);
+  const rows=6,columns=8;
+  const rowPitch=(span-.75)/rows,columnPitch=(depth-.72)/columns;
+  const modules=new THREE.InstancedMesh(unit,
+   [solarFrame,solarFrame,solarGlass,solarFrame,solarFrame,solarFrame],rows*columns);
+  modules.name='Printmaking Workshop · photovoltaic modules';
+  const module=new THREE.Matrix4().makeScale(rowPitch-.028,.045,columnPitch-.035);
+  for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+   module.setPosition((row+.5-rows/2)*rowPitch,.092,(column+.5-columns/2)*columnPitch);
+   modules.setMatrixAt(row*columns+column,module);
+  }
+  modules.receiveShadow=true;
+  panel.add(modules);
   group.add(panel);
   const upstand=[[-face,eaves],[face,eaves],[face,peak],[-face,peak]];
   wall(upstand,depth,right,0,Math.PI/2);

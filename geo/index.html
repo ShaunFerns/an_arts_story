@@ -525,6 +525,7 @@ const collision=makeCollisionWorld([...zone,...bridgeSupports,rathdownTreeObstac
 // Entrance position is inferred from the nearest usable footprint face to the
 // OSM pedestrian approach. This is NOT a surveyed architectural door position.
 const entryPrototypes=[];
+const eastQuadAtrium={height:22.7,width:8.8};
 const eastQuadOriginalApproach=[...(missions.find(m=>m.name==='East Quad')?.position||[])];
 let eastQuadNorthFaceKey=null;
 // The polygon winds clockwise in east/north coordinates. Using its winding
@@ -605,19 +606,21 @@ function createEastQuadEntry(north=true){
  // Exact glazing dimensions and bay counts are *approximate*.
  if(north){
  const glassDark=new THREE.MeshPhysicalMaterial({color:0x304e61,roughness:.23,metalness:.12});
- const glazingHeight=20.6,glazingWidth=8.8;
+ const {height:glazingHeight,width:glazingWidth}=eastQuadAtrium;
  // On the mapped building wall, a dark glazed entrance bay with bronze
  // mullions and transoms. Its solid footprint remains collision-blocking.
- const transoms=[0,3.45,6.05,9.0,12.0,15.0,18.5,glazingHeight];
+ const transoms=[0,3.45,6.05,9.0,12.0,15.0,18.5,20.7,glazingHeight];
  for(let i=1;i<transoms.length;i++){
   const lower=transoms[i-1],upper=transoms[i],pane=glassDark.clone();
-  pane.color.setHex([0x35566a,0x36596d,0x3d5e73,0x416578,0x456a7e,0x49728a,0x4f768a][i-1]);
+  pane.color.setHex([0x496b7d,0x4e7388,0x577d92,0x62899e,0x6a8da4,0x5c8097,0x6c91aa,0x577a98][i-1]);
   add(new THREE.BoxGeometry(glazingWidth,upper-lower,.07),pane,0,(upper+lower)/2,-.06);
  }
- for(const x of [-4.4,-2.8,-1.4,0,1.4,2.8,4.4])
+ for(const x of [-4.4,-3.3,-2.2,-1.1,0,1.1,2.2,3.3,4.4])
   add(new THREE.BoxGeometry(.075,glazingHeight,.14),darkMetal,x,glazingHeight/2,.06);
- for(const y of [3.45,6.05,9.0,12.0,15.0,18.5])
+ for(const y of transoms.slice(1,-1))
   add(new THREE.BoxGeometry(glazingWidth,.075,.13),darkMetal,0,y,.06);
+ for(let y=17.1;y<20.7;y+=.38)
+  add(new THREE.BoxGeometry(glazingWidth,.045,.12),darkMetal,0,y,.095);
  // A recessed bronze side panel echoes the real material palette.
  add(new THREE.BoxGeometry(.9,7.2,.17),bronze,-4.85,3.6,.04);
  }
@@ -728,10 +731,21 @@ function buildEastQuadFacade(){
  const glassMat=new THREE.MeshPhysicalMaterial({color:0x415c6d,metalness:.10,roughness:.20});
  const frameMat=mat(0x33383b,.45),bronzeMat=mat(0x9c8968,.48);
  const panelMat=mat(0xb3a28a,.52);
- const goldScreen=mat(0xaa9668,.72);
+ const louvres=document.createElement('canvas');
+ louvres.width=16;louvres.height=128;
+ const screenContext=louvres.getContext('2d');
+ screenContext.fillStyle='#aa986f';screenContext.fillRect(0,0,16,128);
+ screenContext.fillStyle='#857452';
+ for(let y=0;y<128;y+=4)screenContext.fillRect(0,y,16,1);
+ const screenMap=new THREE.CanvasTexture(louvres);
+ screenMap.colorSpace=THREE.SRGBColorSpace;
+ const goldScreen=new THREE.MeshStandardMaterial({map:screenMap,roughness:.74});
  const forecourtGlass=new THREE.MeshPhysicalMaterial({
-  color:0x7794ac,roughness:.19,metalness:.16,clearcoat:.32,
+  color:0x749bb5,roughness:.19,metalness:.16,clearcoat:.32,
  });
+ const glassSpandrel=forecourtGlass.clone();
+ glassSpandrel.color.setHex(0x4a6686);
+ const forecourtFloors=[[.24,4.8],[5.48,13.58],[14.28,23.36]];
  const detailBox=new THREE.BoxGeometry(1,1,1);
  const glassGeo=new THREE.BoxGeometry(.98,2.9,.055);
  const frameGeo=new THREE.BoxGeometry(1.13,3.04,.10);
@@ -739,6 +753,7 @@ function buildEastQuadFacade(){
  let detailedWindows=0;
  const [doorRight,doorLeft]=eastQuadEntrance.face;
  const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.2;
+ const leftWingFace=poly.findIndex(p=>near(p,doorLeft))+2;
  const matchSegment=(a,b,entry)=>entry&&near(a,entry.face[0])&&near(b,entry.face[1]);
  for(let i=1;i<poly.length;i++){
   const a=poly[i-1],b=poly[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -749,7 +764,8 @@ function buildEastQuadFacade(){
   const main=matchSegment(a,b,eastQuadEntrance),secondary=matchSegment(a,b,eastQuadSecondaryEntrance);
   const signWall=!main&&near(b,doorRight);
   const cornerWall=!signWall&&near(poly[i+1]??a,doorRight);
-  const leftWing=!main&&!signWall&&i>=2&&near(poly[i-2],doorLeft);
+  const leftWing=i===leftWingFace;
+  const leftOuterWing=i===leftWingFace+2;
   const wall=new THREE.Group();wall.position.set(cx+ox*.095,base,-cn-on*.095);wall.rotation.y=ang;
   function surface(width,height,x,y){
    const map=bricks.clone();
@@ -761,7 +777,7 @@ function buildEastQuadFacade(){
    return face;
   }
   if(main){
-   const opening=8.8,top=20.6,sideWidth=(len-opening)/2;
+   const {width:opening,height:top}=eastQuadAtrium,sideWidth=(len-opening)/2;
    surface(len,buildingHeight-top,0,(buildingHeight+top)/2);
    if(sideWidth>0)for(const side of [-1,1])surface(sideWidth,top,side*(opening+sideWidth)/2,top/2);
   }else{
@@ -796,74 +812,87 @@ function buildEastQuadFacade(){
    mesh.position.set(x,y,z);mesh.scale.set(width,height,depth);
    mesh.receiveShadow=true;wall.add(mesh);
   }
-  function windowStack(x,y,width,height){
+  function framedGlass(x,width,low,high,tall=false,material=forecourtGlass){
+   const y=(low+high)/2,height=high-low;
+   detail(x,y,.066,width,height,.086,frameMat);
+   detail(x,y,.121,width-.11,height-.11,.028,material);
+   if(tall){
+    detail(x,low+height*.51,.141,width-.12,height*.27,.019,glassSpandrel);
+    detail(x,y,.158,.046,height-.10,.025,frameMat);
+    for(const fraction of [.375,.645])
+     detail(x,low+height*fraction,.159,width-.10,.047,.025,frameMat);
+   }else{
+    detail(x,low+height*.115,.148,width-.10,height*.13,.021,glassSpandrel);
+   }
    detailedWindows++;
-   detail(x,y,.065,width,height,.09,frameMat);
-   detail(x,y-.36,.119,width-.12,height-.78,.025,glassMat);
-   detail(x,y-height*.25,.14,width-.09,.052,.036,frameMat);
-   for(let j=0;j<5;j++)detail(x,y+height*.31+j*.084,.122,width-.14,.022,.021,bronzeMat);
+  }
+  function slot(x,width,low,high){
+   framedGlass(x,width,low,high-.48);
+   // Ventilation louvres are inset above the glazing in the brick openings.
+   detail(x,high-.24,.08,width,.48,.10,frameMat);
+   for(let j=0;j<5;j++)detail(x,high-.40+j*.075,.136,width-.08,.018,.02,glassMat);
   }
   function bronzeCorner(out,wrapWidth){
    const x=out*(len-wrapWidth)/2;
    const height=9.22;
    detail(x,height/2,.052,wrapWidth,height,.10,panelMat);
-   const glassWidth=wrapWidth*(signWall?.62:.83), glassHeight=height-.75;
-   const glassX=x+out*(wrapWidth-glassWidth)/2;
-   detail(glassX,glassHeight/2,.113,glassWidth,glassHeight,.045,frameMat);
-   detail(glassX,glassHeight/2,.143,glassWidth-.12,glassHeight-.10,.022,glassMat);
-   for(const h of [2.75,5.45])detail(glassX,h,.162,glassWidth,.062,.037,frameMat);
-   if(cornerWall)for(const f of [-.17,.17])detail(glassX+glassWidth*f,glassHeight/2,.162,.065,glassHeight,.037,frameMat);
-   else detail(x-out*wrapWidth*.32,height/2,.118,.035,height,.028,bronzeMat);
+   const glassWidth=wrapWidth*(signWall?.64:.63),glassHeight=height-.72;
+   const glassX=x+out*(wrapWidth-glassWidth)/2-out*.075;
+   framedGlass(glassX,glassWidth,.11,glassHeight);
+   for(const h of [2.78,5.55])detail(glassX,h,.155,glassWidth,.066,.037,frameMat);
+   for(const f of [-.21,0,.21])detail(glassX+glassWidth*f,glassHeight/2,.155,.052,glassHeight,.037,frameMat);
+   const goldWidth=wrapWidth-glassWidth;
+   for(const f of [.33,.66])detail(x-out*(wrapWidth/2-goldWidth*f),height/2,.11,.025,height,.02,bronzeMat);
    return wrapWidth;
   }
-  const wrapWidth=signWall?bronzeCorner(toward(a),2.85):
-   cornerWall?bronzeCorner(toward(b),Math.min(len,4.6)):0;
-  if(signWall){
-   const right=toward(a);
-   const gap=len/5;
-   const baseY=5.45, height=3.74;
-   for(let i=0;i<5;i++){
-    const x=right*((i+.5)*gap-len/2);
-    if(i<4){
-     const width=1.55;
-     detail(x,baseY+height/2,.052,width,height,.10,panelMat);
-     detail(x-right*.41,baseY+height/2,.112,.035,height,.03,bronzeMat);
-     if(i>0){
-      detailedWindows++;
-      const glassX=x+right*.31;
-      detail(glassX,baseY+1.48,.117,.67,2.96,.065,frameMat);
-      detail(glassX,baseY+1.48,.155,.55,2.82,.027,glassMat);
-     }
+  const corner=signWall?toward(a):toward(b);
+  const wrapWidth=signWall?bronzeCorner(corner,3.2):
+   cornerWall?bronzeCorner(corner,Math.min(len,9.4)):0;
+  if(signWall||cornerWall){
+   const columns=signWall?5:7;
+   const spacing=(len-.64)/columns;
+   for(let i=0;i<columns;i++){
+    const x=corner*(i+.5-columns/2)*spacing;
+    for(const [low,high] of [[10.14,15.39],[16.16,22.94]])slot(x,spacing*.52,low,high);
+    if(signWall&&i<4){
+     detail(x,6.96,.053,spacing*.61,4.03,.10,panelMat);
+     if(i>0)framedGlass(x+corner*spacing*.19,spacing*.23,5.10,8.39);
     }
-    for(const y of [11.35,15.71,20.07])windowStack(x,y,1.48,3.62);
+    if(cornerWall&&len/2-x*corner>wrapWidth+.57){
+     slot(x,spacing*.47,5.18,8.96);
+     framedGlass(x,spacing*.46,.24,3.68);
+    }
    }
-   eastQuadFacadeAudit.signWallWindows={columns:5,bronzePanels:4,glassOn:'viewer’s right'};
+   if(signWall)eastQuadFacadeAudit.signWallWindows={columns,bronzePanels:4,glassOn:'viewer’s right',upperRows:2};
   }
-  if(leftWing){
-   const stacks=8,spacing=(len-.8)/stacks;
-   const floors=[[.24,4.52],[5.22,10.85],[11.52,17.08],[17.78,23.36]];
+  if(leftWing||leftOuterWing){
+   const stacks=leftWing?8:4,spacing=(len-.8)/stacks;
    for(let i=0;i<stacks;i++){
     const x=(i+.5-stacks/2)*spacing;
-    for(const [low,high] of floors){
-     const y=(low+high)/2,height=high-low;
-     detail(x-.42,y,.08,1.94,height,.09,frameMat);
-     detail(x-.42,y,.135,1.81,height-.14,.035,forecourtGlass);
-     detail(x-.42,low+height*.36,.16,1.81,.058,.035,frameMat);
-     detail(x+1.12,y,.08,1.16,height,.09,goldScreen);
-     detailedWindows++;
+    const goldSide=i%4===3?-1:1;
+    const glazingWidth=spacing*.48,screenWidth=spacing*.29;
+    const glassX=x-goldSide*spacing*.16,screenX=x+goldSide*spacing*.25;
+    for(const [row,[low,high]] of forecourtFloors.entries()){
+     if(leftOuterWing&&row>0){
+      if(row===2||i%2===0)slot(x,spacing*.40,row===1?10:17.2,row===1?14:22.8);
+      continue;
+     }
+     framedGlass(glassX,glazingWidth,low,high,row>0);
+     detail(screenX,(low+high)/2,.075,screenWidth,high-low,.088,goldScreen);
     }
    }
-   eastQuadFacadeAudit.forecourtWindowStacks=stacks;
+   if(leftWing){
+    eastQuadFacadeAudit.forecourtWindowStacks=stacks;
+    eastQuadFacadeAudit.forecourtWindowBands=forecourtFloors.length;
+   }
   }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;
-  if(main||signWall||leftWing||len<2.1)continue;
+  if(main||signWall||cornerWall||leftWing||leftOuterWing||len<2.1)continue;
   const spacing=3.75;
   const bays=Math.max(1,Math.floor((len-.5)/spacing));
   for(let bay=0;bay<bays;bay++){
    const offset=(bay+.5)*len/bays-len/2;
-   const fromCorner=len/2-offset*toward(cornerWall?b:a);
    for(const y of [2.15,6.95,11.31,15.67,20.03]){
-    if(cornerWall&&fromCorner<wrapWidth+.62&&y<10.8)continue;
     if(secondary&&y<4&&Math.abs(offset)<4.6)continue;
     const px=wall.position.x+Math.cos(ang)*offset+ox*.19;
     const pz=wall.position.z-Math.sin(ang)*offset-on*.19;
