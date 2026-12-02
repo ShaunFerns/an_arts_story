@@ -339,11 +339,23 @@ for (const [view,pose] of [
 await eqReview.close();
 
 const comparison=await browser.newPage({viewport:{width:1365,height:768}});
-await comparison.goto('http://127.0.0.1:8765/geo/?start=east-quad&npc=original&scale=1',{waitUntil:'domcontentloaded',timeout:40000});
+await comparison.goto('http://127.0.0.1:8765/geo/?npc=original&scale=1',{waitUntil:'domcontentloaded',timeout:40000});
 await comparison.waitForFunction(()=>window.__artsGeo?.ready||!document.querySelector('#error').hidden,undefined,{timeout:55000});
 const original=await comparison.evaluate(()=>({variant:window.__artsGeo.npcVariant,visible:window.__artsGeo.humanReferenceVisible,dimensions:window.__artsGeo.eastQuadNpcDimensions}));
 console.log('Original 1.74m mannequin comparison:',JSON.stringify(original));
 if(original.variant!=='original-mannequin'||!original.visible||Math.abs(original.dimensions.height-1.74)>.12)throw Error('Original NPC comparison and human scale reference missing');
+const defaultStart=await comparison.evaluate(()=>({
+ location:window.__artsGeo.spawnLocation,distance:window.__artsGeo.startDistanceFromEastQuad,
+ arrivalHidden:document.querySelector('#arrival').hidden,started:window.__artsGeo.semester.started,
+ speed:window.__artsGeo.movementSpeed,
+}));
+if(defaultStart.location!=='East Quad'||defaultStart.distance>30||!defaultStart.arrivalHidden||!defaultStart.started||defaultStart.speed!==4.5)
+ throw Error('A new game should start outside East Quad and open the story immediately');
+await comparison.locator('#npcChoices button').first().click();
+await comparison.locator('#npcChoices button').first().click();
+await comparison.keyboard.down('Shift');
+if(await comparison.evaluate(()=>window.__artsGeo.movementSpeed)!==16)throw Error('Shift should double the previous fast walking speed');
+await comparison.keyboard.up('Shift');
 await comparison.close();
 if(errors.length)throw Error('Browser errors: '+JSON.stringify(errors.slice(0,8)));
 console.log('Georeferenced 3D world, mission map and source-faithful map markers passed.');

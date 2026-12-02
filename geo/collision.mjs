@@ -67,14 +67,15 @@ export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRa
    }
   }return null;
  }
- function move(x,y,dx,dy){
+ function move(x,y,dx,dy,extraBlocked){
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.23));
   const sx=dx/steps,sy=dy/steps;let collisions=0;
+  const blocked=(x,y)=>query(x,y)||extraBlocked?.(x,y);
   for(let i=0;i<steps;i++){
-   if(!query(x+sx,y+sy)){x+=sx;y+=sy;continue;}
+   if(!blocked(x+sx,y+sy)){x+=sx;y+=sy;continue;}
    collisions++;
-   if(!query(x+sx,y))x+=sx;
-   else if(!query(x,y+sy))y+=sy;
+   if(!blocked(x+sx,y))x+=sx;
+   else if(!blocked(x,y+sy))y+=sy;
   }return {x,y,collisions};
  }
  return {query,move,sizes,obstacles,playerRadius,cellSize};
