@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const base='http://127.0.0.1:8765/geo/?test&start=luas';
 const page=await browser.newPage({viewport:{width:1152,height:768}});
+const screenshot=path=>page.screenshot({path,timeout:90_000});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.stack||e.message));
 page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
@@ -26,7 +27,7 @@ try {
   assert.equal(stop.platformStep,.28);
   const from=await model(()=>window.__artsGeo.tramPosition);
   await page.waitForFunction(initial=>window.__artsGeo.tramPosition[0]>initial+.35,from[0]);
-  await page.screenshot({path:'/tmp/arts-geo-luas.png'});
+  await screenshot('/tmp/arts-geo-luas.png');
   await button('Skip arrival').click();
   assert.equal(await panelTitle(),'Your story so far');
   await page.keyboard.press('m');
@@ -233,7 +234,7 @@ try {
   async function lookAtFacade(door) {
     const x=door.door[0]+door.outward[0]*13,n=door.door[1]+door.outward[1]*13;
     const shot=await page.evaluate(([x,n,tx,tn])=>window.__artsGeo.reviewPose(x,n,tx,tn,2.5),[x,n,...door.door]);
-    if(shot)await page.screenshot({path:'/tmp/arts-geo-'+door.id+'.png'});
+    if(shot)await screenshot('/tmp/arts-geo-'+door.id+'.png');
   }
 
   await walkToDoor(east);
@@ -256,7 +257,7 @@ try {
   assert((await state()).formA.completed);
   await page.getByText('Semester 1 · practice timetable',{exact:true}).waitFor();
   assert.equal((await state()).formA.modules.length,6);
-  await page.screenshot({path:'/tmp/arts-geo-semester-timetable.png'});
+  await screenshot('/tmp/arts-geo-semester-timetable.png');
   await button('Close (M)').click();
   await walkToMeeting(central);
   assert.equal(await panelTitle(),'Your first module');
@@ -290,7 +291,7 @@ try {
   await page.setViewportSize({width:390,height:690});
   await button('Map').click();
   assert(await page.getByText('▲ You are here',{exact:true}).isVisible());
-  await page.screenshot({path:'/tmp/arts-geo-semester-phone-mobile.png'});
+  await screenshot('/tmp/arts-geo-semester-phone-mobile.png');
   const projection=await model(()=>{
     const g=window.__artsGeo;
     return {p:g.position,map:g.mapPlayer};
