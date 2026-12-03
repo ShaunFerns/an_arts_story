@@ -24,8 +24,7 @@ export function addPrintmakingWorkshop(scene,feature,ground){
  const cladding=new THREE.MeshStandardMaterial({map:ribMap,roughness:.8,side:THREE.DoubleSide});
  const finish=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
  const metal=finish(0x424c54),roof=finish(0x303b47),seam=finish(0x222d37);
- // The photo shows dark blue modules separated by slim frames. Use one
- // textured, instanced module for each position across the three slopes.
+ // The East Quad-facing bay carries dark blue modules with slim frames.
  const cells=document.createElement('canvas');
  cells.width=128;cells.height=192;
  const cellContext=cells.getContext('2d');
@@ -66,6 +65,7 @@ export function addPrintmakingWorkshop(scene,feature,ground){
  const half=length/2,face=depth/2,eaves=2.86,peak=5.16;
  const endOffsets=[2.6,2.1],bay=(length-endOffsets[0]-endOffsets[1])/3;
  const ends=[-half+endOffsets[0],half-endOffsets[1]];
+ const eastQuadRoofBay=0;
  const profile=[[-half,-.17],[half,-.17],[half,eaves],[ends[1],eaves]];
  for(let i=2;i>=0;i--){
   const left=ends[0]+i*bay;
@@ -91,18 +91,20 @@ export function addPrintmakingWorkshop(scene,feature,ground){
   for(let j=1;j<5;j++)box(seam,(j/5-.5)*span,.057,0,.022,.018,depth+.24,panel);
   for(let j=1;j<8;j++)box(seam,0,.057,(j/8-.5)*depth,span,.018,.024,panel);
   for(const z of [-face-.09,face+.09])box(metal,0,.005,z,span,.12,.08,panel);
-  const rows=6,columns=8;
-  const rowPitch=(span-.75)/rows,columnPitch=(depth-.72)/columns;
-  const modules=new THREE.InstancedMesh(unit,
-   [solarFrame,solarFrame,solarGlass,solarFrame,solarFrame,solarFrame],rows*columns);
-  modules.name='Printmaking Workshop · photovoltaic modules';
-  const module=new THREE.Matrix4().makeScale(rowPitch-.028,.045,columnPitch-.035);
-  for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
-   module.setPosition((row+.5-rows/2)*rowPitch,.092,(column+.5-columns/2)*columnPitch);
-   modules.setMatrixAt(row*columns+column,module);
+  if(i===eastQuadRoofBay){
+   const rows=6,columns=8;
+   const rowPitch=(span-.75)/rows,columnPitch=(depth-.72)/columns;
+   const modules=new THREE.InstancedMesh(unit,
+    [solarFrame,solarFrame,solarGlass,solarFrame,solarFrame,solarFrame],rows*columns);
+   modules.name='Printmaking Workshop · photovoltaic modules';
+   const module=new THREE.Matrix4().makeScale(rowPitch-.028,.045,columnPitch-.035);
+   for(let row=0;row<rows;row++)for(let column=0;column<columns;column++){
+    module.setPosition((row+.5-rows/2)*rowPitch,.092,(column+.5-columns/2)*columnPitch);
+    modules.setMatrixAt(row*columns+column,module);
+   }
+   modules.receiveShadow=true;
+   panel.add(modules);
   }
-  modules.receiveShadow=true;
-  panel.add(modules);
   group.add(panel);
   const upstand=[[-face,eaves],[face,eaves],[face,peak],[-face,peak]];
   wall(upstand,depth,right,0,Math.PI/2);
