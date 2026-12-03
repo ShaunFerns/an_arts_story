@@ -53,7 +53,7 @@ import {addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, building
 import {addEntrancePaving, groundFinish} from './assets/world/surfaces.mjs';
 import {addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
-import {addCampusLandscape,addEastQuadForecourt,eastQuadBedIds} from './assets/world/landscape.mjs';
+import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,eastQuadBedIds} from './assets/world/landscape.mjs';
 import {addPrintmakingWorkshop,printmakingWorkshopId} from './assets/world/printmaking.mjs';
 import {createCampusAmbience} from './assets/world/ambience.mjs';
 import {addClockTower,clockTowerId} from './assets/world/clocktower.mjs';
@@ -788,6 +788,13 @@ function buildEastQuadFacade(){
  let detailedWindows=0;
  const [doorRight,doorLeft]=eastQuadEntrance.face;
  const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<.2;
+ // The photographed end elevation has two paired tiers of sash bays
+ // with gaps between the grouped windows as seen coming up from the Luas.
+ const approachBays=[
+  {floors:[[.52,4.27]],centres:[.16,.25,.34,.44,.73,.93]},
+  {floors:[[6.90,10.25],[10.90,14.20]],centres:[.067,.25,.34,.44,.65,.84]},
+  {floors:[[17.36,20.72],[21.32,24.78]],centres:[.16,.25,.34,.44,.73,.95]},
+ ];
  const leftWingFace=poly.findIndex(p=>near(p,doorLeft))+2;
  const matchSegment=(a,b,entry)=>entry&&near(a,entry.face[0])&&near(b,entry.face[1]);
  for(let i=1;i<poly.length;i++){
@@ -803,7 +810,8 @@ function buildEastQuadFacade(){
   const leftOuterWing=i===leftWingFace+2;
   const wall=new THREE.Group();wall.position.set(cx+ox*.095,base,-cn-on*.095);wall.rotation.y=ang;
   let lowerWall=wall,lowerLength=len;
-  const wallHeight=main?23.8:leftOuterWing||i===leftWingFace+1?eastQuadCanopy.roof:buildingHeight;
+  const approachFace=i===eastQuadCanopy.face+1;
+  const wallHeight=main?23.8:leftOuterWing||approachFace||i===leftWingFace+1?eastQuadCanopy.roof:buildingHeight;
   const recessed=i>=eastQuadCanopy.face-1&&i<=eastQuadCanopy.face+1;
   if(recessed){
    const [ga,gb]=[eastQuadGround[i-1],eastQuadGround[i]];
@@ -942,8 +950,20 @@ function buildEastQuadFacade(){
     eastQuadFacadeAudit.forecourtGlazingByBand=glazingByBand;
    }
   }
+  if(approachFace){
+   for(const {floors,centres} of approachBays)for(const [low,high] of floors){
+    const workingLength=low<eastQuadCanopy.soffit?lowerLength:len;
+    for(const fraction of centres){
+     const x=(fraction-.5)*(workingLength-1);
+     framedGlass(x,1.77,low,high);
+     detail(x,(low+high)/2,.155,.041,high-low-.10,.021,frameMat);
+     if(fraction<.94)detail(x-1.22,(low+high)/2,.075,.53,high-low,.088,goldScreen);
+    }
+   }
+   eastQuadFacadeAudit.luasApproachWindowRows=approachBays.flatMap(({floors,centres})=>floors.map(()=>centres.length));
+  }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;
-  if(main||signWall||cornerWall||leftWing||leftOuterWing||len<2.1)continue;
+  if(main||signWall||cornerWall||leftWing||leftOuterWing||approachFace||len<2.1)continue;
   if(recessed&&lowerLength>3.1){
    const lowerBays=Math.floor(lowerLength/3.75);
    for(let j=0;j<lowerBays;j++)framedGlass((j+.5-lowerBays/2)*lowerLength/lowerBays,1.30,.42,3.8);
@@ -1147,6 +1167,7 @@ const clockTower=zone.find(feature=>feature.id===clockTowerId);
 if(clockTower)campusFacadeAudit.push(addClockTower(scene,clockTower,groundHeight,
  shellMaterial('heritage',clockTower,11)));
 const underpass=addUnderpass(scene,groundHeight);
+addBroadstoneWalkLandscape(scene,zone,groundHeight);
 $('mapFrame').setAttribute('aria-describedby','mapNote');
 
 // Temporary everyday-clothing overlays, proportioned for the current 1.74m character rig.

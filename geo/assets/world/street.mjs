@@ -81,42 +81,64 @@ const campusNameIrish='GRÁINSEACH GHORMÁIN';
 const campusNameEnglish='GRANGEGORMAN';
 
 function addBoundaryMarkers(scene,features,heightAt){
- function mount(name,point,tangent,width,height,depth,bottom,color,draw){
+ const bronze=new THREE.MeshStandardMaterial({color:0x9a8b76,metalness:.25,roughness:.68});
+ const plinth=finish(0x595951);
+ const shoe=finish(0x777469);
+ function mount(name,point,tangent,offset){
   const [dx,dn]=tangent,span=Math.hypot(dx,dn);
-  const position=[point[0]+dn/span*.55,point[1]-dx/span*.55];
+  const position=[point[0]+dn/span*offset,point[1]-dx/span*offset];
   const marker=new THREE.Group();
   marker.name=name;
-  marker.position.set(position[0],heightAt(...position)+bottom+height/2,-position[1]);
+  marker.position.set(position[0],heightAt(...position),-position[1]);
   marker.rotation.y=Math.atan2(dn,dx);
-  const backing=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),finish(color));
-  backing.castShadow=true;
-  const text=new THREE.Mesh(new THREE.PlaneGeometry(width,height),symbolTexture(draw,512,512));
-  text.position.z=depth/2+.006;
-  marker.add(backing,text);
   scene.add(marker);
-  return position;
+  return {marker,position};
  }
-
- // The upright marker caps the mapped East Quad boundary wall. Across
- // the road, the landscape-format plaque sits at the ramp end of the wall.
+ function body(marker,width,height,depth,y,z,material){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material);
+  mesh.position.set(0,y,z);
+  mesh.castShadow=mesh.receiveShadow=true;
+  marker.add(mesh);
+ }
+ function lettering(marker,width,height,y,z,draw){
+  // Match the texture aspect to the sign so the lettering retains its
+  // proportions through rotation and at an oblique angle.
+  const scale=420;
+  const material=symbolTexture(draw,Math.round(width*scale),Math.round(height*scale));
+  material.map.anisotropy=8;
+  material.toneMapped=false;
+  material.alphaTest=.06;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
+  mesh.position.set(0,y,z);
+  marker.add(mesh);
+ }
  const upright=features.find(f=>f.id==='way/1308293960').coords;
  const opposite=features.find(f=>f.id==='way/1331021999').coords;
  const forward=(a,b)=>b.map((v,i)=>v-a[i]);
- const east=mount('East Quad · Grangegorman boundary pillar',upright[1],forward(...upright),.82,3.8,.34,1.05,0x928474,
-  (ctx,w,h)=>{
-   ctx.translate(w*.82,h*.94);
-   ctx.scale(h/w,w/h);
-   ctx.rotate(-Math.PI/2);
-   ctx.fillStyle='#fffcf0';ctx.font='bold 105px Arial';
-   ctx.fillText(campusNameIrish,0,0,w*.68);
-  });
+ const east=mount('East Quad · Grangegorman boundary pillar',upright[1],forward(...upright),.25);
+ body(east.marker,1.08,.14,.67,.085,0,shoe);
+ body(east.marker,1.00,1.06,.56,.67,0,plinth);
+ body(east.marker,1.00,.065,.58,1.20,0,shoe);
+ body(east.marker,1.02,3.54,.56,2.995,0,bronze);
+ lettering(east.marker,1.02,3.54,2.995,.283,(ctx,w,h)=>{
+  ctx.translate(w*.89,h*.94);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#fffcf0';ctx.font='bold 80px Arial';
+  ctx.fillText(campusNameIrish,0,0,h*.66);
+ });
+
  const west=mount('Grangegorman · bilingual ramp plaque',interpolate(...opposite.slice(0,2),.09),
-  forward(opposite[1],opposite[0]),3.12,1.56,.14,.87,0x9b816c,(ctx,w,h)=>{
-   ctx.textAlign='center';ctx.fillStyle='#fff9eb';ctx.font='bold 43px Arial';
-   ctx.fillText(campusNameIrish,w/2,h*.67,w*.85);
-   ctx.fillText(campusNameEnglish,w/2,h*.81,w*.85);
-  });
- return [east,west];
+  forward(opposite[1],opposite[0]),.41);
+ body(west.marker,3.40,.11,.44,.10,-.06,shoe);
+ body(west.marker,3.27,.99,.33,.60,-.055,plinth);
+ body(west.marker,3.18,1.70,.22,1.98,.045,bronze);
+ lettering(west.marker,3.18,1.70,1.98,.158,(ctx,w,h)=>{
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff9eb';ctx.font='bold 89px Arial';
+  ctx.fillText(campusNameIrish,w/2,h*.64,w*.83);
+  ctx.fillText(campusNameEnglish,w/2,h*.77,w*.83);
+ });
+ return [east.position,west.position];
 }
 
 export function addCampusStreet(scene,features,heightAt) {

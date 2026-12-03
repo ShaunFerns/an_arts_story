@@ -319,6 +319,64 @@ export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea)
   blocks:(x,n)=>outlines.some(poly=>contains(poly,x,n))};
 }
 
+export function addBroadstoneWalkLandscape(scene,features,heightAt){
+ const feature=id=>features.find(f=>f.id===id);
+ const path=feature('way/645497388').coords.slice(0,3);
+ const paved=groundFinish('asphalt').clone();
+ paved.color.setHex(0x8c939a);
+ ribbon(scene,path,[[3.65,.089],[-3.65,.089]],paved,heightAt,'Broadstone Walk · asphalt approach');
+ const approach=feature('way/998610131').coords.slice(1).concat([[345.9,-129.0],[350.4,-126.1]]);
+ for(const offset of [-2.7,.0,2.7]){
+  ribbon(scene,approach,[[offset+.16,.115],[offset-.16,.115]],groundFinish('band'),heightAt,
+   'Broadstone Walk · warm paving band');
+ }
+
+ const concrete=finish(0x817e73),random=generator(603);
+ const ivyColors=[0x304c2e,0x405e35,0x5b6b40,0x78814e,0x4c5136].map(c=>new THREE.Color(c));
+ const vines=[],plants=[];
+ for(const [id,xmin,xmax] of [
+  ['way/998785438',279,347],
+  ['way/998785437',281,332],
+ ]){
+  const coords=feature(id).coords.filter(([x])=>x>=xmin&&x<=xmax);
+  for(let i=1;i<coords.length;i++){
+   const a=coords[i-1],b=coords[i],dx=b[0]-a[0],dn=b[1]-a[1],span=Math.hypot(dx,dn);
+   const nx=dn/span,nn=-dx/span;
+   const bed=[a,b].map(([x,n])=>[x+nx*.65,n+nn*.65]);
+   ribbon(scene,bed,[[.13,.09],[.13,.31],[-.13,.31],[-.13,.09]],concrete,heightAt,'Broadstone Walk · raised planter edge');
+   const patches=Math.ceil(span/4.3);
+   for(let j=0;j<patches;j++){
+    const t=(j+.37)/patches;
+    const originX=a[0]+t*dx,originN=a[1]+t*dn;
+    const height=(id==='way/998785438'?2.9:1.55)+random()*.78;
+    for(let k=0;k<57;k++){
+     const along=(random()-.5)*(1.12+random()*.83),distance=(random()**1.7)*height;
+     const x=originX+along*dx/span+nx*(.48+random()*.12);
+     const n=originN+along*dn/span+nn*(.48+random()*.12);
+     const size=.13+random()*.19;
+     const tilt=new THREE.Quaternion().setFromEuler(new THREE.Euler((random()-.5)*1.5,Math.atan2(nx,-nn),random()*1.9));
+     const matrix=new THREE.Matrix4().compose(vector(x,heightAt(x,n)+height-distance,-n),tilt,vector(size,size,size));
+     vines.push([matrix,ivyColors[Math.floor(random()*ivyColors.length)]]);
+    }
+   }
+  }
+ }
+
+ const verge=feature('way/1279653065').coords;
+ for(let i=0;i<230&&plants.length<35;i++){
+  const x=203+71*random(),n=-121+27*random();
+  if(!contains(verge,x,n))continue;
+  plants.push({x,y:heightAt(x,n),z:-n,height:.24+random()*.40,width:.55+random()*.55,shrub:true,seed:Math.floor(random()*1e8)});
+ }
+ addPlanting(scene,plants,'Broadstone Walk · verge ground cover');
+
+ const ivy=new THREE.InstancedMesh(leafCluster,foliage,vines.length);
+ vines.forEach(([matrix,color],i)=>{ivy.setMatrixAt(i,matrix);ivy.setColorAt(i,color);});
+ ivy.name='Broadstone Walk · retaining-wall ivy';
+ ivy.receiveShadow=true;
+ scene.add(ivy);
+}
+
 export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
  const bed=features.find(f=>f.id==='way/1126932695');
  if(bed)plantBed(scene,bed,heightAt,pavedArea,{trees:[[390,-139,4.5,1.95],[401,-141.4,4.9,2.2]],

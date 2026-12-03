@@ -74,6 +74,8 @@ const [groundBand,middleBand,topBand]=facade.forecourtGlazingByBand;
 if(groundBand.length!==7||groundBand.some((x,i)=>x!==topBand[i]||Math.abs(x-middleBand[i])<1)||
  !(middleBand[0]>groundBand[0]&&middleBand[2]<groundBand[2]))
  throw Error('East Quad glazing should switch sides within the photographed brick bays');
+if(facade.luasApproachWindowRows?.join()!=='6,6,6,6,6')
+ throw Error('East Quad end elevation should have five rows of grouped windows facing the Luas approach');
 const markers=await page.evaluate(()=>window.__artsGeo.street.boundaryMarkers);
 if(markers.length!==2||markers[0][0]<55||markers[1][0]>45)
  throw Error('Expected the East Quad boundary marker and the plaque across the road');
