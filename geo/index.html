@@ -900,6 +900,14 @@ function buildEastQuadFacade(){
   const main=matchSegment(a,b,eastQuadEntrance),secondary=matchSegment(a,b,eastQuadSecondaryEntrance);
   const signWall=!main&&near(b,doorRight);
   const cornerWall=!signWall&&near(poly[i+1]??a,doorRight);
+  // Photo 62 looks north at the wing beyond the south atrium's return.
+  const rearWing=i===poly.length-2;
+  const rearReturn=i===poly.length-1;
+  const rearWingStart=-len/2;
+  const rearRecessStart=rearWingStart+len*.64;
+  const rearRecessEnd=rearWingStart+len*.80;
+  const rearGroundHead=5.1,rearRecessHead=23.35;
+  const rearRecessDepth=1.38;
   const leftWing=i===leftWingFace;
   const leftOuterWing=i===leftWingFace+2;
   const streetBrick=i===6||i===7;
@@ -940,6 +948,27 @@ function buildEastQuadFacade(){
     const reveal=new THREE.Mesh(new THREE.BoxGeometry(.10,top+.035,.29),bronzeMat);
     reveal.position.set(side*(opening/2-.021),top/2,-.115);
     wall.add(reveal);
+   }
+  }else if(rearWing){
+   const recessWidth=rearRecessEnd-rearRecessStart,recessX=(rearRecessStart+rearRecessEnd)/2;
+   surface(len,rearGroundHead,0,rearGroundHead/2);
+   surface(rearRecessEnd-rearWingStart,wallHeight-rearRecessHead,
+    (rearRecessEnd+rearWingStart)/2,(wallHeight+rearRecessHead)/2);
+   surface(rearRecessStart-rearWingStart,rearRecessHead-rearGroundHead,
+    (rearRecessStart+rearWingStart)/2,(rearRecessHead+rearGroundHead)/2);
+   surface(len/2-rearRecessEnd,eastQuadCanopy.roof-rearGroundHead,
+    (rearRecessEnd+len/2)/2,(eastQuadCanopy.roof+rearGroundHead)/2);
+   const recess=surface(recessWidth,rearRecessHead-rearGroundHead,recessX,(rearRecessHead+rearGroundHead)/2);
+   recess.position.z=-rearRecessDepth;
+   for(const x of [rearRecessStart,rearRecessEnd]){
+    const reveal=surface(rearRecessDepth,rearRecessHead-rearGroundHead,x,(rearRecessHead+rearGroundHead)/2);
+    reveal.rotation.y=Math.PI/2;
+    reveal.position.z=-rearRecessDepth/2-.095;
+   }
+   for(const y of [rearGroundHead,14.06,rearRecessHead]){
+    const crosspiece=surface(recessWidth,.36,recessX,y);
+    crosspiece.scale.z=rearRecessDepth/.28;
+    crosspiece.position.z=rearRecessDepth*.338;
    }
   }else{
    const low=recessed?eastQuadCanopy.soffit:0;
@@ -1019,14 +1048,57 @@ function buildEastQuadFacade(){
      detail(x+(j+.5-panels/2)*pitch,(low+high)/2,.093,pitch-.025,high-low-.026,.11,panelMat);
    }
   }
-  if(secondary){
-   const opening=eastQuadRearAtrium.width;
-   const spacing=(len-opening)/6;
+  if(secondary||rearReturn){
+   const start=secondary?eastQuadRearAtrium.width/2:-len/2;
+   const width=len/2-start,spacing=width/3;
    for(let j=0;j<3;j++){
-    const x=opening/2+(j+.5)*spacing;
-    for(const [low,high] of [[.25,4.76],[5.53,13.50],[14.21,23.24]]){
-     framedGlass(x-spacing*.14,spacing*.52,low,high,true);
-     detail(x+spacing*.27,(low+high)/2,.075,spacing*.22,high-low,.088,goldScreen);
+    const x=start+(j+.5)*spacing;
+    for(const [low,high] of [[.28,4.76],[5.53,13.50],[14.21,23.24]])
+     framedGlass(x,spacing*.86,low,high,high>5,glassMat);
+   }
+  }
+  if(rearWing){
+   const pitch=(rearRecessStart-rearWingStart-.65)/6;
+   // Read left to right in photo 62. The first and third bays swap the
+   // position of the louvre and glass between the middle and upper bands.
+   const louvreSides=[[1,-1,-1,-1,-1,-1],[-1,-1,1,-1,-1,1]];
+   const bands=[[5.64,13.64],[14.33,23.70]];
+   for(const [row,[low,high]] of bands.entries()){
+    for(const [j,goldSide] of louvreSides[row].entries()){
+     const x=rearWingStart+.31+(j+.5)*pitch;
+     framedGlass(x-goldSide*pitch*.18,pitch*.55,low,high,true);
+     detail(x+goldSide*pitch*.28,(low+high)/2,.075,pitch*.32,high-low,.088,goldScreen);
+    }
+   }
+   for(let j=0;j<7;j++){
+    const x=rearWingStart+.31+(j+.5)*pitch;
+    const gold=[0,1,1,0,0,0,0][j];
+    if(j===2){
+     detail(x,2.55,.075,pitch*.89,4.47,.085,goldScreen);
+    }else{
+     const width=gold?pitch*.56:pitch*.82;
+     const glassX=x-(gold?pitch*.16:0);
+     framedGlass(glassX,width,.31,4.81);
+     detail(glassX,2.55,.157,.054,4.42,.022,frameMat);
+     if(j===0)detail(glassX,2.18,.158,width,.053,.025,frameMat);
+     if(gold)detail(x+pitch*.285,2.55,.075,pitch*.29,4.48,.088,goldScreen);
+    }
+   }
+   const recessWidth=rearRecessEnd-rearRecessStart,recessX=(rearRecessStart+rearRecessEnd)/2;
+   const darkRecess=mat(0x302a25,.91);
+   for(const [low,high] of [[5.34,13.86],[14.29,23.16]]){
+    detail(recessX,(low+high)/2,-rearRecessDepth+.05,recessWidth-.33,high-low,.075,darkRecess);
+    for(const side of [-1,1])
+     detail(recessX+side*recessWidth*.23,(low+high)/2,-rearRecessDepth+.115,recessWidth*.27,high-low-.57,.085,glassMat);
+    detail(recessX,low+.35,-.065,recessWidth-.08,.68,.10,frameMat);
+   }
+   surface(.40,rearRecessHead-rearGroundHead,recessX,(rearRecessHead+rearGroundHead)/2);
+   const endPitch=(len/2-rearRecessEnd)/3;
+   for(let j=0;j<3;j++){
+    const x=rearRecessEnd+endPitch*(j+.5);
+    for(const [row,[low,high]] of [[.6,4.43],[5.63,9.33],[10.49,14.03],[15.42,19.41],[20.80,24.66]].entries()){
+     if((row===1&&j===0)||(row===2&&j===2))continue;
+     slot(x,endPitch*.49,low,high);
     }
    }
   }
@@ -1108,7 +1180,7 @@ function buildEastQuadFacade(){
    eastQuadFacadeAudit.luasApproachWindowRows=approachBays.flatMap(({floors,centres})=>floors.map(()=>centres.length));
   }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;
-  if(main||secondary||streetBrick||streetGold||signWall||cornerWall||leftWing||leftOuterWing||approachFace||len<2.1)continue;
+  if(main||secondary||rearWing||rearReturn||streetBrick||streetGold||signWall||cornerWall||leftWing||leftOuterWing||approachFace||len<2.1)continue;
   if(recessed&&lowerLength>3.1){
    const lowerBays=Math.floor(lowerLength/3.75);
    for(let j=0;j<lowerBays;j++)framedGlass((j+.5-lowerBays/2)*lowerLength/lowerBays,1.30,.42,3.8);
@@ -1155,7 +1227,7 @@ pavedArea([canopyA,canopyB,groundB,groundA],groundFinish('granite'),.113,'East Q
 addEastQuadCycleEntrance(scene,groundHeight);
 const {paving:eastQuadPavingAudit,seating:eastQuadPlazaFeatures,blocks:intersectsForecourtBed}=
  addEastQuadForecourt(scene,zone,eastQuadEntrance,groundHeight,pavedArea);
-const intersectsSouthBed=addEastQuadSouthLandscape(scene,groundHeight,pavedArea);
+const intersectsSouthBed=addEastQuadSouthLandscape(scene,zone,groundHeight,pavedArea);
 const intersectsPlanter=(x,n)=>intersectsForecourtBed(x,n)||intersectsSouthBed(x,n);
 addCampusLandscape(scene,zone,groundHeight,(x,n)=>collision.query(x,n),pavedArea);
 

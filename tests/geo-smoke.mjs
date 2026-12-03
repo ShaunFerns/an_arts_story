@@ -349,6 +349,8 @@ for (const [view,pose] of [
  ['luas-approach',[116,-74,95,-99,5]],
  ['north-entrance',[94,-88,91,-103,4.2]],
  ['east-quad-foyer',passage.view],
+ ['east-quad-south-wing',[82,-171,111,-154,11.5]],
+ ['east-quad-south-lawn',[91,-161,110,-183,.7]],
  ['east-quad-seating-west',[73,-66.8,92,-80,1.3]],
  ['east-quad-seating-east',[116,-78,91,-81,1.3]],
  ['printmaking-workshop',[164,-75,151,-62,2.4]],
