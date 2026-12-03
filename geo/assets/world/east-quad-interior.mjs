@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import {groundFinish} from './surfaces.mjs';
 
-export const entranceDoorOffset=2.37;
+export const eastQuadDoors={
+ jambs:[-3.54,-1.20,1.20,3.54],
+ head:3.34,
+ mullion:.09,
+ drumRadius:.95,
+ drumSetback:.84,
+};
+const [, , openLeft,openRight]=eastQuadDoors.jambs;
+export const entranceDoorOffset=(openLeft+openRight)/2;
 
 export function createEastQuadPassage(front,back){
  const station=(entry,depth,halfWidth)=>{
@@ -53,11 +61,12 @@ export function createEastQuadPassage(front,back){
   const px=x-(cafeStart[0]+cafeEnd[0])/2,pn=n-(cafeStart[1]+cafeEnd[1])/2;
   if(Math.abs(px*dx+pn*dn)<Math.min(3.75,span-.35)/2+r&&
      Math.abs(px*dn-pn*dx-1.05)<.37+r)return false;
+  const clearHalfWidth=(openRight-openLeft-eastQuadDoors.mullion)/2;
   for(const entry of [front,back]){
    const [ox,on]=entry.outward,[cx,cn]=entry.mainWallMidpoint;
    const lateral=(x-cx)*-on+(n-cn)*ox,depth=(cx-x)*ox+(cn-n)*on;
-   if(depth<.32+r&&depth>-.8&&Math.abs(lateral-entranceDoorOffset)>1.05-r)return false;
-   if(Math.hypot(lateral,depth-.8)<.98+r)return false;
+   if(depth<.32+r&&depth>-.8&&Math.abs(lateral-entranceDoorOffset)>clearHalfWidth-r)return false;
+   if(Math.hypot(lateral,depth-eastQuadDoors.drumSetback)<eastQuadDoors.drumRadius+.03+r)return false;
   }
   return true;
  }
@@ -110,7 +119,14 @@ export function addEastQuadInterior(scene,passage,heightAt,pavedArea,brickMap){
  pavedArea(polygon,groundFinish('granite'),.166,'East Quad · internal stone floor',2);
  for(const [sideIndex,side] of sides.entries()){
   for(const [i,b] of side.slice(1).entries()){
-   along(side[i],b,(wall,length)=>{
+   const a=side[i];
+   // The end walls stop behind the curtain wall, including their thickness
+   // and the small overlap at each interior wall joint.
+   const trim=.29/Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const inside=(p,q)=>p.map((v,k)=>THREE.MathUtils.lerp(v,q[k],trim));
+   const spanStart=i===0?inside(a,b):a;
+   const spanEnd=i===side.length-2?inside(b,a):b;
+   along(spanStart,spanEnd,(wall,length)=>{
     const tall=i<2||i>3;
     const galleries=tall&&sideIndex===1;
     const h=tall?15.7:4.65;
