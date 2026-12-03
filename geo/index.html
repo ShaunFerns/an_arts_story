@@ -51,9 +51,9 @@ import {locationNames} from './assets/semester/locations.mjs';
 import {phoneLabels, presentScene, phoneEntries, resourceMarkup} from './assets/semester/presentation.mjs';
 import {addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, buildingPalette, shellMaterial, outsideNormal, winding, openLibraryApproach} from './assets/world/campus.mjs';
 import {addEntrancePaving, groundFinish} from './assets/world/surfaces.mjs';
-import {addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
+import {addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingGateCollision,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
-import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,eastQuadBedIds} from './assets/world/landscape.mjs';
+import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,addEastQuadSouthLandscape,eastQuadBedIds} from './assets/world/landscape.mjs';
 import {addEastQuadInterior,createEastQuadPassage,eastQuadDoors} from './assets/world/east-quad-interior.mjs';
 import {addPrintmakingWorkshop,printmakingWorkshopId} from './assets/world/printmaking.mjs';
 import {createCampusAmbience} from './assets/world/ambience.mjs';
@@ -555,7 +555,7 @@ pavedArea([[23.37,-56.43],[27.05,-57.91],[31.22,-57.19],[32.04,-54.22],
 pavedArea([[5.65,-49.26],[9.32,-50.72],[8.91,-47.89],[5.58,-45.19],
  [3.8,-46.50],[4.76,-48.89]],groundFinish('setts'),.076,'Bradogue · west gable approach');
 let eastQuadPassage;
-const collision=makeCollisionWorld([...zone.map(f=>f===eastFeature?{...f,coords:eastQuadGround}:f),...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,...eastQuadCycleRacks,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18,
+const collision=makeCollisionWorld([...zone.map(f=>f===eastFeature?{...f,coords:eastQuadGround}:parkingGateCollision(f)),...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,...eastQuadCycleRacks,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18,
  passage:(id,x,n,r)=>id===eastFeature.id&&eastQuadPassage?.walkable(x,n,r),
 });
 
@@ -710,22 +710,64 @@ function createEastQuadEntry(north=true){
  doorLeaf(drumRight+.048,(right-drumRight)/2-.075,Math.PI/2,.87);
  doorLeaf(right-.048,(right-drumRight)/2-.075,Math.PI/2,.87);
  pane(glass,drumLeft,drumRight,drumTop,head,0);
- for(const side of [-1,1]){
-  const edge=side*drumRadius;
-  pane(glass,Math.min(edge,side*drumRight),Math.max(edge,side*drumRight),sill,drumTop,0);
-  add(new THREE.BoxGeometry(.045,drumTop-sill,.095),bronze,edge,(drumTop+sill)/2);
- }
  const drumH=drumTop-sill;
- const drum=new THREE.Mesh(new THREE.CylinderGeometry(drumRadius,drumRadius,drumH,30,1,true),glass);
- drum.position.set(0,(drumTop+sill)/2,-drumSetback);group.add(drum);
- add(new THREE.CylinderGeometry(.047,.047,drumH,10),darkMetal,0,(drumTop+sill)/2,-drumSetback);
- for(let i=0;i<3;i++){
-  const angle=i*2*Math.PI/3;
-  const wing=new THREE.Mesh(new THREE.PlaneGeometry(drumRadius-.08,drumH-.13),glass);
-  wing.position.set(Math.sin(angle)*.43,(drumTop+sill)/2,-drumSetback+Math.cos(angle)*.43);
-  wing.rotation.y=angle+Math.PI/2;group.add(wing);
+ const centreZ=-drumSetback;
+ const drumGlass=glass.clone();
+ drumGlass.opacity=.19;
+ const mouthAngle=.89;
+ const arc=(radius,side)=>new THREE.CylinderGeometry(radius,radius,drumH,20,1,true,
+  side*Math.PI+mouthAngle,Math.PI-2*mouthAngle);
+ for(const side of [0,1]){
+  const start=side*Math.PI+mouthAngle,end=(side+1)*Math.PI-mouthAngle;
+  const panel=add(arc(drumRadius,side),drumGlass,0,(drumTop+sill)/2,centreZ);
+  panel.name='East Quad · curved revolving door side screen';
+  panel.castShadow=false;
+  for(const angle of [start,(start+end)/2,end]){
+   const x=Math.sin(angle)*drumRadius,z=centreZ+Math.cos(angle)*drumRadius;
+   add(new THREE.CylinderGeometry(.026,.026,drumH,8),bronze,x,(drumTop+sill)/2,z);
+   for(const y of [1.01,1.14]){
+    for(const delta of [-.16,-.08,0,.08,.16]){
+     if(angle+delta<start||angle+delta>end)continue;
+     const dot=add(new THREE.SphereGeometry(.023,8,6),threshold,
+      Math.sin(angle+delta)*drumRadius,y,centreZ+Math.cos(angle+delta)*drumRadius);
+     dot.castShadow=false;
+    }
+   }
+  }
+  for(const y of [sill+.024,drumTop-.021]){
+   const rail=new THREE.TorusGeometry(drumRadius,.028,5,20,end-start);
+   rail.rotateZ(Math.PI/2-end);rail.rotateX(Math.PI/2);
+   add(rail,bronze,0,y,centreZ);
+  }
  }
- add(new THREE.CylinderGeometry(drumRadius+.03,drumRadius+.03,.085,30),bronze,0,drumTop,-drumSetback);
+ for(const side of [-1,1]){
+  const x=side*drumRadius*Math.sin(mouthAngle),z=centreZ+drumRadius*Math.cos(mouthAngle);
+  const midX=(x+side*drumRight)/2;
+  const deltaX=x-side*drumRight;
+  const filler=add(new THREE.PlaneGeometry(Math.hypot(deltaX,z),drumH),glass,midX,(drumTop+sill)/2,z/2,
+   Math.atan2(-z,deltaX));
+  filler.castShadow=false;
+ }
+ add(new THREE.CylinderGeometry(.037,.037,drumH,10),darkMetal,0,(drumTop+sill)/2,centreZ);
+ for(let i=0;i<3;i++){
+  const leaf=new THREE.Group();
+  leaf.position.z=centreZ;
+  leaf.rotation.y=.35+i*2*Math.PI/3;
+  group.add(leaf);
+  const reach=drumRadius-.048,mid=(drumTop+sill)/2;
+  const wing=new THREE.Mesh(new THREE.PlaneGeometry(reach-.09,drumH-.16),drumGlass);
+  wing.position.set(reach/2,mid,0);leaf.add(wing);
+  for(const y of [sill+.067,drumTop-.073]){
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(reach,.041,.046),bronze);
+   rail.position.set(reach/2,y,0);leaf.add(rail);
+  }
+  const stile=new THREE.Mesh(new THREE.BoxGeometry(.034,drumH-.11,.048),bronze);
+  stile.position.set(reach,mid,0);leaf.add(stile);
+  const pushBar=new THREE.Mesh(new THREE.BoxGeometry(.52,.025,.053),bronze);
+  pushBar.position.set(.56,1.05,.044);leaf.add(pushBar);
+ }
+ add(new THREE.CylinderGeometry(drumRadius+.04,drumRadius+.04,.07,36),bronze,0,drumTop,centreZ);
+ add(new THREE.CylinderGeometry(drumRadius-.024,drumRadius-.024,.018,36),threshold,0,.125,centreZ);
  add(new THREE.BoxGeometry(glazingWidth,.106,2.38),threshold,0,.058,.65);
  add(new THREE.BoxGeometry(glazingWidth,.022,.08),darkMetal,0,.117,1.77);
 
@@ -1111,8 +1153,10 @@ pavedArea([canopyA,canopyB,groundB,groundA],groundFinish('granite'),.113,'East Q
 
 
 addEastQuadCycleEntrance(scene,groundHeight);
-const {paving:eastQuadPavingAudit,seating:eastQuadPlazaFeatures,blocks:intersectsPlanter}=
+const {paving:eastQuadPavingAudit,seating:eastQuadPlazaFeatures,blocks:intersectsForecourtBed}=
  addEastQuadForecourt(scene,zone,eastQuadEntrance,groundHeight,pavedArea);
+const intersectsSouthBed=addEastQuadSouthLandscape(scene,groundHeight,pavedArea);
+const intersectsPlanter=(x,n)=>intersectsForecourtBed(x,n)||intersectsSouthBed(x,n);
 addCampusLandscape(scene,zone,groundHeight,(x,n)=>collision.query(x,n),pavedArea);
 
 const missionDoorRegistry=[];

@@ -26,6 +26,7 @@ const vector=(x,y,z)=>new THREE.Vector3(x,y,z);
 const vertical=vector(0,1,0);
 const hues=[0x354923,0x47602d,0x586b33,0x6a7337,0x788443,0x72613a].map(c=>new THREE.Color(c));
 const shrubHues=[0x454d2f,0x59623b,0x62623c,0x77704b,0x9a895b].map(c=>new THREE.Color(c));
+const evergreenHues=[0x304b29,0x405e2b,0x587035,0x6f813b].map(c=>new THREE.Color(c));
 const dryPlantHues=[0x88754b,0x94835a,0x756841,0x5e653e].map(c=>new THREE.Color(c));
 
 export function addPlanting(parent,plants,name) {
@@ -58,12 +59,13 @@ export function addPlanting(parent,plants,name) {
     }
     continue;
    }
+   const palette=shrub==='evergreen'?evergreenHues:shrubHues;
    for(let i=0;i<5;i++){
     const angle=random()*Math.PI*2,span=spread*(.18+random()*.5);
     const tip=ground.clone().add(vector(Math.cos(angle)*span,height*(.57+random()*.37),Math.sin(angle)*span));
     branch(ground,tip,.013);
-    spray(tip,spread*.54,spread*(winter?.41:.63),23,shrubHues,random);
-    spray(ground.clone().lerp(tip,.57),spread*.45,spread*(winter?.40:.6),12,shrubHues,random);
+    spray(tip,spread*.54,spread*(winter?.41:.63),23,palette,random);
+    spray(ground.clone().lerp(tip,.57),spread*.45,spread*(winter?.40:.6),12,palette,random);
    }
    continue;
   }
@@ -381,4 +383,79 @@ export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
  const bed=features.find(f=>f.id==='way/1126932695');
  if(bed)plantBed(scene,bed,heightAt,pavedArea,{trees:[[390,-139,4.5,1.95],[401,-141.4,4.9,2.2]],
   count:33,seed:284,level:.119,name:'Broadstone Plaza · planted bed',blocked});
+}
+
+export function addEastQuadSouthLandscape(scene,heightAt,pavedArea){
+ // Trace the edges from the south approach photographs using the mapped
+ // entrance, footways and shelter positions. Bed limits are approximate.
+ const beds=[
+  {name:'rear apron west',coords:[[58,-149.0],[67.8,-147.6],[69.8,-151.4],[67.9,-153.3],[57.5,-153.8],[55.6,-152.8]],
+   trees:[[60.4,-150.7,4.7,2.4],[66.1,-149.6,4.2,2.2]],evergreens:[[58,-152,1.00,1.65],[61,-152.4,.74,1.5],[65,-151.6,.72,1.6],[67.7,-151.2,.65,1.35]]},
+  {name:'gold wall planting strip',coords:[[60.4,-138.0],[66.8,-138.8],[68.7,-139.5],[68.65,-140.6],[66.8,-140.25],[60.1,-139.6]],
+   trees:[[63.1,-139.12,3.8,1.9],[67.15,-139.59,3.65,1.65]],
+   evergreens:[[61.3,-139.05,.50,1.15],[64.2,-139.42,.51,1.25],[66.2,-139.56,.54,1.3]]},
+  {name:'rear apron east',coords:[[80.4,-141.3],[85.1,-141.8],[85.0,-144.9],[83.9,-146.5],[81.3,-146.4],[80.4,-145.3]],
+   trees:[[83.5,-143.6,4.5,2.4]],evergreens:[[82,-145.5,.76,1.25],[84.1,-144.9,.76,1.44]]},
+  {name:'cycle shelter hedge',coords:[[30.8,-140.6],[35.8,-141.7],[41.9,-143.6],[41.4,-144.8],[35.2,-143.5],[30.4,-142.1]],
+   trees:[],evergreens:[[31.5,-141.8,.82,1.3],[33,-142.1,.94,1.5],[34.6,-142.5,.93,1.45],[36.2,-142.9,.88,1.4],[37.8,-143.4,.96,1.5],[39.4,-143.8,.91,1.5],[40.6,-144.0,.90,1.35]]},
+  {name:'cycle crossing island',coords:[[35.3,-155.1],[41.6,-157.0],[43.0,-158.0],[42.0,-158.6],[35,-157.0],[33.5,-155.0]],
+   trees:[[39.6,-157.2,4.1,1.8]],evergreens:[[35.8,-156.0,.66,1.15],[37.6,-156.4,.77,1.3],[40.7,-157.6,.65,1.22]]},
+  {name:'cycle court boundary',coords:[[26.4,-153.0],[29.1,-154.1],[32.6,-155.3],[32.6,-158.0],[26.8,-156.1],[24.8,-154.4]],
+   trees:[[27.8,-154.9,3.8,1.85]],evergreens:[[26.9,-154.7,.69,1.45],[29.4,-155.2,.90,1.65],[31.3,-156.1,.95,1.44]]},
+ ];
+ const apron=[[69.4,-138.8],[80.4,-140.25],[80.0,-145.4],[80.9,-152.75],[76.7,-155.6],[70.0,-152.65],[69.1,-148.05]];
+ pavedArea(apron,groundFinish('granite'),.118,'East Quad · south entrance apron',2);
+ const returnPath=[[48.8,-159],[53,-158.7],[67.8,-155.9],[73.1,-159.7],[83.5,-159.6],[84.4,-173.7],
+  [81.1,-178.4],[79.7,-176.4],[81.6,-159.9],[74.2,-161.4],[67.4,-156.8],[51,-160.0]];
+ pavedArea(returnPath,groundFinish('asphalt'),.094,'East Quad · south lawn path',2);
+ pavedArea([[30.4,-144.3],[42.1,-147.7],[44.3,-149.0],[40.1,-150.7],[30.4,-147.5],[28.6,-146.5]],
+  groundFinish('asphalt'),.088,'East Quad · cycle shelter standing area',2);
+ pavedArea([[52.7,-145.3],[58.4,-144.9],[68.8,-144.7],[68.8,-145.9],[58.7,-147.7],[52.3,-147.4]],
+  groundFinish('asphalt'),.092,'East Quad · rear garden cross path',2);
+ const plants=[];
+ const details=new THREE.Group();
+ details.name='East Quad · south landscape fittings';
+ scene.add(details);
+ const timber=finish(0x75664d),lamp=finish(0x303d46),diffuser=finish(0xcfd4d0);
+ const box=new THREE.BoxGeometry(1,1,1);
+ function stake(x,n,height){
+  const y=heightAt(x,n)+.13;
+  for(const off of [-.36,.36])addBlock(details,timber,x+off,y+height/2,-n,.068,height,.077);
+  addBlock(details,timber,x,y+height*.81,-n,.76,.072,.077);
+ }
+ for(const [i,bed] of beds.entries()){
+  const coords=[...bed.coords,bed.coords[0]];
+  plantBed(scene,{coords},heightAt,pavedArea,{...bed,count:i<3?30:14,seed:2315+i*79,winter:true,level:.121,
+   name:'East Quad · '+bed.name});
+  for(const [x,n] of bed.trees)stake(x,n,1.05);
+  for(const [x,n,height,width] of bed.evergreens){
+   plants.push({x,y:heightAt(x,n)+.12,z:-n,height,width,shrub:'evergreen',seed:123300+Math.round(x*123)});
+  }
+ }
+ for(const [x,n,height,width] of [[37.4,-132.7,11,7.2],[43.2,-128.8,12.4,8.5],[45.9,-134.1,8.9,6.1],
+  [56,-165.0,4.2,2.3],[62.1,-169.4,4.7,2.5],[76,-176.6,4.1,2.1]]){
+  plants.push({x,y:heightAt(x,n),z:-n,height,width,winter:true,young:height<6,seed:Math.round(-n*371)});
+  if(height<6)stake(x,n,.97);
+ }
+ addPlanting(scene,plants,'East Quad · rear hedges and boundary trees');
+
+ for(const [x,n,h] of [[69,-148.1,4.4],[86.6,-144,4.8],[43.1,-155.7,4.7],[31.2,-150.4,4.6],[69,-161.8,4.5],[80.1,-170.9,4.6]]){
+  const y=heightAt(x,n);
+  for(const [length,centre,material] of [[h-.46,(h-.46)/2,lamp],[.40,h-.26,diffuser],[.075,h-.024,lamp]]){
+   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.076,.082,length,10),material);
+   mesh.position.set(x,y+centre,-n);
+   details.add(mesh);
+  }
+ }
+ for(const [a,b] of [[[59,-141.4],[67.8,-142.6]],[[57.7,-142.8],[67.1,-144.15]],[[88.1,-157.5],[92.3,-157.6]]]){
+  ribbon(scene,[a,b],[[.38,.085],[.38,.42],[-.38,.42],[-.38,.085]],seatConcrete,heightAt,'East Quad · rear seating plinth');
+  ribbon(scene,[a,b],[[.35,.435],[-.35,.435]],timber,heightAt,'East Quad · rear timber seating cap');
+ }
+ for(const [x,n] of [[71.1,-152.0],[84.4,-178.6]]){
+  const y=heightAt(x,n);
+  const bin=new THREE.Mesh(box,lamp);
+  bin.position.set(x,y+.51,-n);
+  bin.scale.set(.68,.89,.45);details.add(bin);
+ }
+ return (x,n)=>beds.some(({coords})=>contains(coords,x,n));
 }

@@ -6,7 +6,7 @@ export const eastQuadDoors={
  head:3.34,
  mullion:.09,
  drumRadius:.95,
- drumSetback:.84,
+ drumSetback:.56,
 };
 const [, , openLeft,openRight]=eastQuadDoors.jambs;
 export const entranceDoorOffset=(openLeft+openRight)/2;
