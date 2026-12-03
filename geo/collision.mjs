@@ -24,7 +24,7 @@ function inPolygon(x,y,p) {
  const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
  }return inside;
 }
-export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRadius=990,worldExtent=550,cellSize=18}={}) {
+export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRadius=990,worldExtent=550,cellSize=18,passage}={}) {
  const obstacles=[];const cells=new Map();const sizes={barriers:0,buildingEdges:0};
  const key=(i,j)=>i+','+j;
  const add=(o)=>{
@@ -62,7 +62,9 @@ export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRa
   for(const id of ids){const o=obstacles[id];
    if(x<o.minX||x>o.maxX||y<o.minY||y>o.maxY)continue;
    if(o.kind==='barrier'){if(segmentDistanceSquared(x,y,o.a,o.b)<(r+o.width/2)**2)return o;}
-   else {if(inPolygon(x,y,o.poly))return o;
+   else {
+    if(passage?.(o.id,x,y,r))continue;
+    if(inPolygon(x,y,o.poly))return o;
     for(let i=1;i<o.poly.length;i++)if(segmentDistanceSquared(x,y,o.poly[i-1],o.poly[i])<r*r)return o;
    }
   }return null;

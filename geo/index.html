@@ -51,9 +51,10 @@ import {locationNames} from './assets/semester/locations.mjs';
 import {phoneLabels, presentScene, phoneEntries, resourceMarkup} from './assets/semester/presentation.mjs';
 import {addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, buildingPalette, shellMaterial, outsideNormal, winding, openLibraryApproach} from './assets/world/campus.mjs';
 import {addEntrancePaving, groundFinish} from './assets/world/surfaces.mjs';
-import {addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
+import {addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
 import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,eastQuadBedIds} from './assets/world/landscape.mjs';
+import {addEastQuadInterior,createEastQuadPassage,entranceDoorOffset} from './assets/world/east-quad-interior.mjs';
 import {addPrintmakingWorkshop,printmakingWorkshopId} from './assets/world/printmaking.mjs';
 import {createCampusAmbience} from './assets/world/ambience.mjs';
 import {addClockTower,clockTowerId} from './assets/world/clocktower.mjs';
@@ -273,8 +274,11 @@ function visualBuildingHeight(f){
 const visualHeightAudit=[], facadeBuildings=[];
 function addEastQuadMass(outline){
  const wall=mat(0x887768),roof=23.8;
- polygonMesh(eastQuadGround,eastQuadCanopy.soffit,wall);
- polygonMesh(outline,roof-eastQuadCanopy.soffit,wall,'building',eastQuadCanopy.soffit);
+ const roofMesh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(
+  outline.map(([x,n])=>new THREE.Vector2(x,n)))),wall);
+ roofMesh.rotation.x=-Math.PI/2;
+ roofMesh.position.y=roof+groundHeight(...midpoint(outline));
+ roofMesh.castShadow=true;scene.add(roofMesh);
  // Extend each wing up to its own parapet, with a lower roof over the atrium.
  const points=outline.slice(0,-1);
  function clipX(poly,edge,keepEast){
@@ -550,14 +554,16 @@ pavedArea([[23.37,-56.43],[27.05,-57.91],[31.22,-57.19],[32.04,-54.22],
  [27.04,-53.36],[23.44,-54.81]],groundFinish('setts'),.076,'Bradogue · east gable approach');
 pavedArea([[5.65,-49.26],[9.32,-50.72],[8.91,-47.89],[5.58,-45.19],
  [3.8,-46.50],[4.76,-48.89]],groundFinish('setts'),.076,'Bradogue · west gable approach');
-const collision=makeCollisionWorld([...zone.map(f=>f===eastFeature?{...f,coords:eastQuadGround}:f),...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18});
+let eastQuadPassage;
+const collision=makeCollisionWorld([...zone.map(f=>f===eastFeature?{...f,coords:eastQuadGround}:f),...bridgeSupports,rathdownTreeObstacle,...chapelPorchObstacles,...eastQuadCycleRacks,parkingFurnitureObstacle],{playerRadius:.34,worldRadius:990,worldExtent:550,cellSize:18,
+ passage:(id,x,n,r)=>id===eastFeature.id&&eastQuadPassage?.walkable(x,n,r),
+});
 
-// East Quad exterior entry prototype: source-faithful footprint, provisional
-// door composition informed by the user's observation (door / revolving / door).
-// Entrance position is inferred from the nearest usable footprint face to the
-// OSM pedestrian approach. This is NOT a surveyed architectural door position.
+// The photographed entrance assemblies sit on mapped faces. Their exact
+// positions on those faces are estimated from the pedestrian approaches.
 const entryPrototypes=[];
 const eastQuadAtrium={height:22.7,width:8.8};
+const eastQuadRearAtrium={height:20.7,width:9.6};
 const eastQuadOriginalApproach=[...(missions.find(m=>m.name==='East Quad')?.position||[])];
 let eastQuadNorthFaceKey=null;
 // The polygon winds clockwise in east/north coordinates. Using its winding
@@ -618,8 +624,6 @@ function createEastQuadEntry(north=true){
  const [outX,outN]=eastQuadOutward(seg.a,seg.b);
  const worldOutZ=-outN;
  const baseY=groundHeight(cx,cn);
- // Face panel is outside the solid, collidable OSM footprint. No interior
- // opening is claimed or traversable in this educational exterior prototype.
  const group=new THREE.Group();
  group.position.set(cx+outX*.24,baseY,-cn-outN*.24);
  group.rotation.y=Math.atan2(outX,worldOutZ);
@@ -636,49 +640,50 @@ function createEastQuadEntry(north=true){
  // between bronze and brick façade surfaces. The door bank is at its base.
  // Reference: https://www.ste.ie/east-quad-grangegorman-ahr-architects
  // Exact glazing dimensions and bay counts are *approximate*.
- if(north){
  const glassDark=new THREE.MeshPhysicalMaterial({color:0x304e61,roughness:.23,metalness:.12});
- const {height:glazingHeight,width:glazingWidth}=eastQuadAtrium;
- // On the mapped building wall, a dark glazed entrance bay with bronze
- // mullions and transoms. Its solid footprint remains collision-blocking.
- const transoms=[0,3.45,6.05,9.0,12.0,15.0,18.5,20.7,glazingHeight];
+ const {height:glazingHeight,width:glazingWidth}=north?eastQuadAtrium:eastQuadRearAtrium;
+ const transoms=[3.45,6.05,9.0,12.0,15.0,18.5,20.7,glazingHeight].filter(y=>y<=glazingHeight);
  for(let i=1;i<transoms.length;i++){
   const lower=transoms[i-1],upper=transoms[i],pane=glassDark.clone();
   pane.color.setHex([0x496b7d,0x4e7388,0x577d92,0x62899e,0x6a8da4,0x5c8097,0x6c91aa,0x577a98][i-1]);
   add(new THREE.BoxGeometry(glazingWidth,upper-lower,.07),pane,0,(upper+lower)/2,-.06);
  }
- for(const x of [-4.4,-3.3,-2.2,-1.1,0,1.1,2.2,3.3,4.4])
-  add(new THREE.BoxGeometry(.075,glazingHeight,.14),darkMetal,x,glazingHeight/2,.06);
+ for(let i=0;i<=8;i++)
+  add(new THREE.BoxGeometry(.075,glazingHeight-3.35,.14),darkMetal,(i/8-.5)*glazingWidth,(glazingHeight+3.35)/2,.06);
  for(const y of transoms.slice(1,-1))
   add(new THREE.BoxGeometry(glazingWidth,.075,.13),darkMetal,0,y,.06);
  for(let y=17.1;y<20.7;y+=.38)
   add(new THREE.BoxGeometry(glazingWidth,.045,.12),darkMetal,0,y,.095);
- // A recessed bronze side panel echoes the real material palette.
- add(new THREE.BoxGeometry(.9,7.2,.17),bronze,-4.85,3.6,.04);
+ if(north)add(new THREE.BoxGeometry(.9,7.2,.17),bronze,-4.85,3.6,.04);
+ for(const side of [-1,1]){
+  const infill=(glazingWidth-7.15)/2;
+  add(new THREE.BoxGeometry(infill,3.35,.08),glass,side*(3.575+infill/2),1.675,.03);
  }
  // Ground-floor door assembly. A smaller central revolving cylinder, backed
  // by dark glazed side doors, is visible in the entrance photograph.
  add(new THREE.BoxGeometry(7.15,.13,.17),bronze,0,3.35,.22);
  for(const x of [-3.58,-1.2,1.2,3.58])
   add(new THREE.BoxGeometry(.09,3.35,.13),bronze,x,1.675,.25);
- for(const x of [-2.37,2.37]){
+ for(const x of [-entranceDoorOffset]){
   add(new THREE.BoxGeometry(2.21,3.03,.05),glass,x,1.53,.27);
   add(new THREE.BoxGeometry(.06,2.98,.1),darkMetal,x,1.53,.33);
   for(const offset of [-.11,.11])
    add(new THREE.BoxGeometry(.032,.33,.08),darkMetal,x+offset,1.35,.36);
  }
- // Transparent, stationary revolving-door assembly; visual only.
- const drumRadius=.95;
+ // Hold the accessible side door open for the walk-through.
+ add(new THREE.BoxGeometry(1.08,3.03,.065),glass,3.40,1.53,-.31,Math.PI/2);
+ add(new THREE.BoxGeometry(.077,3.03,.07),bronze,3.40,1.53,-.83);
+ const drumRadius=.95,drumDepth=-1.04;
  const drum=new THREE.Mesh(new THREE.CylinderGeometry(drumRadius,drumRadius,3.08,30,1,true),glass);
- drum.position.set(0,1.55,.65);group.add(drum);
- add(new THREE.CylinderGeometry(.047,.047,3.1,10),darkMetal,0,1.55,.65);
+ drum.position.set(0,1.55,drumDepth);group.add(drum);
+ add(new THREE.CylinderGeometry(.047,.047,3.1,10),darkMetal,0,1.55,drumDepth);
  for(let i=0;i<3;i++){
   const ang=i*2*Math.PI/3;
   const wing=new THREE.Mesh(new THREE.BoxGeometry(.93,3.03,.045),glass);
-  wing.position.set(Math.sin(ang)*.46,1.55,.65+Math.cos(ang)*.46);
+  wing.position.set(Math.sin(ang)*.46,1.55,drumDepth+Math.cos(ang)*.46);
   wing.rotation.y=ang;group.add(wing);
  }
- add(new THREE.CylinderGeometry(.98,.98,.1,30),bronze,0,3.11,.65);
+ add(new THREE.CylinderGeometry(.98,.98,.1,30),bronze,0,3.11,drumDepth);
  // Plaza paving and dark threshold channel visible in the source photograph.
  add(new THREE.BoxGeometry(8.6,.08,2.65),threshold,0,.014,1.25);
  add(new THREE.BoxGeometry(8.6,.035,.11),darkMetal,0,.063,2.35);
@@ -696,9 +701,9 @@ function createEastQuadEntry(north=true){
  }
  // Retain previous mapped approach if there is no clear new point.
  if(target&&north)m.position=target;
- const info={name:north?'East Quad northern main entrance (photo-referenced)':'East Quad secondary entry (provisional)',face:[seg.a,seg.b],width:6.65,
+ const info={name:north?'East Quad northern main entrance (photo-referenced)':'East Quad south entrance (photo-referenced)',face:[seg.a,seg.b],width:6.65,
   mainWallMidpoint:[cx,cn],position:[group.position.x,-group.position.z],
-  interaction:north?m.position:(target||m.position),northFacing:north,provisional:true,doorComposition:north?'northern glazed atrium, side doors and revolving entrance':'secondary glazed door / revolving door / glazed door',sourcePhoto:north?'https://www.ste.ie/east-quad-grangegorman-ahr-architects':null,
+  interaction:north?m.position:(target||m.position),northFacing:north,outward:[outX,outN],provisional:true,doorComposition:north?'northern glazed atrium, side doors and revolving entrance':'secondary glazed door / revolving door / glazed door',sourcePhoto:north?'https://www.ste.ie/east-quad-grangegorman-ahr-architects':null,
   source:feature.id,wallLength:seg.length,distanceFromOriginalApproach:seg.distance,
   sign:null};
  entryPrototypes.push(info);
@@ -706,6 +711,12 @@ function createEastQuadEntry(north=true){
 }
 const eastQuadEntrance=createEastQuadEntry(true);
 const eastQuadSecondaryEntrance=createEastQuadEntry(false);
+eastQuadPassage=createEastQuadPassage(eastQuadEntrance,eastQuadSecondaryEntrance);
+function playerFloor(x,n){
+ if(!eastQuadPassage.contains(x,n))return groundHeight(x,n);
+ const depth=Math.min(...entryPrototypes.map(({mainWallMidpoint:[cx,cn],outward:[ox,on]})=>(cx-x)*ox+(cn-n)*on));
+ return groundHeight(x,n)+.116*THREE.MathUtils.clamp((depth+.3)/1.5,0,1);
+}
 
 // Continuous East Quad facade, following every *existing mapped perimeter*
 // segment. The sign and entrance are still separate, photograph-guided
@@ -808,6 +819,9 @@ function buildEastQuadFacade(){
   const cornerWall=!signWall&&near(poly[i+1]??a,doorRight);
   const leftWing=i===leftWingFace;
   const leftOuterWing=i===leftWingFace+2;
+  const streetBrick=i===6||i===7;
+  const streetGold=i===4;
+  const rearGold=(secondary||streetGold)&&!main;
   const wall=new THREE.Group();wall.position.set(cx+ox*.095,base,-cn-on*.095);wall.rotation.y=ang;
   let lowerWall=wall,lowerLength=len;
   const approachFace=i===eastQuadCanopy.face+1;
@@ -831,8 +845,8 @@ function buildEastQuadFacade(){
    face.position.set(x,y,0);face.receiveShadow=true;parent.add(face);
    return face;
   }
-  if(main){
-   const {width:opening,height:top}=eastQuadAtrium,sideWidth=(len-opening)/2;
+  if(main||secondary){
+   const {width:opening,height:top}=main?eastQuadAtrium:eastQuadRearAtrium,sideWidth=(len-opening)/2;
    surface(len,wallHeight-top,0,(wallHeight+top)/2);
    if(sideWidth>0)for(const side of [-1,1])surface(sideWidth,top,side*(opening+sideWidth)/2,top/2);
   }else{
@@ -902,6 +916,45 @@ function buildEastQuadFacade(){
    for(const f of [.33,.66])detail(x-out*(wrapWidth/2-goldWidth*f),height/2,.11,.025,height,.02,bronzeMat);
    return wrapWidth;
   }
+  if(rearGold){
+   const opening=secondary?eastQuadRearAtrium.width:0;
+   const width=secondary?(len-opening)/2:len;
+   const x=secondary?-(opening+width)/2:0;
+   const panels=Math.ceil(width/1.53);
+   for(let j=0;j<panels;j++){
+    const pitch=width/panels;
+    for(const [low,high] of [[.35,6.40],[6.40,13.50],[13.50,22.50]])
+     detail(x+(j+.5-panels/2)*pitch,(low+high)/2,.093,pitch-.025,high-low-.026,.11,panelMat);
+   }
+  }
+  if(secondary){
+   const opening=eastQuadRearAtrium.width;
+   const spacing=(len-opening)/6;
+   for(let j=0;j<3;j++){
+    const x=opening/2+(j+.5)*spacing;
+    for(const [low,high] of [[.25,4.76],[5.53,13.50],[14.21,23.24]]){
+     framedGlass(x-spacing*.14,spacing*.52,low,high,true);
+     detail(x+spacing*.27,(low+high)/2,.075,spacing*.22,high-low,.088,goldScreen);
+    }
+   }
+  }
+  if(streetBrick){
+   // The road elevation reads as one seven-bay run over two collinear OSM segments.
+   const columns=i===7?3:4,spacing=(len-.4)/columns;
+   for(let j=0;j<columns;j++){
+    const x=(j+.5-columns/2)*spacing;
+    for(const [low,high] of [[6.2,11.1],[12.06,17.1],[18.06,23.14]]){
+     if(i===7)slot(x,spacing*.46,low,high);
+     else{
+      framedGlass(x+spacing*.12,spacing*.52,low,high,true);
+      detail(x-spacing*.29,(low+high)/2,.073,spacing*.25,high-low,.085,goldScreen);
+     }
+    }
+    if(i===7)slot(x,spacing*.47,.42,4.52);
+    else if(j>0)framedGlass(x,spacing*.80,.30,4.65,true);
+    else detail(x,2.38,.074,spacing*.88,4.30,.095,panelMat);
+   }
+  }
   const corner=signWall?toward(a):toward(b);
   const wrapWidth=signWall?bronzeCorner(corner,3.2):
    cornerWall?bronzeCorner(corner,Math.min(len,9.4)):0;
@@ -963,7 +1016,7 @@ function buildEastQuadFacade(){
    eastQuadFacadeAudit.luasApproachWindowRows=approachBays.flatMap(({floors,centres})=>floors.map(()=>centres.length));
   }
   scene.add(wall);eastQuadFacadeAudit.wallFaces++;
-  if(main||signWall||cornerWall||leftWing||leftOuterWing||approachFace||len<2.1)continue;
+  if(main||secondary||streetBrick||streetGold||signWall||cornerWall||leftWing||leftOuterWing||approachFace||len<2.1)continue;
   if(recessed&&lowerLength>3.1){
    const lowerBays=Math.floor(lowerLength/3.75);
    for(let j=0;j<lowerBays;j++)framedGlass((j+.5-lowerBays/2)*lowerLength/lowerBays,1.30,.42,3.8);
@@ -973,7 +1026,7 @@ function buildEastQuadFacade(){
   for(let bay=0;bay<bays;bay++){
    const offset=(bay+.5)*len/bays-len/2;
    for(const y of [2.15,6.95,11.31,15.67,20.03]){
-    if(y<4&&(recessed||(secondary&&Math.abs(offset)<4.6)))continue;
+    if(y<4&&recessed)continue;
     const px=wall.position.x+Math.cos(ang)*offset+ox*.19;
     const pz=wall.position.z-Math.sin(ang)*offset-on*.19;
     windows.push({px,py:base+y,pz,ang,ox,on});
@@ -993,8 +1046,10 @@ function buildEastQuadFacade(){
  frames.instanceMatrix.needsUpdate=true;panes.instanceMatrix.needsUpdate=true;
  frames.castShadow=true;panes.receiveShadow=true;scene.add(frames,panes);
  eastQuadFacadeAudit.windowBays=windows.length+detailedWindows;
+ addEastQuadInterior(scene,eastQuadPassage,groundHeight,pavedArea,bricks);
 }
 buildEastQuadFacade();
+
 const canopyFace=eastQuadCanopy.face;
 const [canopyA,canopyB]=eastFeature.coords.slice(canopyFace-1,canopyFace+1);
 const [groundA,groundB]=eastQuadGround.slice(canopyFace-1,canopyFace+1);
@@ -1005,6 +1060,7 @@ canopySoffit.receiveShadow=false;
 pavedArea([canopyA,canopyB,groundB,groundA],groundFinish('granite'),.113,'East Quad · covered walkway',2);
 
 
+addEastQuadCycleEntrance(scene,groundHeight);
 const {paving:eastQuadPavingAudit,seating:eastQuadPlazaFeatures,blocks:intersectsPlanter}=
  addEastQuadForecourt(scene,zone,eastQuadEntrance,groundHeight,pavedArea);
 addCampusLandscape(scene,zone,groundHeight,(x,n)=>collision.query(x,n),pavedArea);
@@ -1151,6 +1207,7 @@ for(const entry of entryPrototypes){
  const approach=[1.28,1.75,2.2,3.0].map(d=>[x+ox*d,n+on*d])
   .find(p=>!collision.query(...p)&&!intersectsPlanter(...p))||entry.interaction;
  registerDoor(mission,[x,n],approach,[ox,on],{width:entry.width,height:2.76});
+ missionDoorRegistry.at(-1).walkThrough=eastQuadPassage.doors[entry.northFacing?0:1].inside;
 }
 addEntrancePaving(scene,missionDoorRegistry,groundHeight,(x,n,door)=>{
  if(collision.query(x,n)?.kind==='building')return true;
@@ -1449,7 +1506,7 @@ function makeButton(label,select){
 }
 function moveTo(point,facing){
  const [x,n]=point;
- player.position.set(x,groundHeight(x,n)+.05,-n);
+ player.position.set(x,playerFloor(x,n)+.05,-n);
  if(facing)yaw=Math.atan2(-facing[0],facing[1]);
  pitch=0;
  sceneRendered=false;
@@ -1529,8 +1586,12 @@ function enterBuilding(entry){
  moveTo(entry.entrySpawn);
  const m=missions.find(m=>m.name===entry.name);
  showDialogue({speaker:entry.name,title:entry.name+' entrance',
-  text:m.description+'.',
-  choices:[]});
+  text:entry.walkThrough?'Follow the atrium through to the other East Quad entrance.':m.description+'.',
+  choices:entry.walkThrough?[{text:'Walk through the doors',select:()=>{
+   activeEntry=null;
+   hideDialogue();
+   moveTo(entry.walkThrough,entry.outward.map(v=>-v));
+  }}]:[]});
 }
 function nearbyDoor(){
  let closest=null,best=Infinity;
@@ -1674,7 +1735,7 @@ placeAtStart();
 const pose=orientation()?story.savedPose:savedSemester?.pose;
 if(!eastQuadReview&&pose&&[pose.x,pose.n,pose.yaw,pose.pitch].every(Number.isFinite)&&
  !collision.query(pose.x,pose.n)&&!intersectsPlanter(pose.x,pose.n)){
- player.position.set(pose.x,groundHeight(pose.x,pose.n)+.05,-pose.n);
+ player.position.set(pose.x,playerFloor(pose.x,pose.n)+.05,-pose.n);
  yaw=pose.yaw;pitch=pose.pitch;
 }
 $('restart').textContent=startAtLuas?'Return to Luas':eastQuadReview?'Return to review position':'Return to East Quad';
@@ -2014,7 +2075,7 @@ function movePlayer(forward,right,dt,speed=movementSpeed()){
  const length=Math.hypot(x,z);
  const previousX=player.position.x,previousN=-player.position.z;
  const resolved=collision.move(previousX,previousN,x/length*dt*speed,-z/length*dt*speed,intersectsPlanter);
- player.position.set(resolved.x,groundHeight(resolved.x,resolved.y)+.05,-resolved.y);
+ player.position.set(resolved.x,playerFloor(resolved.x,resolved.y)+.05,-resolved.y);
  player.rotation.y=Math.atan2(-x,-z);
 }
 function frame(now){
@@ -2073,7 +2134,11 @@ function frame(now){
     target.y+rise,
     target.z+Math.cos(yaw)*follow
   );
-  camera.position.lerp(followPosition,.22);
+  if(eastQuadPassage.contains(target.x,-target.z)){
+   const cameraPath=collision.move(target.x,-target.z,followPosition.x-target.x,target.z-followPosition.z);
+   followPosition.set(cameraPath.x,target.y+Math.min(rise,.82),-cameraPath.y);
+   camera.position.copy(followPosition);
+  }else camera.position.lerp(followPosition,.22);
   camera.lookAt(target);
  }
  renderer.render(scene,camera);
@@ -2104,7 +2169,7 @@ else if(!semester.state.started){
 }
 addEventListener('pagehide',()=>{if(orientation())story.persist();saveSemester();});
 $('status').textContent=review?`${zone.length} OSM features · ${counts.building} 3D building blocks`:'Campus routes follow the mapped site.';
-window.__artsGeo={ready:true,rigged:riggedPlayer,get perspective(){return firstPerson?'first-person':'third-person'},get lookPitch(){return pitch},get lookYaw(){return yaw},get controlMode(){return keys.Space?'look':'walk'},get cameraHeight(){return camera.position.y},get chaseCameraOffset(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get followDistance(){return follow},get signCount(){return campusSigns.length+campusStreet.signs},street:campusStreet,get eyeHeightAboveGround(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get nearestNpcDistance(){return Math.min(...npcs.map(n=>n.body.position.distanceTo(player.position)))},get spawnLocation(){return startAtLuas?home.name:eastQuadReview?'East Quad review':'East Quad'},get startDistanceFromLuas(){return Math.hypot(player.position.x-home.position[0],-player.position.z-home.position[1])},get startDistanceFromEastQuad(){return Math.hypot(player.position.x-eastQuadEntrance.mainWallMidpoint[0],-player.position.z-eastQuadEntrance.mainWallMidpoint[1])},get mapZoom(){return mapZoom},get eastQuadHeight(){return existingQuadHeightEstimates.eastQuad.height},get visualHeightAudit(){return visualHeightAudit},terrain:{model:terrainModel,routeLength,luas:gradeStart,eastQuad:gradeEnd,heightAt:(x,n)=>groundHeight(x,n)},get terrainPlayerHeight(){return groundHeight(player.position.x,-player.position.z)},get dressedNpcs(){return npcs.length},get humanReferenceVisible(){return showHumanScaleReference},get npcVariant(){return originalNpcRig?'original-mannequin':'clothed-adult'},get playerVisualDiagnostics(){const visual=player.userData.studentVisual||(originalNpcRig?modelRig:null);if(!visual)return null;const bounds=new THREE.Box3().setFromObject(visual);return {type:originalNpcRig?'original-mannequin':'clothed-student',height:bounds.max.y-bounds.min.y,width:bounds.max.x-bounds.min.x,visible:visual.visible,firstPerson}},get npcPrototypeScale(){return originalNpcRig?1:npcPrototypeScale},get eastQuadNpcDimensions(){const npc=npcs.find(n=>n.id==='induction');if(!npc)return null;const figure=npc.body.userData.studentVisual||npc.body.children.find(c=>c.type==='Group');const b=new THREE.Box3().setFromObject(figure);return {height:b.max.y-b.min.y,width:b.max.x-b.min.x,groundY:groundHeight(npc.body.position.x,-npc.body.position.z),npcPosition:[npc.body.position.x,-npc.body.position.z]}},get entrancePrototypes(){return entryPrototypes},get missionDoorRegistry(){return missionDoorRegistry.map(({available,...d})=>d)},get semesterMeetingPlaces(){return Object.fromEntries([...semesterMeetings].map(([id,m])=>[id,{position:m.position,visible:m.body.visible}]))},get campusFacadeAudit(){return campusFacadeAudit},get entrancePaving(){return scene.children.filter(o=>o.name.startsWith('Entrance paving · ')).map(o=>({name:o.name,triangles:o.geometry.attributes.position.count/3}))},rathdownApproach,get underpass(){return underpass},get semester(){return structuredClone(semester.state)},get activeTask(){return semester.task()},get mapPlayer(){const p=mapProjection($map,1000/mapZoom,false);return {x:p.x(player.position.x),y:p.y(-player.position.z),centre:p.centre,scale:p.scale}},get arrivalElapsed(){return arrivalElapsed},get tramPosition(){return luas.car.position.toArray()},get luasStop(){return {...luasStopAudit,sections:luas.sections,length:luas.length,gauge:luas.gauge}},get eastQuadFacadeAudit(){return eastQuadFacadeAudit},get eastQuadPavingAudit(){return eastQuadPavingAudit},get eastQuadSignRelativeScreenPosition(){
+window.__artsGeo={ready:true,rigged:riggedPlayer,get perspective(){return firstPerson?'first-person':'third-person'},get lookPitch(){return pitch},get lookYaw(){return yaw},get controlMode(){return keys.Space?'look':'walk'},get cameraHeight(){return camera.position.y},get chaseCameraOffset(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get followDistance(){return follow},get signCount(){return campusSigns.length+campusStreet.signs},street:campusStreet,get eyeHeightAboveGround(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get nearestNpcDistance(){return Math.min(...npcs.map(n=>n.body.position.distanceTo(player.position)))},get spawnLocation(){return startAtLuas?home.name:eastQuadReview?'East Quad review':'East Quad'},get startDistanceFromLuas(){return Math.hypot(player.position.x-home.position[0],-player.position.z-home.position[1])},get startDistanceFromEastQuad(){return Math.hypot(player.position.x-eastQuadEntrance.mainWallMidpoint[0],-player.position.z-eastQuadEntrance.mainWallMidpoint[1])},get mapZoom(){return mapZoom},get eastQuadHeight(){return existingQuadHeightEstimates.eastQuad.height},get visualHeightAudit(){return visualHeightAudit},terrain:{model:terrainModel,routeLength,luas:gradeStart,eastQuad:gradeEnd,heightAt:(x,n)=>groundHeight(x,n)},get terrainPlayerHeight(){return groundHeight(player.position.x,-player.position.z)},get dressedNpcs(){return npcs.length},get humanReferenceVisible(){return showHumanScaleReference},get npcVariant(){return originalNpcRig?'original-mannequin':'clothed-adult'},get playerVisualDiagnostics(){const visual=player.userData.studentVisual||(originalNpcRig?modelRig:null);if(!visual)return null;const bounds=new THREE.Box3().setFromObject(visual);return {type:originalNpcRig?'original-mannequin':'clothed-student',height:bounds.max.y-bounds.min.y,width:bounds.max.x-bounds.min.x,visible:visual.visible,firstPerson}},get npcPrototypeScale(){return originalNpcRig?1:npcPrototypeScale},get eastQuadNpcDimensions(){const npc=npcs.find(n=>n.id==='induction');if(!npc)return null;const figure=npc.body.userData.studentVisual||npc.body.children.find(c=>c.type==='Group');const b=new THREE.Box3().setFromObject(figure);return {height:b.max.y-b.min.y,width:b.max.x-b.min.x,groundY:groundHeight(npc.body.position.x,-npc.body.position.z),npcPosition:[npc.body.position.x,-npc.body.position.z]}},get entrancePrototypes(){return entryPrototypes},get missionDoorRegistry(){return missionDoorRegistry.map(({available,...d})=>d)},get semesterMeetingPlaces(){return Object.fromEntries([...semesterMeetings].map(([id,m])=>[id,{position:m.position,visible:m.body.visible}]))},get campusFacadeAudit(){return campusFacadeAudit},get entrancePaving(){return scene.children.filter(o=>o.name.startsWith('Entrance paving · ')).map(o=>({name:o.name,triangles:o.geometry.attributes.position.count/3}))},rathdownApproach,get underpass(){return underpass},get semester(){return structuredClone(semester.state)},get activeTask(){return semester.task()},get mapPlayer(){const p=mapProjection($map,1000/mapZoom,false);return {x:p.x(player.position.x),y:p.y(-player.position.z),centre:p.centre,scale:p.scale}},get arrivalElapsed(){return arrivalElapsed},get tramPosition(){return luas.car.position.toArray()},get luasStop(){return {...luasStopAudit,sections:luas.sections,length:luas.length,gauge:luas.gauge}},get eastQuadPassage(){return {doors:eastQuadPassage.doors,route:eastQuadPassage.sections.map(s=>s.centre)}},get eastQuadFacadeAudit(){return eastQuadFacadeAudit},get eastQuadPavingAudit(){return eastQuadPavingAudit},get eastQuadSignRelativeScreenPosition(){
  const sign=scene.getObjectByName('EastQuadGoldNorthEntranceWallSign');
  if(!sign||!eastQuadEntrance)return null;
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
@@ -2118,7 +2183,7 @@ window.__artsGeo={ready:true,rigged:riggedPlayer,get perspective(){return firstP
  characters:Object.fromEntries(npcs.map(n=>[n.id,n.position])),stops:Object.fromEntries(huntMarkers.map(m=>[m.id,m.position])),
  }},reviewPose:(x,n,tx,tn,height=0,eyeLift=0)=>{
  if(!(params.has('review')||params.has('test'))||collision.query(x,n)||intersectsPlanter(x,n))return false;
- player.position.set(x,groundHeight(x,n)+.05+eyeLift,-n);
+ player.position.set(x,playerFloor(x,n)+.05+eyeLift,-n);
  yaw=Math.atan2(x-tx,tn-n);
  pitch=-Math.atan2(height-1.65-eyeLift,Math.hypot(tx-x,tn-n));
  sceneRendered=false;

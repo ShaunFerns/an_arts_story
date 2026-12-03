@@ -78,6 +78,27 @@ const historicWalls=new Map([
 ]);
 
 export function addHistoricBoundary(scene,feature,width,height,heightAt){
+ if(feature.id==='way/1308293959'){
+  const stone=boundaryStoneMaterial();
+  ribbon(scene,feature.coords,[[.28,0],[.28,.6],[-.28,.6],[-.28,0]],
+   stone,heightAt,'East Quad · railings on low stone boundary');
+  for(const height of [.74,1.66])
+   ribbon(scene,feature.coords,[[.02,height],[-.02,height],[-.02,height-.04],[.02,height-.04]],
+    gateSteel,heightAt,'East Quad · iron railing crossbar');
+  const stations=alignment(feature.coords);
+  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.035,1.24,.035),gateSteel,
+   stations.slice(1).reduce((count,{p},i)=>count+Math.ceil(length(stations[i].p,p)/.16),0));
+  let index=0;
+  for(const [i,{p}] of stations.slice(1).entries()){
+   const a=stations[i].p,count=Math.ceil(length(a,p)/.16);
+   for(let j=0;j<count;j++){
+    const [x,n]=mix(a,p,j/count);
+    posts.setMatrixAt(index++,new THREE.Matrix4().makeTranslation(x,heightAt(x,n)+1.2,-n));
+   }
+  }
+  posts.name='East Quad · iron railing pickets';scene.add(posts);
+  return true;
+ }
  const style=historicWalls.get(feature.id);
  if(!style)return false;
  const half=width/2,cap=style==='flat'?.15:.28;
@@ -103,7 +124,7 @@ export function grangegormanAsphalt(){
  return streetAsphalt;
 }
 
-export const campusStreetWays=new Set(['way/64270039','way/1099938546']);
+export const campusStreetWays=new Set(['way/64270039','way/1099938546','way/542640386']);
 const parkingWays=new Set(['way/1129967347','way/1129967324','way/1129967325']);
 const parkingGates=new Set(['way/1308293962','way/1308293963']);
 
@@ -218,4 +239,55 @@ export function addLowerHouseParking(scene,heightAt,pavedArea){
  }
  racks.name='Lower House · cycle stands';
  scene.add(racks);
+}
+
+const eastQuadCycleShelters=[
+ {a:[30.6,-143.3],b:[44.3,-147.6],spaces:23},
+ {a:[40.8,-137.7],b:[48.3,-139.8],spaces:12},
+];
+export const eastQuadCycleRacks=eastQuadCycleShelters.map(({a,b},i)=>({
+ id:'east-quad-cycle-rack-'+i,kind:'barrier',coords:[mix(a,b,.02),mix(a,b,.98)],
+ tags:{barrier:'fence',width:.27,height:.43},
+}));
+
+export function addEastQuadCycleEntrance(scene,heightAt){
+ const shelterSteel=new THREE.MeshStandardMaterial({color:0x454239,roughness:.65});
+ const shelterRoof=new THREE.MeshStandardMaterial({
+  color:0xb1a78d,roughness:.62,transparent:true,opacity:.77,depthWrite:false,
+ });
+ const repairRed=new THREE.MeshStandardMaterial({color:0xbc2727,roughness:.58});
+ const beam=new THREE.BoxGeometry(1,1,1);
+ function part(group,material,x,y,z,w,h,d){
+  const mesh=new THREE.Mesh(beam,material);
+  mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.receiveShadow=true;group.add(mesh);
+ }
+ function shelter(a,b,count){
+  const group=new THREE.Group(),span=length(a,b),centre=mix(a,b,.5);
+  group.name='East Quad · covered cycle parking';
+  group.position.set(centre[0],heightAt(...centre),-centre[1]);
+  group.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  for(const z of [-1.12,1.12]){
+   part(group,shelterSteel,0,2.52,z,span,.11,.09);
+   for(const x of [-(span/2-.2),0,span/2-.2])
+    part(group,shelterSteel,x,1.29,z,.092,2.59,.092);
+  }
+  const pitch=span/Math.ceil(span/1.35);
+  for(let x=-span/2+pitch/2;x<span/2;x+=pitch){
+   part(group,shelterRoof,x,2.57,0,pitch-.045,.065,2.42);
+   part(group,shelterSteel,x-pitch/2,2.52,0,.065,.09,2.42);
+  }
+  const rack=new THREE.InstancedMesh(new THREE.TorusGeometry(.24,.022,6,12,Math.PI),rackSteel,count);
+  for(let i=0;i<count;i++)rack.setMatrixAt(i,new THREE.Matrix4().makeTranslation((i+.5-count/2)*(span-.3)/count,.19,0));
+  group.add(rack);scene.add(group);
+  return group;
+ }
+ const [west]=eastQuadCycleShelters.map(({a,b,spaces})=>shelter(a,b,spaces));
+ part(west,repairRed,-6.25,.78,.9,.13,1.50,.14);
+ part(west,repairRed,-6.25,1.53,.61,.09,.08,.56);
+ const crossingStart=[33.0,-150.7],crossingEnd=[34.87,-145.16];
+ for(let i=0;i<7;i++){
+  const a=mix(crossingStart,crossingEnd,(i+.16)/7),b=mix(crossingStart,crossingEnd,(i+.64)/7);
+  ribbon(scene,[a,b],[[1.04,.104],[-1.04,.104]],
+   roadPaint,heightAt,'East Quad · cycle entrance zebra crossing');
+ }
 }

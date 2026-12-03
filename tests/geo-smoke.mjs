@@ -295,7 +295,7 @@ await checkStory(()=>{
 await page.close();
 
 const eqReview=await browser.newPage({viewport:{width:1365,height:768}});
-await eqReview.goto('http://127.0.0.1:8765/geo/?start=east-quad&review',{waitUntil:'domcontentloaded',timeout:40000});
+await eqReview.goto('http://127.0.0.1:8765/geo/?start=east-quad&review&test',{waitUntil:'domcontentloaded',timeout:40000});
 await eqReview.waitForFunction(()=>window.__artsGeo?.ready||!document.querySelector('#error').hidden,undefined,{timeout:55000});
 await eqReview.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const review=await eqReview.evaluate(()=>({location:window.__artsGeo.spawnLocation,distance:window.__artsGeo.startDistanceFromEastQuad,entries:window.__artsGeo.entrancePrototypes}));
@@ -332,9 +332,23 @@ await eqReview.evaluate(()=>window.__artsGeo.setPerspective(true));
 
 if(Math.abs(calibration.eye-1.65)>.06)throw Error('First-person eye height unexpectedly changed');
 if(review.location!=='East Quad review'||review.distance>30)throw Error('Direct review spawn must face the north entrance of East Quad');
+const passage=await eqReview.evaluate(()=>{
+ const g=window.__artsGeo,{doors:[front,back],route}=g.eastQuadPassage;
+ const waypoints=[front.outside,front.inside,...route.slice(1,-1),back.inside,back.outside];
+ if(!g.reviewPose(...waypoints[0],...waypoints[1],1.6))return null;
+ const walk=points=>points.every(p=>{
+  const reached=g.testWalk(...p);
+  return reached&&Math.hypot(reached[0]-p[0],reached[1]-p[1])<.15;
+ });
+ return {forward:walk(waypoints.slice(1)),reverse:walk(waypoints.slice(0,-1).reverse()),
+  sealedWall:g.collisionProbe(100,-123).blocked,view:[...route[2],...route[0],3.7]};
+});
+if(!passage?.forward||!passage.reverse||!passage.sealedWall)throw Error('East Quad should be walkable between both foyers with solid walls outside the route');
+
 for (const [view,pose] of [
  ['luas-approach',[116,-74,95,-99,5]],
  ['north-entrance',[94,-88,91,-103,4.2]],
+ ['east-quad-foyer',passage.view],
  ['east-quad-seating-west',[73,-66.8,92,-80,1.3]],
  ['east-quad-seating-east',[116,-78,91,-81,1.3]],
  ['printmaking-workshop',[164,-75,151,-62,2.4]],

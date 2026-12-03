@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {alignment,campusStreetWays,grangegormanAsphalt,ribbon} from './exterior.mjs';
 import {groundFinish} from './surfaces.mjs';
+import {addPlanting} from './landscape.mjs';
 
 const finish=(color)=>new THREE.MeshStandardMaterial({color,roughness:.91});
 const kerb=finish(0xaaa298),paint=finish(0xe6e4da),bayBlue=finish(0x315a77),post=finish(0x697171);
@@ -161,17 +162,19 @@ export function addCampusStreet(scene,features,heightAt) {
  const blueBadge=symbolTexture(wheelchair);
  const bike=symbolTexture(bicycle);
  const parking=[];
- function parkingBay(position,forward,street) {
+ function parkingBay(position,forward,street,accessible=true) {
   const atOffset=(side,end)=>[position[0]+forward[1]*side+forward[0]*end,
                              position[1]-forward[0]*side+forward[1]*end];
   const y=street?.107:.124,halfWidth=street?1.08:1.20,halfLength=street?2.56:2.40;
-  decal(scene,position,forward,halfWidth*2,halfLength*2,y,heightAt,bayBlue,'Accessible parking · bay');
+  if(accessible&&!street)decal(scene,position,forward,halfWidth*2,halfLength*2,y,heightAt,bayBlue,'Accessible parking · bay');
   for(const side of [-1,1]){
-   strip([atOffset(side*halfWidth,-halfLength),atOffset(side*halfWidth,halfLength)],.04,-.04,y+.007,paint,'Accessible parking · edge');
-   strip([atOffset(-halfWidth,side*halfLength),atOffset(halfWidth,side*halfLength)],.04,-.04,y+.007,paint,'Accessible parking · end line');
+   strip([atOffset(side*halfWidth,-halfLength),atOffset(side*halfWidth,halfLength)],.04,-.04,y+.007,paint,accessible?'Accessible parking · edge':'Paid parking · edge');
+   strip([atOffset(-halfWidth,side*halfLength),atOffset(halfWidth,side*halfLength)],.04,-.04,y+.007,paint,accessible?'Accessible parking · end line':'Paid parking · end line');
   }
-  decal(scene,position,forward,1.28,1.28,y+.014,heightAt,blueBadge,'Accessible parking · wheelchair marking');
-  parking.push(position);
+  if(accessible){
+   decal(scene,position,forward,1.28,1.28,y+.014,heightAt,blueBadge,'Accessible parking · wheelchair marking');
+   parking.push(position);
+  }
  }
 
  strip(coords,3.75,-3.75,.075,surface,'Grangegorman Lower · carriageway');
@@ -188,7 +191,7 @@ export function addCampusStreet(scene,features,heightAt) {
    decal(scene,at(north,side*1.33),direction(north).map(v=>v*-side),.98,1.58,.085,heightAt,bike,'Grangegorman Lower · bicycle marking');
   }
  }
- for(const [from,to] of [[27,-8],[-19,-64],[-75,-119]]){
+ for(const [from,to] of [[27,-8],[-19,-64],[-75,-141]]){
   for(let n=from;n-2.3>=to;n-=7.2)
    strip(between(n,n-2.3),.053,-.053,.083,paint,'Grangegorman Lower · dashed centre marking');
  }
@@ -216,11 +219,34 @@ export function addCampusStreet(scene,features,heightAt) {
   }}],'Grangegorman Lower · Blue Badge parking sign');
  }
 
+ // Match the paid street bays beside the tall wall, south of the planted section.
+ strip(between(-123,-141.5),-3.68,-6.02,.089,surface,'Grangegorman Lower · paid parking inset');
+ strip(between(-123,-141.5),-6.02,-7.10,.096,paving,'Grangegorman Lower · footway beside paid bays');
+ for(const north of [-126,-132,-138])parkingBay(at(north,-4.88),direction(north),true,false);
+ for(const offset of [3.47,3.62])
+  strip(between(-119.5,-141.3,offset),.043,-.043,.089,finish(0xc9a644),'Grangegorman Lower · double yellow kerb marks');
+ const islands=[];
+ const bed=finish(0x443832);
+ for(const [side,from,to] of [[-1,-75,-82],[-1,-83.3,-91.4],[-1,-93,-99.1],[-1,-101,-109],
+  [-1,-111,-115.8],[1,-74,-78.2],[1,-94.5,-99],[1,-104,-110]]){
+  const centre=between(from,to,side*4.74);
+  ribbon(scene,centre,[[.83,.07],[.83,.18],[-.83,.18],[-.83,.07]],kerb,heightAt,'Grangegorman Lower · planted kerb island');
+  strip(centre,.73,-.73,.19,bed,'Grangegorman Lower · roadside planting bed');
+  for(let north=from-.60;north>to+.40;north-=.78){
+   const [x,n]=at(north,side*(4.74+.13*Math.sin(north)));
+   islands.push({x,y:heightAt(x,n)+.18,z:-n,height:.43+.12*Math.cos(north),width:.98,shrub:true,seed:Math.round(-north*100)});
+  }
+  const [x,n]=at((from+to)/2,side*4.74);
+  islands.push({x,y:heightAt(x,n)+.18,z:-n,height:3.05,width:1.75,young:true,winter:true,seed:Math.round(-from*30)});
+ }
+ addPlanting(scene,islands,'Grangegorman Lower · shrubs and young trees');
+
  // The two campus bays sit inside the Rathdown House forecourt. They
  // are distinct from the two bays on Grangegorman Lower at East Quad.
  // Mapped rows at the southern approach represent individual posts,
  // with clear gaps where the two on-street bays are marked.
- const bollards=new THREE.InstancedMesh(new THREE.CylinderGeometry(.084,.093,.81,10),post,50);
+ const bollards=new THREE.InstancedMesh(new THREE.CylinderGeometry(.084,.093,.81,10),finish(0x242729),50);
+ const collars=new THREE.InstancedMesh(new THREE.CylinderGeometry(.087,.087,.082,10),paint,50);
  bollards.count=0;
  for(const id of ['way/1342953793','way/1342953794']){
   const [a,b]=features.find(f=>f.id===id).coords;
@@ -228,10 +254,12 @@ export function addCampusStreet(scene,features,heightAt) {
   for(let i=0;i<=count;i++){
    const [x,n]=interpolate(a,b,i/count);
    if(parking.some(([px,pn])=>Math.hypot(x-px,n-pn)<3.8))continue;
-   bollards.setMatrixAt(bollards.count++,new THREE.Matrix4().makeTranslation(x,heightAt(x,n)+.45,-n));
+   const y=heightAt(x,n);
+   collars.setMatrixAt(bollards.count,new THREE.Matrix4().makeTranslation(x,y+.76,-n));
+   bollards.setMatrixAt(bollards.count++,new THREE.Matrix4().makeTranslation(x,y+.45,-n));
   }
  }
- bollards.name='Grangegorman Lower · cycle street bollards';bollards.castShadow=true;scene.add(bollards);
+ bollards.name='Grangegorman Lower · cycle street bollards';bollards.castShadow=true;collars.count=bollards.count;scene.add(bollards,collars);
 
  // Parking visible on the east edge of the paved court provides the
  // location cue. Individual Blue Badge markings are approximated.
