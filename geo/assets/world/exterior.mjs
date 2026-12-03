@@ -143,36 +143,50 @@ export function parkingGateCollision(feature){
  return coords?{...feature,coords,tags:{barrier:'fence',width:.09,height:2.08}}:feature;
 }
 
-export function addParkingGate(scene,feature,heightAt){
- const leaf=gateLeaf(feature);
- if(!leaf)return false;
- const [hinge,end]=leaf,span=length(hinge,end);
- const gate=new THREE.Group();
- gate.name='Grangegorman Lower · steel mesh gate leaf';
- gate.position.set(hinge[0],heightAt(...hinge),-hinge[1]);
- gate.rotation.y=Math.atan2(end[1]-hinge[1],end[0]-hinge[0]);
- const meshSteel=new THREE.MeshStandardMaterial({color:0x232527,metalness:.22,roughness:.72});
- function box(parent,material,x,y,z,width,height,depth){
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material);
-  mesh.position.set(x,y,z);parent.add(mesh);
- }
- const height=2.05,bottom=.15,top=bottom+height;
- for(const x of [.045,span/2,span-.045])box(gate,meshSteel,x,(top+bottom)/2,0,.074,height,.066);
- for(const y of [bottom,top])box(gate,meshSteel,span/2,y,0,span,.067,.067);
+const gateMeshSteel=new THREE.MeshStandardMaterial({color:0x232527,metalness:.22,roughness:.72});
+const gateMeshBox=new THREE.BoxGeometry(1,1,1);
+function gatePart(parent,material,x,y,z,width,height,depth){
+ const mesh=new THREE.Mesh(gateMeshBox,material);
+ mesh.position.set(x,y,z);
+ mesh.scale.set(width,height,depth);
+ parent.add(mesh);
+}
+
+function meshGatePanel(scene,a,b,heightAt,name){
+ const span=length(a,b),panel=new THREE.Group();
+ panel.name=name;
+ panel.position.set(a[0],heightAt(...a),-a[1]);
+ panel.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ const height=2.05,bottom=.15,top=bottom+height,mid=(top+bottom)/2;
+ for(const x of [.045,span/2,span-.045])gatePart(panel,gateMeshSteel,x,mid,0,.074,height,.066);
+ for(const y of [bottom,top])gatePart(panel,gateMeshSteel,span/2,y,0,span,.067,.067);
  const columns=Math.ceil(span/.07),rows=19;
- const wires=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),meshSteel,columns+rows);
+ const wires=new THREE.InstancedMesh(gateMeshBox,gateMeshSteel,columns+rows);
  const matrix=new THREE.Matrix4();
  for(let i=0;i<columns;i++){
-  matrix.makeScale(.009,height,.011).setPosition((i+.5)*span/columns,(top+bottom)/2,0);
+  matrix.makeScale(.009,height,.011).setPosition((i+.5)*span/columns,mid,0);
   wires.setMatrixAt(i,matrix);
  }
  for(let i=0;i<rows;i++){
   matrix.makeScale(span,.009,.012).setPosition(span/2,bottom+(i+.5)*height/rows,0);
   wires.setMatrixAt(columns+i,matrix);
  }
- gate.add(wires);
- box(gate,meshSteel,span-.12,1,0,.16,.12,.11);
- scene.add(gate);
+ panel.add(wires);
+ scene.add(panel);
+ return panel;
+}
+
+export function addParkingGate(scene,feature,heightAt){
+ if(['way/1308293955','way/1308293964'].includes(feature.id)){
+  for(const [i,b] of feature.coords.slice(1).entries())
+   meshGatePanel(scene,feature.coords[i],b,heightAt,'Grangegorman Lower · steel mesh gate return');
+  return true;
+ }
+ const leaf=gateLeaf(feature);
+ if(!leaf)return false;
+ const [hinge,end]=leaf;
+ const gate=meshGatePanel(scene,hinge,end,heightAt,'Grangegorman Lower · steel mesh gate leaf');
+ gatePart(gate,gateMeshSteel,length(hinge,end)-.12,1,0,.16,.12,.11);
  const brick=boundaryStoneMaterial().clone();
  brick.color.setHex(0xa08273);
  const pier=new THREE.Group();
@@ -180,8 +194,8 @@ export function addParkingGate(scene,feature,heightAt){
  const opposite=feature.id==='way/1308293962';
  pier.rotation.y=1.29;
  const pierHeight=opposite?2.45:2.77;
- box(pier,brick,0,pierHeight/2,0,.66,pierHeight,.74);
- box(pier,stoneCap,0,pierHeight+.07,0,.79,.14,.87);
+ gatePart(pier,brick,0,pierHeight/2,0,.66,pierHeight,.74);
+ gatePart(pier,stoneCap,0,pierHeight+.07,0,.79,.14,.87);
  pier.name='Grangegorman Lower · masonry gate pier and coping';
  scene.add(pier);
  return true;
