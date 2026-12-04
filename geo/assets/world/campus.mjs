@@ -453,14 +453,22 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
              part('steel',t-.39/count,.40,y,.11,h+.25,.59);
           }else{
             const lowerHouse=feature.id==='way/307799384';
-            const width=bay*(historic?(lowerHouse?.32:.36):palette==='contemporary'?.64:.36);
-            const h=floor*(historic?.51:.58);
+            const width=rathdown?Math.min(1.48,bay*(k===0?.48:.40)):bay*(historic?(lowerHouse?.32:.36):palette==='contemporary'?.64:.36);
+            const h=rathdown?floor*(k===0?.63:.54):floor*(historic?.51:.58);
             if(rathdown&&k===0&&on<-.19){
-             part('segmental historic',t,.19,y,width+.24,h+.25,1);
-             part('segmental glassLight',t,.221,y,width,h,1);
+             part('segmental bradoguePaint',t,.115,y,width+.30,h+.30,1);
+             part('segmental shade',t,.155,y,width+.10,h+.09,1);
+             part('segmental glass',t,.18,y,width,h,1);
              part('bradoguePaint',t,.248,y-.07,.058,h*.88,.043);
              part('bradoguePaint',t,.249,y+.05,width,.048,.043);
-             part('historic',t,.14,y-h*.57,width+.27,.12,.28);
+             part('bradoguePaint',t,.14,y-h*.57,width+.33,.12,.28);
+            }else if(rathdown){
+             part('bradoguePaint',t,.09,y,width+.25,h+.23,.18);
+             part('shade',t,.19,y,width+.08,h+.07,.04);
+             part('glass',t,.222,y,width,h,.035);
+             for(const dx of [-width*.48,0,width*.48])part('bradoguePaint',t+dx/len,.252,y,.045,h,.045);
+             for(const dy of [-h*.47,0,h*.47])part('bradoguePaint',t,.254,y+dy,width,.045,.045);
+             part('bradoguePaint',t,.15,y-h*.57,width+.30,.12,.28);
             }else{
              part(historic?'historic':'precast',t,.09,y,width+.20,h+.17,.20);
              part(historic?'glass':(j+k+i)%4?'glass':'glassLight',t,.223,y,width,h,.055);
