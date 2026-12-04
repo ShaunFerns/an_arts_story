@@ -19,7 +19,7 @@ export function rathdownRise(x,n) {
 
 // Traced from the aerial paving edge and matched to the mapped gateway
 // rails and footprints. Paving reaches the Bradogue side of the forecourt.
-const court=[[-45,-6],[-34,2],[-22,-2],[-7,-9],[8,-14],[24,-21],
+const court=[[-45,-6],[-34,2],[-22,-2],[-18,-4.5],[-7.4,-8.7],[-6.5,-6.4],[3.1,-10.3],[-2.4,-23.8],[6.4,-27.4],[11.7,-14],[25.3,-19.4],[24,-21],
  [34,-24],[42,-30],[46,-39],[45.3,-48],[45.6,-51.8],[44.6,-51.8],
  [45.7,-55.8],[43.1,-59.3],[29.5,-57.8],[22.25,-55.16],[7.12,-51.07],
  [-2.14,-45.73],[-14.24,-42.7],[-26.7,-35.05],[-39.6,-33],[-45,-25]];
@@ -38,7 +38,7 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
  const grey=new THREE.MeshStandardMaterial({color:0x858078,roughness:.94});
  const steel=new THREE.MeshStandardMaterial({color:0x424746,roughness:.7});
  const vertices=[],uv=[],inlay=[],inlayUv=[];
- const pitch=.30;
+ const pitch=.25;
  function put(x,n,y,points,texture){
   points.push(x,heightAt(x,n)+y,-n);
   texture.push(across(x,n),along(x,n));
@@ -97,17 +97,28 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
  const [sx,sn]=[46.15,-52.2];
  sign.position.copy(at([sx,sn],0));
  sign.rotation.y=Math.atan2(-east,north);
- const panel=new THREE.Mesh(new THREE.BoxGeometry(.64,3.18,.44),grey);
- panel.position.y=1.59;sign.add(panel);
+ // Square-section wayfinding pillar, per the user's correction.
+ const width=.53,depth=.53,height=3.18;
+ const body=new THREE.MeshStandardMaterial({color:0x706d5e,roughness:.8});
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),body);
+ panel.position.y=height/2;sign.add(panel);
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(.61,.085,.61),steel);
+ plinth.position.y=.045;sign.add(plinth);
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=1024;
  const ctx=canvas.getContext('2d');
- ctx.translate(110,885);ctx.rotate(-Math.PI/2);
- ctx.fillStyle='#484b48';ctx.font='33px sans-serif';
- ctx.fillText('GRÁINSEACH GHORMÁIN',0,0);ctx.fillText('GRANGEGORMAN',0,57);
+ ctx.translate(128,512);ctx.rotate(-Math.PI/2);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#f1eee2';ctx.font='bold 43px sans-serif';
+ ctx.fillText('GRÁINSEACH GHORMÁIN',0,-32,880);
+ ctx.font='34px sans-serif';ctx.fillText('GRANGEGORMAN',0,32,880);
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
- const lettering=new THREE.Mesh(new THREE.PlaneGeometry(.64,2.88),
-  new THREE.MeshBasicMaterial({map,transparent:true}));
- lettering.position.set(0,1.58,.222);sign.add(lettering);
+ const letters=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+ for(const angle of [0,Math.PI/2,-Math.PI/2]){
+  const lettering=new THREE.Mesh(new THREE.PlaneGeometry(width-.04,2.7),letters);
+  lettering.rotation.y=angle;
+  lettering.position.set(Math.sin(angle)*(depth/2+.004),1.70,Math.cos(angle)*(depth/2+.004));
+  sign.add(lettering);
+ }
  sign.name='Grangegorman Lower · wayfinding pillar';scene.add(sign);
 
  const tree=new THREE.Group();
