@@ -380,45 +380,50 @@ export function addBroadstoneWalkLandscape(scene,features,heightAt){
 }
 
 export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
- // December photos 68–81, 94–97: planting confined to mapped green islands.
- // Individual tree positions are visual estimates, not surveyed locations.
- const gardenPlants=[];
- const layouts=[
-  ['way/1337329351',2,5],['way/1337329352',2,4],
-  ['way/1337329346',2,6],['way/1344304431',2,5],
-  ['way/1254931059',4,8],
-  ['way/1337258929',2,15],['way/1337258930',1,12],
-  ['way/1337258931',1,10],['way/1337258932',2,14],
-  ['way/1337258933',2,13],['way/1337258934',2,12],
- ];
- const timber=finish(0x9a8b67),stakeGroup=new THREE.Group();
- stakeGroup.name='Campus garden · young tree supports';scene.add(stakeGroup);
- for(const [index,[id,treeCount,shrubs]] of layouts.entries()){
-  const f=features.find(f=>f.id===id);if(!f)continue;
-  const p=f.coords,random=generator(7419+index*51);
-  const xs=p.map(a=>a[0]),ns=p.map(a=>a[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minN=Math.min(...ns),maxN=Math.max(...ns);
-  const points=[];
-  for(let attempt=0;attempt<400&&points.length<treeCount;attempt++){
-   const x=minX+random()*(maxX-minX),n=minN+random()*(maxN-minN);
-   if(!contains(p,x,n)||blocked(x,n)||points.some(([a,b])=>Math.hypot(x-a,n-b)<4.0))continue;
-   if(![[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>contains(p,x+a,n+b)))continue;
-   points.push([x,n]);
-   const y=heightAt(x,n),young=index!==4||points.length%2===0;
-   gardenPlants.push({x,y,z:-n,height:young?3.9+random()*1.1:9+random()*2,width:young?1.9:6.4,winter:true,young,seed:7419+index*100+attempt});
-   if(young){
-    for(const dx of [-.36,.36])addBlock(stakeGroup,timber,x+dx,y+.59,-n,.072,1.18,.075);
-    addBlock(stakeGroup,timber,x,y+1.02,-n,.79,.075,.075);
-   }
-  }
-  for(let attempt=0,count=0;attempt<500&&count<shrubs;attempt++){
-   const x=minX+random()*(maxX-minX),n=minN+random()*(maxN-minN);
-   if(!contains(p,x,n)||blocked(x,n)||![[.45,0],[-.45,0],[0,.45],[0,-.45]].every(([a,b])=>contains(p,x+a,n+b)))continue;
-   if(points.some(([a,b])=>Math.hypot(x-a,n-b)<.8))continue;
-   gardenPlants.push({x,y:heightAt(x,n)+.035,z:-n,height:.37+random()*.27,width:.65+random()*.45,shrub:'evergreen',seed:9219+index*500+attempt});count++;
+ // Photographs 68–81: separate open lawn, staked deciduous trees,
+ // mature evergreen crowns, clipped hedge frontage and paved tree row.
+ // Coordinates are individually estimated against mapped garden edges;
+ // no randomly distributed trees or shrubs across unspecified lawns.
+ const gardenPlants=[],support=new THREE.Group();support.name='Photographed garden · tree supports and path lighting';scene.add(support);
+ const timber=finish(0x9a8b67),metal=finish(0x666d70),lens=finish(0xc9ceca);
+ function tree(x,n,height,width,winter,staked=false){
+  if(blocked(x,n))return;
+  const y=heightAt(x,n);
+  gardenPlants.push({x,y,z:-n,height,width,winter,young:staked,seed:Math.round((x+220)*173+(n+200)*71)});
+  if(staked){
+   for(const dx of [-.36,.36])addBlock(support,timber,x+dx,y+.59,-n,.072,1.18,.075);
+   addBlock(support,timber,x,y+1.02,-n,.79,.075,.075);
   }
  }
- addPlanting(scene,gardenPlants,'Campus · mapped garden trees and evergreen shrubs');
-
+ // 68–71: sparse bare trees on the bandstand approach; preserve open grass.
+ for(const p of [[-98.8,84.6,4.6,2.4,true,true],[-96.9,93.2,6.8,4.6,true,false],[-90.7,79.8,4.1,2.0,true,true]])tree(...p);
+ // 72–78: substantial leafy crowns and trunks behind the clipped hedge.
+ for(const p of [[-98.1,110.8,10.8,8.5,false],[-91.9,118.3,11.4,9.3,false],[-80.8,114.2,10.5,8.3,false]])tree(...p);
+ // 79–81: regular deciduous row in the paved plaza, not inside shrub beds.
+ // Positions inferred along the mapped main pedestrian approach.
+ for(const [x,n] of [[-48.7,6.0],[-60.4,17.4],[-72.8,27.7],[-84.4,37.5]]){
+  tree(x,n,6.7,4.1,true);
+ }
+ // Hedge bands shown in 76–79, with grass retained behind them.
+ for(const [a,b] of [[[-102.1,107.1],[-99.2,123.8]],[[-95.9,78.1],[-94.5,87.7]]]){
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]),count=Math.ceil(span/.48);
+  for(let i=0;i<=count;i++){
+   const t=i/count,x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;
+   if(!blocked(x,n))gardenPlants.push({x,y:heightAt(x,n),z:-n,height:.83,width:.98,shrub:'evergreen',seed:5431+i});
+  }
+ }
+ // Conventional slim path poles with short projecting flat heads (80,81,85),
+ // unlike the decorative East Quad planter lights. Approximate spacing.
+ for(const [x,n,yaw] of [[-43.9,1.0,.65],[-58.0,13.8,.65],[-72.2,25.9,.65],[-87.3,38.2,.65]]){
+  if(blocked(x,n))continue;
+  const post=new THREE.Group();post.position.set(x,heightAt(x,n),-n);post.rotation.y=yaw;support.add(post);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.047,.075,4.65,10),metal);
+  shaft.position.y=2.325;post.add(shaft);
+  addBlock(post,metal,.20,4.65,0,.49,.075,.13);
+  addBlock(post,metal,.44,4.64,0,.40,.09,.19);
+  addBlock(post,lens,.44,4.585,0,.32,.022,.13);
+ }
+ addPlanting(scene,gardenPlants,'Campus · photo-led garden planting');
  const bed=features.find(f=>f.id==='way/1126932695');
  if(bed)plantBed(scene,bed,heightAt,pavedArea,{trees:[[390,-139,4.5,1.95],[401,-141.4,4.9,2.2]],
   count:33,seed:284,level:.119,name:'Broadstone Plaza · planted bed',blocked});
