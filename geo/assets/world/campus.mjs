@@ -4,6 +4,8 @@ import {addBuildingRoof,buildingDesign,roofLevel} from './roofs.mjs';
 export {buildingDesign} from './roofs.mjs';
 
 const materials = {
+  greenwayCladding:new THREE.MeshStandardMaterial({color:0x9cc3c2,roughness:.72}),
+  greenwayBrick:new THREE.MeshStandardMaterial({color:0xa09180,roughness:.95}),
   centralBrick:new THREE.MeshStandardMaterial({color:0xc9beb0,roughness:.92}),
   harling:new THREE.MeshStandardMaterial({color:0xc5c2b7,roughness:1}),
   lowerStone:new THREE.MeshStandardMaterial({color:0xb5a38b,roughness:.96}),
@@ -41,7 +43,7 @@ export function buildingPalette(feature) {
 }
 
 const masonryTypes={
- centralBrick:[32,8,5,2], harling:[100,62,20,1],
+ greenwayBrick:[32,8,22,2], centralBrick:[32,8,5,2], harling:[100,62,20,1],
  lowerStone:[19,11,14,4], rathdownStone:[15,9,29,3], wardStone:[18,9,18,4],
  infirmaryStone:[20,10,22,4], chapelStone:[18,11,20,4], clockStone:[16,9,20,4],
  boundaryStone:[12,10,26,2.5],
@@ -89,7 +91,7 @@ function setMasonryMap(key,material){
 }
 export function shellMaterial(palette,feature,height) {
  const design=buildingDesign(feature,palette,height);
- const key=design.stone||{heritage:'historic',contemporary:'steel',context:'precast'}[palette];
+ const key=feature.id==='way/516821744'?'greenwayBrick':design.stone||{heritage:'historic',contemporary:'steel',context:'precast'}[palette];
  const material=materials[key];
  setMasonryMap(key,material);
  return material;
@@ -280,6 +282,43 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
        const [x,n]=point(s,offset);
        panel(key,x,base+y,n,w,h,d,yaw);
       };
+      // Greenway Hub west elevation, December photos 68–72. The long
+      // brick range has three upper rows and two lower curtain-wall levels.
+      if(feature.id==='way/516821744'&&ox<-.65&&len>30){
+       const bays=[1.80,.65,.82,1.85,.64,.92,1.85,.68,.93,1.85,.65,1.10];
+       const brickSpan=len*.76, start=.055*len, total=bays.reduce((s,v)=>s+v,0)+.60*(bays.length-1);
+       const ratio=brickSpan/total;
+       let cursor=start;
+       for(const w of bays){
+        const width=w*ratio,t=(cursor+width/2)/len;
+        for(let k=0;k<3;k++){
+         const y=height*(.49+k*.158),h=height*.132;
+         part('shade',t,.08,y,width+.17,h+.17,.20);
+         part('glass',t,.195,y,width,h,.05);
+         for(let j=1;j<Math.ceil(width/.72);j++)part('steel',t+(j/Math.ceil(width/.72)-.5)*width/len,.24,y,.047,h,.06);
+         for(const v of [-.22,.12])part('steel',t,.245,y+v*h,width,.055,.07);
+         windowCount++;
+        }
+        cursor+=width+.60*ratio;
+       }
+       const glassHeight=height*.365;
+       part('shade',.5,.105,glassHeight/2,len-.12,glassHeight,.18);
+       part('glass',.5,.215,glassHeight/2,len-.23,glassHeight-.13,.06);
+       const grids=Math.ceil(len/.95);
+       for(let j=0;j<=grids;j++)part('steel',j/grids,.265,glassHeight/2,.055,glassHeight,.075);
+       for(let j=0;j<=5;j++)part('steel',.5,.27,j*glassHeight/5,len,.067,.08);
+       // South end of this wall is photographed with projecting blue-green
+       // cladding and an inset, horizontally shaded glazed opening.
+       const end=a[1]<b[1]?0:1,dir=end===0?1:-1;
+       const t=end+dir*.125,w=len*.25,h=height*.69,y=height*.625;
+       part('greenwayCladding',t,.40,y,w,h,.68);
+       part('shade',t,.775,y,w*.76,h*.72,.12);
+       part('glassLight',t,.85,y,w*.72,h*.69,.055);
+       for(let j=0;j<=7;j++)part('steel',t+(j/7-.5)*w*.72/len,.96,y,.065,h*.69,.11);
+       for(let j=0;j<=13;j++)part('steel',t,1.08,y+(j/13-.5)*h*.69,w*.76,.075,.36);
+       for(let j=0;j<=12;j++)for(const side of [-1,1])part('shade',t+side*w*.44/len,.75,y+(j/12-.5)*h,w*.12,.025,.02);
+       continue;
+      }
       if(feature.id===academicFrontId&&ox>.90&&len>30&&door){
        const groundLength=Math.min(len*.36,12.5);
        const centre=a[1]<b[1]?groundLength/(2*len):1-groundLength/(2*len);
