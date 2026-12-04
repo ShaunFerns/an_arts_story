@@ -89,6 +89,7 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
   // Each wing gets its own ridge. All slopes are trimmed against the mapped outline.
   const bradogue=feature.id==='way/516821745';
   const glassmanogue=feature.id==='way/516821746';
+  const rathdown=feature.id==='way/310375422';
   const direction=bradogue?[14.9,-6.1]:glassmanogue?[6,-2.4]:[8.8,-3.6];
   const axis=direction.map(v=>v/Math.hypot(...direction));
   const side=[-axis[1],axis[0]];
@@ -148,10 +149,15 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
       const a=face[j],b=face[(j+1)%face.length];
       const va=[u(a),d(a)],vb=[u(b),d(b)];
       const atEdge=[w0,w1,d0,d1].some((edge,k)=>Math.abs(va[k>>1]-edge)<.001&&Math.abs(vb[k>>1]-edge)<.001);
-      if(onPerimeter(a,b)||(atEdge&&!glassmanogue))upright(a,b,design.eaves,design.eaves,design.eaves+Math.max(0,plane(a)),design.eaves+Math.max(0,plane(b)));
+      if(onPerimeter(a,b)||(atEdge&&!glassmanogue&&!rathdown))upright(a,b,design.eaves,design.eaves,design.eaves+Math.max(0,plane(a)),design.eaves+Math.max(0,plane(b)));
      }
     }
    }
+  }
+  if(rathdown){
+   // Continuous underlay closes any uncovered slivers between clipped ranges.
+   // Keep the roof valleys open: internal gable walls are not exterior masonry.
+   for(const tri of triangles)horizontal(tri,()=>design.eaves-.018);
   }
   ridgeHeight=design.eaves+design.rise;
  }else if(design.roof==='terrace'){
