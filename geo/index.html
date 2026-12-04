@@ -49,7 +49,7 @@ import {characters, createInduction, places} from './assets/induction/induction.
 import {createProgress} from './assets/semester/progress.mjs';
 import {locationNames} from './assets/semester/locations.mjs';
 import {phoneLabels, presentScene, phoneEntries, resourceMarkup} from './assets/semester/presentation.mjs';
-import {addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, buildingPalette, shellMaterial, outsideNormal, winding, openLibraryApproach} from './assets/world/campus.mjs';
+import {addBandstand,addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, buildingPalette, shellMaterial, outsideNormal, winding, openLibraryApproach} from './assets/world/campus.mjs';
 import {addEntrancePaving, groundFinish} from './assets/world/surfaces.mjs';
 import {addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingGateCollision,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
@@ -389,6 +389,7 @@ for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MA
   counts.building++;
   continue;
  }
+ if(f.id==='way/1274238294'){addBandstand(scene,f,groundHeight);counts.building++;continue;}
  if(f===eastFeature){addEastQuadMass(f.coords);counts.building++;continue;}
  if(f.id===clockTowerId||f.id===saintLaurenceId){counts.building++;continue;}
  const mesh=polygonMesh(f.coords,design.eaves,shellMaterial(palette,f,height), 'building',f.id==='way/281880562'?4.15:0);
