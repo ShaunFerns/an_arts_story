@@ -64,6 +64,9 @@ import {addLuasForecourt,addLuasTracks,createLuas,isLuasPlatform,luasPlatformLay
 const $=id=>document.getElementById(id),data=await fetch('./data.json').then(r=>{if(!r.ok)throw Error('No OSM snapshot (HTTP '+r.status+')');return r.json()}).catch(e=>{ $('error').hidden=false;$('errorText').textContent=e.message;throw e});
 if(!data.features?.length||!data.anchor||data.radius!==1000){$('error').hidden=false;$('errorText').textContent='Geographic snapshot is incomplete.';throw Error('Invalid OSM snapshot')}
 const zone=openLibraryApproach(data.features),origin=data.anchor,MAX=1000,$map=$('map'),mapCtx=$map.getContext('2d'),miniCtx=$('mini').getContext('2d');
+const params=new URLSearchParams(location.search);
+const buildStarted=performance.now();
+const quality=params.get('quality')||'high';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5be);scene.fog=new THREE.Fog(0x9bb5be,180,520);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,750),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='standard'?1:quality==='ultra'?2:1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('stage').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd4e4f0,0x6b7666,2.1));const sun=new THREE.DirectionalLight(0xffe6bb,2.2);sun.position.set(-70,125,80);sun.castShadow=true;sun.shadow.mapSize.set(quality==='standard'?1024:2048,quality==='standard'?1024:2048);Object.assign(sun.shadow.camera,{left:-270,right:270,top:270,bottom:-270});scene.add(sun);
@@ -123,6 +126,10 @@ function groundHeight(x,n){
 }
 const turfMaterial=lawn.clone();
 turfMaterial.vertexColors=true;
+// Unclassified ground in the developed campus is neutral hardstanding, not lawn.
+// Real lawns remain explicit OSM polygons and photo-traced landscape surfaces.
+const campusGroundMaterial=groundFinish('compacted').clone();
+campusGroundMaterial.vertexColors=true;
 function addGround(geometry,heightAt){
  const positions=geometry.attributes.position,uv=geometry.attributes.uv;
  const colours=new Float32Array(uv.count*3);
@@ -135,8 +142,20 @@ function addGround(geometry,heightAt){
  }
  geometry.computeVertexNormals();
  geometry.setAttribute('color',new THREE.BufferAttribute(colours,3));
- const mesh=new THREE.Mesh(geometry,turfMaterial);
- mesh.receiveShadow=true;scene.add(mesh);
+ // Reorder the existing triangle indices into two material ranges; heights,
+ // collision and texture coordinates are unchanged. Keep the wider context green.
+ const hard=[],soft=[],index=geometry.index.array;
+ for(let i=0;i<index.length;i+=3){
+  let x=0,n=0;
+  for(let k=0;k<3;k++){x+=positions.getX(index[i+k])/3;n-=positions.getZ(index[i+k])/3;}
+  const developed=x>=-270&&x<=390&&n>=-305&&n<=195;
+  (developed?hard:soft).push(index[i],index[i+1],index[i+2]);
+ }
+ geometry.setIndex([...hard,...soft]);geometry.clearGroups();
+ if(hard.length)geometry.addGroup(0,hard.length,0);
+ if(soft.length)geometry.addGroup(hard.length,soft.length,1);
+ const mesh=new THREE.Mesh(geometry,[campusGroundMaterial,turfMaterial]);
+ mesh.name='Base terrain · classified campus and context';mesh.receiveShadow=true;scene.add(mesh);
 }
 const groundGeometry=new THREE.PlaneGeometry(2200,2200,220,220);
 groundGeometry.rotateX(-Math.PI/2);
@@ -313,7 +332,14 @@ const counts={building:0,road:0,barrier:0,land:0};
 for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MAX+50)continue;const t=f.tags||{};
  if(f.kind==='land'&&f.coords.length>3&&dist<470){
   if(eastQuadBedIds.has(f.id)){counts.land++;continue;}
-  const m=polygonMesh(f.coords,.035,lawn,'land');if(m)counts.land++;}
+  // Do not turn bicycle parking, brownfield, asphalt pitches or residential
+  // parcels into grass. Retain mapped lawns, gardens, sports turf and woodland.
+  if(t.natural==='tree_row'){counts.land++;continue;}
+  const green=t.landuse==='grass'||t.leisure==='garden'||t.leisure==='park'||t.landuse==='meadow'||['wood','scrub','grassland'].includes(t.natural)||t.landuse==='forest'||(t.leisure==='pitch'&&['grass','artificial_turf'].includes(t.surface));
+  const planted=t.landuse==='flowerbed';
+  const finish=green?lawn:planted?mat(0x514537):t.surface==='asphalt'?groundFinish('asphalt'):t.leisure==='bike_park'?groundFinish('granite'):null;
+  if(finish){pavedArea(f.coords,finish,.035,'Mapped land · '+f.id,2);}
+  counts.land++;}
  if(f.kind==='road'&&dist<640){
   const pedestrian=['footway','pedestrian','path','steps','cycleway'].includes(t.highway);
   if(t.area==='yes'&&pedestrian){
@@ -1601,9 +1627,7 @@ for(const id of ['central','east','lower','library','rathdown','welcome']){
  scene.add(body);
  semesterMeetings.set(id,{position,body});
 }
-const params=new URLSearchParams(location.search);
-const buildStarted=performance.now();
-const quality=params.get('quality')||'high';
+
 const requestedStart=params.get('start');
 const eastQuadReview=requestedStart==='east-quad';
 const review=params.has('review')||eastQuadReview;
