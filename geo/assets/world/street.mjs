@@ -117,16 +117,26 @@ function addBoundaryMarkers(scene,features,heightAt){
  const opposite=features.find(f=>f.id==='way/1331021999').coords;
  const forward=(a,b)=>b.map((v,i)=>v-a[i]);
  const east=mount('East Quad · Grangegorman boundary pillar',upright[1],forward(...upright),.25);
- body(east.marker,1.08,.14,.67,.085,0,shoe);
- body(east.marker,1.00,1.06,.56,.67,0,plinth);
- body(east.marker,1.00,.065,.58,1.20,0,shoe);
- body(east.marker,1.02,3.54,.56,2.995,0,bronze);
- lettering(east.marker,1.02,3.54,2.995,.283,(ctx,w,h)=>{
-  ctx.translate(w*.89,h*.94);
-  ctx.rotate(-Math.PI/2);
-  ctx.fillStyle='#fffcf0';ctx.font='bold 80px Arial';
-  ctx.fillText(campusNameIrish,0,0,h*.66);
- });
+ // The East Quad marker has a square cross-section and lettering on three faces.
+ // Retain the photographed bronze shaft and contrasting lower plinth.
+ const side=.74;
+ body(east.marker,side+.12,.14,side+.12,.085,0,shoe);
+ body(east.marker,side,1.06,side,.67,0,plinth);
+ body(east.marker,side+.02,.065,side+.02,1.20,0,shoe);
+ body(east.marker,side,3.54,side,2.995,0,bronze);
+ for(const angle of [0,Math.PI/2,-Math.PI/2]){
+  lettering(east.marker,side,3.54,2.995,side/2+.004,(ctx,w,h)=>{
+   ctx.translate(w*.50,h*.50);
+   ctx.rotate(-Math.PI/2);
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#fffcf0';ctx.font='bold 80px Arial';
+   ctx.fillText(campusNameIrish,0,0,h*.75);
+  });
+  const face=east.marker.children.at(-1);
+  face.rotation.y=angle;
+  face.position.x=Math.sin(angle)*(side/2+.004);
+  face.position.z=Math.cos(angle)*(side/2+.004);
+ }
 
  const west=mount('Grangegorman · bilingual ramp plaque',interpolate(...opposite.slice(0,2),.09),
   forward(opposite[1],opposite[0]),.41);
