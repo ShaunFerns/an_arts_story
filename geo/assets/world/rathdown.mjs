@@ -121,20 +121,37 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
  }
  sign.name='Grangegorman Lower · wayfinding pillar';scene.add(sign);
 
+ // The forecourt island follows its mapped irregular outline, not an
+ // ellipse. Keep the existing tree landmark and low underplanting.
  const tree=new THREE.Group();
  tree.name='Rathdown House · forecourt tree and planted island';
  tree.position.copy(at(island,.07));
  addPlanting(tree,[
   {x:0,y:.18,z:0,height:10.2,width:9.8,seed:38},
-  ...Array.from({length:16},(_,i)=>({
-   x:2.7*Math.cos(i*2.39996),y:.19,z:2.1*Math.sin(i*2.39996),
-   height:.43+(i%4)*.11,width:.85,shrub:'evergreen',seed:41+i,
+  ...[[-2.8,-.4],[-2.4,-1.2],[-1.8,-1.8],[-1,-2.1],[0,-2.4],
+   [1,-2.2],[2,-1.8],[2.8,-1.1],[3,-.1],[2.7,.8],[2,1.4],[1.2,1.8],
+   [.2,2.1],[-.8,1.7],[-1.7,1.1],[-2.5,.5]].map(([x,z],i)=>({
+   x,y:.19,z,height:.35+(i%3)*.10,width:.94,shrub:'mound',seed:41+i,
   })),
  ],'Rathdown House · forecourt tree and underplanting');
- const kerb=new THREE.Mesh(new THREE.CylinderGeometry(3.98,4.02,.18,32),stone);
- kerb.position.y=.07;kerb.scale.z=.84;kerb.receiveShadow=true;tree.add(kerb);
- const planting=new THREE.Mesh(new THREE.CylinderGeometry(3.80,3.81,.045,32),groundFinish('grass'));
- planting.position.y=.178;planting.scale.z=.84;tree.add(planting);
  scene.add(tree);
+ if(islandShape.length>3){
+  const soil=new THREE.MeshStandardMaterial({color:0x514b3c,roughness:1});
+  const pts=islandShape.slice(0,-1);
+  const tris=THREE.ShapeUtils.triangulateShape(pts.map(p=>new THREE.Vector2(...p)),[]);
+  const positions=[];
+  for(const tri of tris){
+   const [a,b,c]=tri.map(i=>pts[i]);
+   const cc=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   for(const p of cc>0?[a,b,c]:[a,c,b])positions.push(...at(p,.22).toArray());
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
+  const fill=new THREE.Mesh(geo,soil);fill.name='Rathdown · mapped planted island soil';fill.receiveShadow=true;scene.add(fill);
+  for(let i=1;i<islandShape.length;i++){
+   const a=islandShape[i-1],b=islandShape[i],span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const kerb=new THREE.Mesh(new THREE.BoxGeometry(span+.04,.19,.16),grey);
+   kerb.position.copy(at(a,.16)).lerp(at(b,.16),.5);kerb.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);kerb.receiveShadow=true;scene.add(kerb);
+  }
+ }
  return {foot,head,rise,rails:rails.map(f=>f.coords),railSources:rails.map(f=>f.id)};
 }
