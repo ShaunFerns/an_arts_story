@@ -299,6 +299,11 @@ function addEastQuadIngroundLights(scene,footprint,entrance,heightAt){
 
 export function addEastQuadForecourt(scene,features,entrance,heightAt,pavedArea){
  addPaving(pavedArea);
+ // Close the unpaved triangular return between the boundary pillar,
+ // the north-west EQ brick corner and the railings. The photographed
+ // pedestrian apron is hard surfaced; the mapped flower beds are separate.
+ pavedArea([[57,-75],[61,-70.7],[64.1,-74.7],[63.1,-82.7],[58,-98.3],[55.6,-87],[56.5,-84.2],[57.3,-83.6],[57.9,-80]],
+  groundFinish('granite'),.113,'East Quad · boundary wall paved return',4);
  const footprint=features.find(f=>f.id===entrance.source)?.coords;
  const ingroundLights=footprint?addEastQuadIngroundLights(scene,footprint,entrance,heightAt):0;
  // Larger stone flags fill the recessed doorway before meeting the banded paving.
