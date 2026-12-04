@@ -1,6 +1,15 @@
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1365,height:768}});
+// Review captures are diagnostic artifacts, not gameplay assertions. Software
+// WebGL on hosted runners can exceed the normal 30s screenshot deadline.
+async function reviewScreenshot(page,options){
+ try{await page.screenshot({...options,timeout:90_000});}
+ catch(error){
+  if(error.name!=='TimeoutError')throw error;
+  console.warn('::warning::Review screenshot timed out: '+options.path);
+ }
+}
 const errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
 const response=await page.goto('http://127.0.0.1:8765/geo/?review',{waitUntil:'domcontentloaded',timeout:40000});
 if(response.status()!==200)throw Error('Geo page returned '+response.status());
@@ -169,7 +178,7 @@ const lower=g.missions.find(m=>m.name==='Lower House');
 if(!lower?.found||!lower.provisional||lower.source!=='way/307799384')throw Error('Lower House provisional waypoint missing or wrongly represented');
 await page.evaluate(()=>window.__artsGeo.openMap());
 if(await page.locator('#overlay').getAttribute('hidden')!==null)throw Error('Map should be open');
-await page.screenshot({path:'/tmp/arts-geo-mission-map.png',fullPage:true});
+await reviewScreenshot(page,{path:'/tmp/arts-geo-mission-map.png',fullPage:true});
 await page.keyboard.press('m');
 if(await page.locator('#overlay').getAttribute('hidden')===null)throw Error('M did not close map');
 // Place the player at real exterior trigger points. An E keypress must
@@ -364,7 +373,7 @@ for (const [view,pose] of [
 ]){
  if(!await eqReview.evaluate(pose=>window.__artsGeo.reviewPose(...pose),pose))throw Error('Blocked photo review position: '+view);
  await eqReview.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
- await eqReview.screenshot({path:'/tmp/arts-geo-'+view+'.png'});
+ await reviewScreenshot(eqReview,{path:'/tmp/arts-geo-'+view+'.png'});
 }
 await eqReview.close();
 
