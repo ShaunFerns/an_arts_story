@@ -187,6 +187,57 @@ function addRathdownCourtDoor(scene,base) {
  scene.add(gable);
 }
 
+// December photographs 70–71: mapped six-sided bandstand, not a solid building.
+export function addBandstand(scene,feature,heightAt){
+ const pts=feature.coords.slice(0,-1),cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cn=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+ const g=new THREE.Group();g.name='Historic bandstand · open ornamental pavilion';
+ g.position.set(cx,heightAt(cx,cn),-cn);scene.add(g);
+ const local=pts.map(([x,n])=>new THREE.Vector3(x-cx,0,cn-n));
+ const mat=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.65});
+ const stone=mat(0xc9c3ae),inset=mat(0xa6a08d),gold=mat(0xb69a60,.48),roof=mat(0x9e8d67,.48),wood=mat(0x735035);
+ const box=new THREE.BoxGeometry(1,1,1);
+ function block(w,h,d,x,y,z,m){const o=new THREE.Mesh(box,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o;}
+ function rod(a,b,r,m=gold){const delta=b.clone().sub(a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),8),m);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());g.add(o);}
+ function at(p,y){return new THREE.Vector3(p.x,y,p.z);}
+ function edge(a,b,y,w,h,d,m,t=.5){const p=a.clone().lerp(b,t);const o=block(w,h,d,p.x,y,p.z,m);o.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);return o;}
+ function fan(points,y,m){const v=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];v.push(0,y,0,a.x,y,a.z,b.x,y,b.z);}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();const mm=m.clone();mm.side=THREE.DoubleSide;g.add(new THREE.Mesh(geo,mm));}
+ fan(local,.78,stone);fan(local.map(p=>p.clone().multiplyScalar(1.06)),3.82,wood);
+ const eaves=local.map(p=>p.clone().multiplyScalar(1.14)),apex=new THREE.Vector3(0,5.08,0),vertices=[];
+ for(let i=0;i<local.length;i++){
+  const a=local[i],b=local[(i+1)%local.length],span=a.distanceTo(b),ea=eaves[i],eb=eaves[(i+1)%local.length];
+  edge(a,b,.38,span,.76,.25,stone);
+  for(let j=0;j<3;j++){const t=(j+.5)/3;edge(a,b,.38,span/3-.17,.48,.28,inset,t);edge(a,b,.38,span/3-.35,.34,.31,stone,t);edge(a,b,.38,span/3-.48,.21,.33,inset,t);}
+  rod(at(a,.76),at(a,3.8),.065);
+  for(const y of [.83,3.67]){const p=at(a,y);block(.22,.15,.22,p.x,p.y,p.z,gold);}
+  edge(ea,eb,3.83,ea.distanceTo(eb),.22,.16,gold);
+  vertices.push(...at(ea,3.98).toArray(),...at(eb,3.98).toArray(),...apex.toArray());
+  for(let j=0;j<5;j++)rod(at(ea.clone().lerp(eb,j/5),4.0),apex,.018,roof);
+  // One side is left open towards the mapped lawn approach.
+  if(i!==3){
+   for(const y of [.91,1.76])rod(at(a,y),at(b,y),.027);
+   const count=Math.ceil(span/.48);
+   for(let j=0;j<count;j++){
+    const p=a.clone().lerp(b,(j+.5)/count);
+    rod(at(p,.94),at(p,1.72),.018);
+    const tangent=b.clone().sub(a).normalize();
+    for(const sign of [-1,1]){
+     const curve=[];for(let k=0;k<=24;k++){const t=k/24,angle=t*Math.PI*2;const q=p.clone().addScaledVector(tangent,sign*(.09+.085*Math.cos(angle)));q.y=1.33+.23*Math.sin(angle);curve.push(q);}
+     const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve),24,.012,5,false),gold);g.add(mesh);
+    }
+   }
+  }
+  for(let j=0;j<8;j++){
+   const p=ea.clone().lerp(eb,(j+.5)/8),tangent=eb.clone().sub(ea).normalize(),curve=[];
+   for(let k=0;k<=18;k++){const t=k/18*Math.PI*2;const q=p.clone().addScaledVector(tangent,.13*Math.cos(t));q.y=4.08+.10*Math.sin(t);curve.push(q);}
+   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve),18,.012,5,false),gold));
+  }
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();roof.side=THREE.DoubleSide;g.add(new THREE.Mesh(geo,roof));
+ rod(apex,new THREE.Vector3(0,5.58,0),.035);
+ const bird=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),gold);bird.scale.set(.65,1,1.8);bird.position.set(0,5.56,0);g.add(bird);
+ for(const sign of [-1,1])rod(new THREE.Vector3(0,5.55,0),new THREE.Vector3(sign*.29,5.84,.08),.035);
+}
+
 export function addCampusFacades(scene, buildings, groundHeight, entrances) {
   const box = new THREE.BoxGeometry(1,1,1);
   const rounded=new THREE.Shape();
