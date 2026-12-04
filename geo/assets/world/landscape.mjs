@@ -380,6 +380,45 @@ export function addBroadstoneWalkLandscape(scene,features,heightAt){
 }
 
 export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
+ // December photos 68–81, 94–97: planting confined to mapped green islands.
+ // Individual tree positions are visual estimates, not surveyed locations.
+ const gardenPlants=[];
+ const layouts=[
+  ['way/1337329351',2,5],['way/1337329352',2,4],
+  ['way/1337329346',2,6],['way/1344304431',2,5],
+  ['way/1254931059',4,8],
+  ['way/1337258929',2,15],['way/1337258930',1,12],
+  ['way/1337258931',1,10],['way/1337258932',2,14],
+  ['way/1337258933',2,13],['way/1337258934',2,12],
+ ];
+ const timber=finish(0x9a8b67),stakeGroup=new THREE.Group();
+ stakeGroup.name='Campus garden · young tree supports';scene.add(stakeGroup);
+ for(const [index,[id,treeCount,shrubs]] of layouts.entries()){
+  const f=features.find(f=>f.id===id);if(!f)continue;
+  const p=f.coords,random=generator(7419+index*51);
+  const xs=p.map(a=>a[0]),ns=p.map(a=>a[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minN=Math.min(...ns),maxN=Math.max(...ns);
+  const points=[];
+  for(let attempt=0;attempt<400&&points.length<treeCount;attempt++){
+   const x=minX+random()*(maxX-minX),n=minN+random()*(maxN-minN);
+   if(!contains(p,x,n)||blocked(x,n)||points.some(([a,b])=>Math.hypot(x-a,n-b)<4.0))continue;
+   if(![[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>contains(p,x+a,n+b)))continue;
+   points.push([x,n]);
+   const y=heightAt(x,n),young=index!==4||points.length%2===0;
+   gardenPlants.push({x,y,z:-n,height:young?3.9+random()*1.1:9+random()*2,width:young?1.9:6.4,winter:true,young,seed:7419+index*100+attempt});
+   if(young){
+    for(const dx of [-.36,.36])addBlock(stakeGroup,timber,x+dx,y+.59,-n,.072,1.18,.075);
+    addBlock(stakeGroup,timber,x,y+1.02,-n,.79,.075,.075);
+   }
+  }
+  for(let attempt=0,count=0;attempt<500&&count<shrubs;attempt++){
+   const x=minX+random()*(maxX-minX),n=minN+random()*(maxN-minN);
+   if(!contains(p,x,n)||blocked(x,n)||![[.45,0],[-.45,0],[0,.45],[0,-.45]].every(([a,b])=>contains(p,x+a,n+b)))continue;
+   if(points.some(([a,b])=>Math.hypot(x-a,n-b)<.8))continue;
+   gardenPlants.push({x,y:heightAt(x,n)+.035,z:-n,height:.37+random()*.27,width:.65+random()*.45,shrub:'evergreen',seed:9219+index*500+attempt});count++;
+  }
+ }
+ addPlanting(scene,gardenPlants,'Campus · mapped garden trees and evergreen shrubs');
+
  const bed=features.find(f=>f.id==='way/1126932695');
  if(bed)plantBed(scene,bed,heightAt,pavedArea,{trees:[[390,-139,4.5,1.95],[401,-141.4,4.9,2.2]],
   count:33,seed:284,level:.119,name:'Broadstone Plaza · planted bed',blocked});
