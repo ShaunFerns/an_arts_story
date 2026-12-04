@@ -44,7 +44,7 @@ export function buildingPalette(feature) {
 
 const masonryTypes={
  greenwayBrick:[32,8,22,2], centralBrick:[32,8,5,2], harling:[100,62,20,1],
- lowerStone:[19,11,14,4], rathdownStone:[15,12,39,2], wardStone:[18,9,18,4],
+ lowerStone:[19,11,14,4], rathdownStone:[12,10,30,1.3], wardStone:[18,9,18,4],
  infirmaryStone:[20,10,22,4], chapelStone:[18,11,20,4], clockStone:[16,9,20,4],
  boundaryStone:[12,10,26,2.5],
 };
@@ -53,7 +53,7 @@ function setMasonryMap(key,material){
  const [courses,bays,variation,joint]=masonryTypes[key];
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
  const ctx=canvas.getContext('2d');
- ctx.fillStyle='#98938c';ctx.fillRect(0,0,512,256);
+ ctx.fillStyle=key==='rathdownStone'?'#b4aea0':'#98938c';ctx.fillRect(0,0,512,256);
  let seed=7301;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const rubble=['wardStone','rathdownStone','infirmaryStone','chapelStone','boundaryStone'].includes(key);
@@ -458,8 +458,8 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
             if(rathdown&&k===0&&on<-.19){
              part('segmental historic',t,.19,y,width+.24,h+.25,1);
              part('segmental glassLight',t,.221,y,width,h,1);
-             part('sash',t,.248,y-.07,.045,h*.88,.043);
-             part('sash',t,.249,y+.05,width,.048,.043);
+             part('bradoguePaint',t,.248,y-.07,.058,h*.88,.043);
+             part('bradoguePaint',t,.249,y+.05,width,.048,.043);
              part('historic',t,.14,y-h*.57,width+.27,.12,.28);
             }else{
              part(historic?'historic':'precast',t,.09,y,width+.20,h+.17,.20);
@@ -501,10 +501,10 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
       }
       if(historic){
        part('slate',.5,.13,design.eaves-.06,len,.19,.42);
-       for(const side of [.07,.93]){
+       for(const side of (rathdown?[Math.min(.12,.26/len),1-Math.min(.12,.26/len)]:[.07,.93])){
         for(let course=0;course<Math.ceil(design.eaves/.58);course++){
          part(feature.id==='way/396704721'?'terracotta':'historic',side,.084,course*.58+.24,
-          course%2?.34:.53,.47,.13);
+          rathdown?(course%2?.27:.45):(course%2?.34:.53),.47,rathdown?.075:.13);
         }
        }
       }
