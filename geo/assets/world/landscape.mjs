@@ -50,6 +50,22 @@ export function addPlanting(parent,plants,name) {
   const random=generator(seed),ground=vector(x,y,z);
   if(shrub){
    const spread=width/2;
+   if(shrub==='multistem'){
+    for(let i=0;i<9;i++){
+     const angle=i*2.39996,reach=spread*(.38+random()*.62),tip=ground.clone().add(vector(Math.cos(angle)*reach,height*(.55+random()*.45),Math.sin(angle)*reach));
+     branch(ground.clone().add(vector(Math.cos(angle)*.10,0,Math.sin(angle)*.10)),tip,.011+random()*.009);
+     for(const side of [-1,1]){const a=angle+side*.65;const fork=ground.clone().lerp(tip,.55);const end=tip.clone().add(vector(Math.cos(a)*spread*.22,height*.12,Math.sin(a)*spread*.22));branch(fork,end,.004);}
+    }continue;
+   }
+   if(shrub==='clipped'||shrub==='mound'){
+    const palette=evergreenHues;
+    for(let i=0;i<11;i++){
+     const angle=i*2.39996,reach=spread*(i===0?0:.58+random()*.22);
+     const tip=ground.clone().add(vector(Math.cos(angle)*reach,height*(shrub==='clipped'?.72:.48+.35*(1-reach/spread)),Math.sin(angle)*reach));
+     branch(ground,tip,.012);spray(tip,spread*.40,spread*.20,35,palette,random);
+    }
+    continue;
+   }
    if(shrub==='grasses'){
     for(let i=0;i<18;i++){
      const angle=i*2.39996,reach=spread*(.24+random()*.82);
@@ -403,13 +419,17 @@ export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
  // Positions inferred along the mapped main pedestrian approach.
  for(const [x,n] of [[-48.7,6.0],[-60.4,17.4],[-72.8,27.7],[-84.4,37.5]]){
   tree(x,n,6.7,4.1,true);
+  // Photo 81: circular gravel-filled tree pit in the paving.
+  const ring=Array.from({length:33},(_,i)=>[x+.70*Math.cos(i*Math.PI/16),n+.70*Math.sin(i*Math.PI/16)]);
+  pavedArea(ring,groundFinish('compacted'),.115,'Plaza · circular tree surround',1);
+  ribbon(scene,ring,[[.035,.10],[.035,.13],[-.035,.13],[-.035,.10]],stone,heightAt,'Plaza · tree pit edging');
  }
  // Hedge bands shown in 76–79, with grass retained behind them.
  for(const [a,b] of [[[-102.1,107.1],[-99.2,123.8]],[[-95.9,78.1],[-94.5,87.7]]]){
   const span=Math.hypot(b[0]-a[0],b[1]-a[1]),count=Math.ceil(span/.48);
   for(let i=0;i<=count;i++){
    const t=i/count,x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;
-   if(!blocked(x,n))gardenPlants.push({x,y:heightAt(x,n),z:-n,height:.83,width:.98,shrub:'evergreen',seed:5431+i});
+   if(!blocked(x,n))gardenPlants.push({x,y:heightAt(x,n),z:-n,height:.83,width:.98,shrub:'clipped',seed:5431+i});
   }
  }
  // Conventional slim path poles with short projecting flat heads (80,81,85),
