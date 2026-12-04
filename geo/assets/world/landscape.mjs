@@ -416,7 +416,62 @@ export function addBroadstoneWalkLandscape(scene,features,heightAt){
  scene.add(ivy);
 }
 
+// Photos 76–85 show a continuous block-paved pedestrian realm, with
+// contrasting transverse bands and separate grass / hedge islands.
+// Approximate surface extents follow mapped paths and building corners;
+// the mapped lawn polygons remain above this low backing layer.
+function addPhotoCampusSurfaces(scene,features,heightAt,pavedArea){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#77736b';ctx.fillRect(0,0,512,512);
+ const tones=['#a6a097','#b0aaa0','#b9b2a7','#a39d92'];
+ const dark=['#8c867c','#948d82','#9d968a'];
+ for(let row=0;row<32;row++)for(let col=-1;col<16;col++){
+  const palette=row>=12&&row<17?dark:tones;
+  ctx.fillStyle=palette[((row*7+col*3)%palette.length+palette.length)%palette.length];
+  ctx.fillRect(col*32+(row%2)*16+.65,row*16+.65,30.7,14.7);
+ }
+ const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+ map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=4;
+ const material=new THREE.MeshStandardMaterial({map,roughness:1});
+ function court(outline,name,origin,direction){
+  const mesh=pavedArea(outline,material,.030,name,4);
+  if(!mesh)return;
+  const uv=mesh.geometry.attributes.uv;
+  const [dx,dn]=direction;
+  for(let i=0;i<uv.count;i++){
+   const x=uv.getX(i)-origin[0],n=uv.getY(i)-origin[1];
+   uv.setXY(i,(x*dx+n*dn)/4.8,(-x*dn+n*dx)/5.4);
+  }
+  uv.needsUpdate=true;
+ }
+ // Main pedestrian route, from Rathdown toward Central Quad. Width is
+ // inferred from the photographed tree pits, mapped path and lawn edges.
+ court([[-48,-2],[-61,10],[-76,24],[-91,36],[-108,49],[-125,60],
+  [-143,68],[-162,79],[-176,89],[-180,101],[-174,108],[-169,110],
+  [-163,102],[-152,97],[-143,91],[-108,78],[-103,72],[-112,62],
+  [-97,51],[-83,40],[-69,29],[-56,17],[-43,5]],'Photo-led · Central Quad and Rathdown banded pedestrian plaza',[-48,-2],[.76,-.65]);
+ // Central Quad courtyard and southern building frontage, tied to the
+ // mapped recessed wings. Keep existing courtyard lawn geometry visible.
+ court([[-170,114],[-165,153],[-112.4,146.2],[-112.8,143.5],
+  [-122.3,142.3],[-127.4,107.9],[-153.2,111.4]],'Photo-led · Central Quad courtyard block paving',[-170,114],[.985,-.17]);
+ // Greenway Hub west approach and bandstand crossing: compacted buff
+ // aggregate follows the actual mapped paths, leaving grass islands.
+ const compacted=groundFinish('compacted');
+ for(const id of ['way/1339513265','way/1339513266','way/1354762385','way/1354762387','way/1354762388','way/1354762389']){
+  const path=features.find(f=>f.id===id);
+  if(!path)continue;
+  const half=id==='way/1339513265'?1.65:1.05;
+  ribbon(scene,path.coords,[[half,.090],[-half,.090]],compacted,heightAt,'Photo-led · garden compacted path '+id);
+ }
+ // Hard-surfaced circulation around the Greenway Hub and lawn islands.
+ // Backing lies below mapped green areas, so it only fills missing surface.
+ pavedArea([[-107,76],[-109,80.4],[-101,135],[-99.4,141.2],[-85,143.3],[-74,142.7],
+  [-65.2,142],[-63.3,118.9],[-58.2,123.7],[-72.7,83.6],[-79,76],[-84,72],[-93.6,72.5]],
+  compacted,.030,'Photo-led · Greenway Hub circulation surface',4);
+}
+
 export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
+ addPhotoCampusSurfaces(scene,features,heightAt,pavedArea);
  // Photographs 68–81: separate open lawn, staked deciduous trees,
  // mature evergreen crowns, clipped hedge frontage and paved tree row.
  // Coordinates are individually estimated against mapped garden edges;
