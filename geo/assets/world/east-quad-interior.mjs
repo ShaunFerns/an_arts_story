@@ -77,7 +77,7 @@ export function addEastQuadInterior(scene,passage,heightAt,pavedArea,brickMap){
  const {polygon,sides,sections}=passage;
  const finish=(colour)=>new THREE.MeshStandardMaterial({color:colour,roughness:.88});
  const white=finish(0xe4e1db),concrete=finish(0xb7b5ae),charcoal=finish(0x303235),
-  black=finish(0x383531),wood=finish(0xa98258),green=finish(0x225348);
+  black=finish(0x383531),wood=finish(0xc29a64),green=finish(0x225348);
  const light=new THREE.MeshBasicMaterial({color:0xfff1d8});
  const tiles=document.createElement('canvas');
  tiles.width=256;tiles.height=80;
@@ -130,13 +130,20 @@ export function addEastQuadInterior(scene,passage,heightAt,pavedArea,brickMap){
     const tall=i<2||i>3;
     const galleries=tall&&sideIndex===1;
     const h=tall?15.7:4.65;
-    const surface=tall&&!galleries?masonry:white;
+    // Photos 87–93: honey-coloured timber panels and pale horizontal bands.
+    const surface=tall?wood:white;
     const mesh=block(wall,surface,0,h/2,.006,length+.12,h,.22);
     if(surface===masonry){
      const map=brick.clone();map.repeat.set(length/2.36,h/2.36);map.needsUpdate=true;
      mesh.material=new THREE.MeshStandardMaterial({map,roughness:.92});
     }
     block(wall,concrete,0,.24,.009,length+.08,.25,.31);
+    if(tall){
+     const inward=sideIndex===1?-1:1;
+     const bays=Math.ceil(length/1.45),step=length/bays;
+     for(let j=1;j<bays;j++)block(wall,black,j*step-length/2,h/2,inward*.119,.018,h-.38,.012);
+     for(const y of [3.8,7.55,11.3])block(wall,white,0,y,inward*.135,length+.08,.27,.055);
+    }
     if(galleries){
      const inset=sideIndex===1?-1:1;
      for(const y of [4.1,7.85,11.6]){
@@ -156,8 +163,9 @@ export function addEastQuadInterior(scene,passage,heightAt,pavedArea,brickMap){
    });
   }
  }
+ // Central connection remains provisional; retain the existing collision envelope.
  const heights=[15.7,15.7,4.65,4.65,15.7,15.7];
- const soffit=charcoal.clone();soffit.side=THREE.DoubleSide;
+ const soffit=white.clone();soffit.side=THREE.DoubleSide;
  function ceilingSurface(points){
   const [a,b,c,d]=points.map(([p,y])=>world(p,y));
   const geometry=new THREE.BufferGeometry().setFromPoints([a,b,c,a,c,d]);
