@@ -232,12 +232,22 @@ export function addCampusStreet(scene,features,heightAt) {
   const centre=between(from,to,side*4.74);
   ribbon(scene,centre,[[.83,.07],[.83,.18],[-.83,.18],[-.83,.07]],kerb,heightAt,'Grangegorman Lower · planted kerb island');
   strip(centre,.73,-.73,.19,bed,'Grangegorman Lower · roadside planting bed');
-  for(let north=from-.60;north>to+.40;north-=.78){
-   const [x,n]=at(north,side*(4.74+.13*Math.sin(north)));
-   islands.push({x,y:heightAt(x,n)+.18,z:-n,height:.43+.12*Math.cos(north),width:.98,shrub:true,seed:Math.round(-north*100)});
+  // Photos 94–97: continuous rounded evergreen banks along both long
+  // edges, pale low groundcover between them, upright bare multi-stem plants.
+  for(let north=from-.45;north>to+.30;north-=.52){
+   for(const edge of [-.40,.40]){
+    const [x,n]=at(north,side*(4.74+edge));
+    islands.push({x,y:heightAt(x,n)+.18,z:-n,height:.37+.055*Math.cos(north*2),width:.71,shrub:'mound',seed:Math.round(-north*100+edge*40)});
+   }
+   const [x,n]=at(north,side*4.74);
+   islands.push({x,y:heightAt(x,n)+.18,z:-n,height:.19,width:.45,shrub:true,seed:Math.round(-north*137)});
   }
-  const [x,n]=at((from+to)/2,side*4.74);
-  islands.push({x,y:heightAt(x,n)+.18,z:-n,height:3.05,width:1.75,young:true,winter:true,seed:Math.round(-from*30)});
+  // The photographs show several narrow stems rising from the beds,
+  // not a conventional single-trunk avenue tree in every island.
+  for(const t of [(from-to)>6?.29:.5,...((from-to)>6?[.72]:[])]){
+   const [x,n]=at(from+(to-from)*t,side*4.74);
+   islands.push({x,y:heightAt(x,n)+.18,z:-n,height:2.55+.45*t,width:1.10,shrub:'multistem',seed:Math.round(-from*30+t*90)});
+  }
  }
  addPlanting(scene,islands,'Grangegorman Lower · shrubs and young trees');
 
