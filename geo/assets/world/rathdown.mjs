@@ -33,11 +33,12 @@ const contains=(polygon,x,n)=>polygon.reduce((inside,[ax,an],i)=>{
 
 export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
  const rails=features.filter(f=>rathdownFenceIds.has(f.id));
- const islandShape=features.find(f=>f.id==='way/1208632446').coords;
- const grey=new THREE.MeshStandardMaterial({color:0xadaaa0,roughness:.91});
+ const islandShape=features.find(f=>f.id==='way/1208632446')?.coords??[];
+ // Photos 74–85: warm grey rectangular setts, with darker transverse bands.
+ const grey=new THREE.MeshStandardMaterial({color:0x858078,roughness:.94});
  const steel=new THREE.MeshStandardMaterial({color:0x424746,roughness:.7});
  const vertices=[],uv=[],inlay=[],inlayUv=[];
- const pitch=.6;
+ const pitch=.30;
  function put(x,n,y,points,texture){
   points.push(x,heightAt(x,n)+y,-n);
   texture.push(across(x,n),along(x,n));
@@ -46,7 +47,7 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
   const ex=x+pitch/2,no=n+pitch/2;
   if(!contains(court,ex,no)||contains(islandShape,ex,no)||blocked(ex,no))continue;
   const s=across(ex,no);
-  const band=Math.abs(s/3.65-Math.round(s/3.65))<.069;
+  const band=Math.abs(s/3.65-Math.round(s/3.65))<.045;
   for(const [p,q] of [[x,n],[x+pitch,n],[x+pitch,n+pitch],[x,n],[x+pitch,n+pitch],[x,n+pitch]]){
    put(p,q,.111,band?inlay:vertices,band?inlayUv:uv);
   }
@@ -116,7 +117,7 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
   {x:0,y:.18,z:0,height:10.2,width:9.8,seed:38},
   ...Array.from({length:16},(_,i)=>({
    x:2.7*Math.cos(i*2.39996),y:.19,z:2.1*Math.sin(i*2.39996),
-   height:.31+(i%4)*.11,width:.71,shrub:true,seed:41+i,
+   height:.43+(i%4)*.11,width:.85,shrub:'evergreen',seed:41+i,
   })),
  ],'Rathdown House · forecourt tree and underplanting');
  const kerb=new THREE.Mesh(new THREE.CylinderGeometry(3.98,4.02,.18,32),stone);
