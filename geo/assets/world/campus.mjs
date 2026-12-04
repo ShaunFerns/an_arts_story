@@ -9,7 +9,7 @@ const materials = {
   centralBrick:new THREE.MeshStandardMaterial({color:0xc9beb0,roughness:.92}),
   harling:new THREE.MeshStandardMaterial({color:0xc5c2b7,roughness:1}),
   lowerStone:new THREE.MeshStandardMaterial({color:0xb5a38b,roughness:.96}),
-  rathdownStone:new THREE.MeshStandardMaterial({color:0xb4a994,roughness:.96}),
+  rathdownStone:new THREE.MeshStandardMaterial({color:0xc2b7a3,roughness:.96}),
   wardStone:new THREE.MeshStandardMaterial({color:0xa9a69a,roughness:.96}),
   infirmaryStone:new THREE.MeshStandardMaterial({color:0x959698,roughness:.96}),
   chapelStone:new THREE.MeshStandardMaterial({color:0x817f7a,roughness:.96}),
@@ -44,7 +44,7 @@ export function buildingPalette(feature) {
 
 const masonryTypes={
  greenwayBrick:[32,8,22,2], centralBrick:[32,8,5,2], harling:[100,62,20,1],
- lowerStone:[19,11,14,4], rathdownStone:[15,9,29,3], wardStone:[18,9,18,4],
+ lowerStone:[19,11,14,4], rathdownStone:[15,12,39,2], wardStone:[18,9,18,4],
  infirmaryStone:[20,10,22,4], chapelStone:[18,11,20,4], clockStone:[16,9,20,4],
  boundaryStone:[12,10,26,2.5],
 };
@@ -393,6 +393,30 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
         slope.rotation.z=side*.70;hood.add(slope);
        }
        scene.add(hood);
+      }
+      // Rathdown courtyard, photo 84: grouped narrow-wide-narrow windows,
+      // pale dressed surrounds, segmental ground-floor heads and square upper lights.
+      if(rathdown&&on<-.65&&len>10&&!(door&&Math.hypot(...point(.5,0).map((v,j)=>v-door.door[j]))<4)){
+       const groups=Math.max(1,Math.round(len/6.2));
+       for(let j=0;j<groups;j++){
+        const mid=(j+.5)/groups,groupWidth=Math.min(4.0,len/groups*.83);
+        for(const [delta,w] of [[-.35,.20],[0,.32],[.35,.20]]){
+         const t=mid+delta*groupWidth/len,width=w*groupWidth;
+         if(door&&Math.hypot(...point(t,0).map((v,k)=>v-door.door[k]))<1.6)continue;
+         if(Math.hypot(...point(t,0).map((v,k)=>v-secondaryRathdownDoor[k]))<1.1)continue;
+         for(const [y,h,arched] of [[1.63,2.38,true],[4.95,1.64,false]]){
+          const trim=arched?'segmental bradoguePaint':'bradoguePaint';
+          part(trim,t,.105,y,width+.28,h+.24,arched?1:.17);
+          part(arched?'segmental glassLight':'glassLight',t,.225,y,width,h,arched?1:.055);
+          part('sash',t,.267,y-.21,width,.06,.06);
+          part('bradoguePaint',t,.19,y-h/2-.07,width+.32,.105,.28);
+          windowCount++;
+         }
+        }
+        part('steel',Math.min(.99,mid+.49/groups),.17,design.eaves/2,.055,design.eaves,.075);
+       }
+       part('historic',.5,.12,.19,len,.28,.22);
+       continue;
       }
       const count=Math.max(1,Math.floor(len/(palette==='central'?3.65:palette==='library'?3.1:3.35)));
       const bay=len/count;
