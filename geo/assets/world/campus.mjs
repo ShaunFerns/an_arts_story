@@ -1,5 +1,6 @@
 import {academicFrontId,addAcademicFront} from './academic-front.mjs';
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addBuildingRoof,buildingDesign,roofLevel} from './roofs.mjs';
 export {buildingDesign} from './roofs.mjs';
 
@@ -238,6 +239,29 @@ export function addBandstand(scene,feature,heightAt){
  rod(apex,new THREE.Vector3(0,5.58,0),.035);
  const bird=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),gold);bird.scale.set(.65,1,1.8);bird.position.set(0,5.56,0);g.add(bird);
  for(const sign of [-1,1])rod(new THREE.Vector3(0,5.55,0),new THREE.Vector3(sign*.29,5.84,.08),.035);
+ // Static material batches preserve every vertex and local transform.
+ const groups=new Map();
+ for(const mesh of [...g.children]){
+  if(!mesh.isMesh||Array.isArray(mesh.material))continue;
+  mesh.updateMatrix();
+  const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
+  geometry.applyMatrix4(mesh.matrix);
+  // All components use positions and normals; these untextured finishes need no UV.
+  for(const key of Object.keys(geometry.attributes))if(!['position','normal'].includes(key))geometry.deleteAttribute(key);
+  if(!geometry.hasAttribute('normal'))geometry.computeVertexNormals();
+  if(!groups.has(mesh.material))groups.set(mesh.material,[]);
+  groups.get(mesh.material).push({mesh,geometry});
+ }
+ for(const [material,items] of groups){
+  if(items.length<2){items[0].geometry.dispose();continue;}
+  const merged=mergeGeometries(items.map(item=>item.geometry));
+  if(merged){
+   const part=new THREE.Mesh(merged,material);part.name='Bandstand · static material batch';
+   for(const {mesh} of items)g.remove(mesh);
+   g.add(part);
+  }
+  for(const {geometry} of items)geometry.dispose();
+ }
 }
 
 export function addCampusFacades(scene, buildings, groundHeight, entrances) {
@@ -255,7 +279,7 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
     prototype.rotation.y=yaw;
     prototype.scale.set(w,h,d);
     prototype.updateMatrix();
-    (batches[key]??=[]).push(prototype.matrix.clone());
+    (batches[`${key}|${Math.floor(x/40)},${Math.floor(n/40)}`]??=[]).push(prototype.matrix.clone());
   }
   for (const {feature,height,base,palette,design} of buildings) {
     const poly=feature.coords, orientation=winding(poly);
@@ -521,12 +545,13 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
     labels.push({id:feature.id,name,palette,windowCount,wallMaterial:design.stone??palette,roof});
   }
   for (const [key,matrices] of Object.entries(batches)) {
-    const [type,finish]=key.split(' ');
+    const [type,finish]=key.split('|')[0].split(' ');
     const geometry=type==='segmental'?segmental:box;
     const mesh=new THREE.InstancedMesh(geometry,materials[finish??type],matrices.length);
     for(const [i,matrix] of matrices.entries())mesh.setMatrixAt(i,matrix);
     mesh.receiveShadow=true;
     mesh.name='Campus façade '+key;
+    mesh.computeBoundingSphere();
     scene.add(mesh);
   }
   return labels;

@@ -116,13 +116,29 @@ export function addPlanting(parent,plants,name) {
    }
   }
  }
- const limbs=new THREE.InstancedMesh(wood,bark,branches.length);
- branches.forEach((matrix,i)=>limbs.setMatrixAt(i,matrix));
- limbs.name=name+' · trunks and branches';limbs.castShadow=true;limbs.receiveShadow=true;parent.add(limbs);
- if(!leaves.length)return;
- const crowns=new THREE.InstancedMesh(leafCluster,foliage,leaves.length);
- leaves.forEach(([matrix,color],i)=>{crowns.setMatrixAt(i,matrix);crowns.setColorAt(i,color);});
- crowns.name=name+' · foliage';crowns.castShadow=true;crowns.receiveShadow=true;parent.add(crowns);
+ // Separate spatial cells allow frustum culling without changing plant placement.
+ const cells=new Map();
+ function cell(matrix){
+  const [x,,z]=matrix.elements.slice(12,15),key=Math.floor(x/32)+','+Math.floor(z/32);
+  if(!cells.has(key))cells.set(key,{branches:[],leaves:[]});
+  return cells.get(key);
+ }
+ for(const matrix of branches)cell(matrix).branches.push(matrix);
+ for(const leaf of leaves)cell(leaf[0]).leaves.push(leaf);
+ for(const [key,items] of cells){
+  if(items.branches.length){
+   const limbs=new THREE.InstancedMesh(wood,bark,items.branches.length);
+   items.branches.forEach((matrix,i)=>limbs.setMatrixAt(i,matrix));
+   limbs.name=name+' · trunks and branches '+key;limbs.castShadow=true;limbs.receiveShadow=true;
+   limbs.computeBoundingSphere();parent.add(limbs);
+  }
+  if(items.leaves.length){
+   const crowns=new THREE.InstancedMesh(leafCluster,foliage,items.leaves.length);
+   items.leaves.forEach(([matrix,color],i)=>{crowns.setMatrixAt(i,matrix);crowns.setColorAt(i,color);});
+   crowns.name=name+' · foliage '+key;crowns.castShadow=true;crowns.receiveShadow=true;
+   crowns.computeBoundingSphere();parent.add(crowns);
+  }
+ }
 }
 
 const finish=(color)=>new THREE.MeshStandardMaterial({color,roughness:.94});

@@ -16,6 +16,7 @@ if(response.status()!==200)throw Error('Geo page returned '+response.status());
 await page.waitForFunction(()=>window.__artsGeo?.ready||!document.querySelector('#error').hidden,undefined,{timeout:55000});
 const g=await page.evaluate(()=>window.__artsGeo&&({rigged:window.__artsGeo.rigged,anchor:window.__artsGeo.origin,features:window.__artsGeo.features,counts:window.__artsGeo.counts,missions:window.__artsGeo.missions}));
 console.log('Sourced geographic world:',JSON.stringify(g));
+console.log('Initial rendering diagnostics:',JSON.stringify(await page.evaluate(()=>window.__artsGeo?.performance)));
 if(!g||g.anchor.id!=='way/310375422')throw Error('Rathdown must use verified OSM anchor');
 await page.getByRole('button',{name:'Find the Arts induction welcome point'}).click();
 if(!g.rigged)throw Error('Geo player must use actual rigged GLB, not capsule fallback');
@@ -374,6 +375,7 @@ for (const [view,pose] of [
  if(!await eqReview.evaluate(pose=>window.__artsGeo.reviewPose(...pose),pose))throw Error('Blocked photo review position: '+view);
  await eqReview.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await reviewScreenshot(eqReview,{path:'/tmp/arts-geo-'+view+'.png'});
+ console.log('View render diagnostics '+view,JSON.stringify(await eqReview.evaluate(()=>window.__artsGeo.performance)));
 }
 await eqReview.close();
 
