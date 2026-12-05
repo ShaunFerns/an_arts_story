@@ -398,13 +398,17 @@ await comparison.waitForFunction(()=>window.__artsGeo?.ready||!document.querySel
 const original=await comparison.evaluate(()=>({variant:window.__artsGeo.npcVariant,visible:window.__artsGeo.humanReferenceVisible,dimensions:window.__artsGeo.eastQuadNpcDimensions}));
 console.log('Original 1.74m mannequin comparison:',JSON.stringify(original));
 if(original.variant!=='original-mannequin'||!original.visible||Math.abs(original.dimensions.height-1.74)>.12)throw Error('Original NPC comparison and human scale reference missing');
-const defaultStart=await comparison.evaluate(()=>({
- location:window.__artsGeo.spawnLocation,distance:window.__artsGeo.startDistanceFromEastQuad,
- arrivalHidden:document.querySelector('#arrival').hidden,started:window.__artsGeo.semester.started,
- speed:window.__artsGeo.movementSpeed,
-}));
-if(defaultStart.location!=='East Quad'||defaultStart.distance>30||!defaultStart.arrivalHidden||!defaultStart.started||defaultStart.speed!==4.5)
- throw Error('A new game should start outside East Quad and open the story immediately');
+const defaultStart=await comparison.evaluate(()=>{
+ const g=window.__artsGeo,{x,north}=g.position;
+ const [doorX,doorN]=g.missionDoorRegistry.find(door=>door.id==='rathdown').door;
+ return {location:g.spawnLocation,distance:Math.hypot(x-doorX,north-doorN),
+  blocked:g.collisionProbe(x,north).blocked,
+  arrivalHidden:document.querySelector('#arrival').hidden,started:g.semester.started,
+  speed:g.movementSpeed};
+});
+if(defaultStart.location!=='Rathdown House'||defaultStart.distance>18||defaultStart.blocked||
+ !defaultStart.arrivalHidden||!defaultStart.started||defaultStart.speed!==4.5)
+ throw Error('A new game should start outside Rathdown House and open the story immediately');
 await comparison.locator('#npcChoices button').first().click();
 await comparison.locator('#npcChoices button').first().click();
 await comparison.keyboard.down('Shift');
