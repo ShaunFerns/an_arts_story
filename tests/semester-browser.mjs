@@ -26,7 +26,8 @@ try {
   assert.equal(stop.ticketMachines,4);
   assert.equal(stop.platformStep,.28);
   const from=await model(()=>window.__artsGeo.tramPosition);
-  await page.waitForFunction(initial=>window.__artsGeo.tramPosition[0]>initial+.35,from[0]);
+  // The headless runner takes longer to advance the arrival on software WebGL.
+  await page.waitForFunction(initial=>window.__artsGeo.tramPosition[0]>initial+.35,from[0],{timeout:90_000});
   await screenshot('/tmp/arts-geo-luas.png');
   await button('Skip arrival').click();
   assert.equal(await panelTitle(),'Your story so far');
