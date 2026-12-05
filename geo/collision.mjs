@@ -24,7 +24,7 @@ function inPolygon(x,y,p) {
  const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
  }return inside;
 }
-export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRadius=990,worldExtent=550,cellSize=18,passage}={}) {
+export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRadius=990,worldExtent=550,cellSize=18,includeDistantFeature,passage}={}) {
  const obstacles=[];const cells=new Map();const sizes={barriers:0,buildingEdges:0};
  const key=(i,j)=>i+','+j;
  const add=(o)=>{
@@ -37,7 +37,7 @@ export function makeCollisionWorld(features,{playerRadius=DEFAULT_RADIUS,worldRa
  for(const f of features){
   const pts=f.coords||[],tag=f.tags||{};if(pts.length<2)continue;
   const mx=pts.reduce((a,p)=>a+p[0],0)/pts.length,my=pts.reduce((a,p)=>a+p[1],0)/pts.length;
-  if(Math.hypot(mx,my)>worldExtent)continue;
+  if(Math.hypot(mx,my)>worldExtent&&!includeDistantFeature?.(f))continue;
   if(f.kind==='building'&&pts.length>=4){
    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
    add({kind:'building',id:f.id,poly:pts,minX:Math.min(...xs)-playerRadius,maxX:Math.max(...xs)+playerRadius,

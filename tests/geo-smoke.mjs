@@ -102,6 +102,13 @@ if(!await page.evaluate(()=>[[141,-107,-110],[148,-109.4,-110.9]].every(([x,path
  !window.__artsGeo.collisionProbe(x,path).blocked&&window.__artsGeo.collisionProbe(x,wall).blocked)))
  throw Error('The covered walk should be passable up to the recessed wall');
 
+const smithfield=await page.evaluate(()=>{
+ const g=window.__artsGeo;
+ return {pub:g.cobblestone,inside:g.collisionProbe(113,-569),approach:g.collisionProbe(119,-578)};
+});
+if(smithfield.pub?.name!=='The Cobblestone'||smithfield.inside.id!==smithfield.pub.id||smithfield.approach.blocked)
+ throw Error('The Cobblestone should stand on its mapped corner with a walkable approach');
+
 const plaza=await page.evaluate(()=>window.__artsGeo.plazaFeatures);
 console.log('Photo-referenced East Quad curved seating:',JSON.stringify(plaza));
 const mainSeat=plaza.find(p=>p.bed==='way/1208522273');
@@ -364,6 +371,7 @@ if(!passage?.forward||!passage.reverse||!passage.sealedWall)throw Error('East Qu
 for (const [view,pose] of [
  ['luas-approach',[116,-74,95,-99,5]],
  ['north-entrance',[94,-88,91,-103,4.2]],
+ ['cobblestone',[123,-586,113,-574,3.8]],
  ['east-quad-foyer',passage.view],
  ['east-quad-south-wing',[82,-171,111,-154,11.5]],
  ['east-quad-south-lawn',[91,-161,110,-183,.7]],
