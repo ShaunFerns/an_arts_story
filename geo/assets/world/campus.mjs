@@ -272,7 +272,7 @@ const rathdownWestOpenings={
  // September 2022 Street View from St Brendan's Way. The projecting
  // wings have close-set triplets with broader central lights.
  10:{lower:[.31,.50,.69],upper:[.31,.50,.69],lowerArches:true,upperArches:true,triplet:true,oculus:8.95},
- 11:{lower:[.19,.44,.55,.66,.85],upper:[.19,.44,.55,.66,.85],lowerArches:true},
+ 11:{lower:[.19,.44,.55,.66,.85],upper:[.19,.44,.55,.66,.85],lowerArches:true,oculus:8.28},
  12:{lower:[.21,.50,.79],upper:[.21,.50,.79],lowerArches:true},
  19:{lower:[.064,.153,.245,.374,.464,.554,.687,.779,.867,.951],
      upper:[.064,.153,.245,.374,.464,.554,.687,.779,.867,.951],lowerArches:true},
@@ -497,10 +497,11 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
       if(westOpenings){
        windowCount+=addRathdownWestWindows(part,len,westOpenings);
        if(westOpenings.oculus){
-        part('oculus shade',.5,.034,westOpenings.oculus,.91,.91,1);
-        part('rim bradogueLimestone',.5,.065,westOpenings.oculus,1.08,1.08,1);
+        const centre=i===11?.555:.5;
+        part('oculus shade',centre,.034,westOpenings.oculus,.91,.91,1);
+        part('rim bradogueLimestone',centre,.065,westOpenings.oculus,1.08,1.08,1);
         for(const x of [-.21,-.105,0,.105,.21])
-         part('steel',.5+x/len,.078,westOpenings.oculus,.032,.42,.035);
+         part('steel',centre+x/len,.078,westOpenings.oculus,.032,.42,.035);
        }
       }
       const count=westOpenings?0:Math.max(1,Math.floor(len/(palette==='central'?3.65:palette==='library'?3.1:3.35)));
@@ -593,6 +594,11 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
        for(let j=0;j<=count;j++)part('historic',j/count,.21,design.eaves*.51,.56,design.eaves*.88,.36);
       }
       if(westOpenings){
+       if(i===19){
+        part('segmental bradogueLimestone',.775,.055,8.78,.44,.99,1);
+        part('segmental shade',.775,.073,8.78,.25,.79,1);
+        part('bradogueLimestone',.775,.118,8.38,.50,.092,.17);
+       }
        part('rathdownPlinth',.5,.063,.20,len,.39,.18);
        part('bradogueLimestone',.5,.055,design.eaves-.23,len,.16,.15);
       }

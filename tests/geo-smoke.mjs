@@ -371,7 +371,6 @@ if(!passage?.forward||!passage.reverse||!passage.sealedWall)throw Error('East Qu
 for (const [view,pose] of [
  ['luas-approach',[116,-74,95,-99,5]],
  ['north-entrance',[94,-88,91,-103,4.2]],
- ['cobblestone',[123,-586,113,-574,3.8]],
  ['east-quad-foyer',passage.view],
  ['east-quad-south-wing',[82,-171,111,-154,11.5]],
  ['east-quad-south-lawn',[91,-161,110,-183,.7]],
@@ -411,6 +410,18 @@ await comparison.locator('#npcChoices button').first().click();
 await comparison.keyboard.down('Shift');
 if(await comparison.evaluate(()=>window.__artsGeo.movementSpeed)!==16)throw Error('Shift should double the previous fast walking speed');
 await comparison.keyboard.up('Shift');
+await comparison.goto('http://127.0.0.1:8765/geo/?start=cobblestone',{waitUntil:'domcontentloaded',timeout:40000});
+await comparison.waitForFunction(()=>window.__artsGeo?.ready,undefined,{timeout:55000});
+const cobblestoneStart=await comparison.evaluate(()=>{
+ const g=window.__artsGeo;
+ return {location:g.spawnLocation,position:g.position,yaw:g.lookYaw,obstacle:g.collisionProbe(123,-586).blocked,
+  cabinet:g.collisionProbe(-44.65,-16.9).id,oldVan:g.collisionProbe(-42.9,-18.95).blocked,arrival:document.querySelector('#arrival').hidden};
+});
+if(cobblestoneStart.location!=='The Cobblestone'||cobblestoneStart.position.x!==123||
+ cobblestoneStart.position.north!==-586||cobblestoneStart.yaw<.5||cobblestoneStart.obstacle||
+ cobblestoneStart.cabinet!=='rathdown-utility-cabinet'||cobblestoneStart.oldVan||!cobblestoneStart.arrival)
+ throw Error('Expected the direct Smithfield test start and the compact An Croí cabinet');
+await reviewScreenshot(comparison,{path:'/tmp/arts-geo-cobblestone.png'});
 await comparison.close();
 if(errors.length)throw Error('Browser errors: '+JSON.stringify(errors.slice(0,8)));
 console.log('Georeferenced 3D world, mission map and source-faithful map markers passed.');

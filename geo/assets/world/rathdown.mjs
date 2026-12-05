@@ -155,3 +155,73 @@ export function addRathdownApproach(scene,heightAt,stone,features,blocked) {
  }
  return {foot,head,rise,rails:rails.map(f=>f.coords),railSources:rails.map(f=>f.id)};
 }
+
+export const retiredCoffeeTrailerId='way/1349551189';
+
+const furnitureBox=new THREE.BoxGeometry(1,1,1);
+const metal=new THREE.MeshStandardMaterial({color:0x444b49,roughness:.83});
+const timber=new THREE.MeshStandardMaterial({color:0x8e613b,roughness:.94});
+const cabinet=new THREE.MeshStandardMaterial({color:0x737b70,roughness:.9});
+const soil=new THREE.MeshStandardMaterial({color:0x575041,roughness:1});
+
+function block(parent,material,x,y,z,w,h,d){
+ const mesh=new THREE.Mesh(furnitureBox,material);
+ mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);
+}
+
+function fixture(scene,heightAt,x,n,yaw,name){
+ const item=new THREE.Group();
+ item.name=name;
+ item.position.set(x,heightAt(x,n)+.10,-n);
+ item.rotation.y=yaw;
+ scene.add(item);
+ return item;
+}
+
+const benches=[
+ [-35.0,9.5,-.38],[-27.0,6.0,-.38],[-12.0,-11.3,-.03],[-7.4,-12.1,-.38],[10.9,-28.3,-.32],
+];
+const utility=[-44.65,-16.9,.37];
+
+export const rathdownStreetObstacles=[...benches.map(([x,n,yaw],i)=>footprint('rathdown-bench-'+i,x,n,yaw,1.86,.52)),
+ footprint('rathdown-utility-cabinet',...utility,.86,.54)];
+function footprint(id,x,n,yaw,w,d){
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const coords=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([u,v])=>
+  [x+c*u*w/2+s*v*d/2,n+s*u*w/2-c*v*d/2]);
+ return {id,kind:'building',coords};
+}
+
+export function addRathdownStreetscape(scene,heightAt,pavedArea){
+ // Timber seats stand clear of doorways, following the Rathdown side.
+ for(const [x,n,yaw] of benches){
+  const seat=fixture(scene,heightAt,x,n,yaw,'Rathdown · timber bench');
+  for(const z of [-.17,-.059,.052,.163])block(seat,timber,0,.43,z,1.86,.052,.097);
+  for(const y of [.64,.77,.90])block(seat,timber,0,y,-.217,1.86,.09,.045);
+  for(const side of [-1,1]){
+   block(seat,metal,side*.73,.20,0,.061,.41,.38);
+   block(seat,metal,side*.73,.67,-.23,.05,.51,.063);
+  }
+ }
+ const cabinetGroup=fixture(scene,heightAt,...utility,'An Croí · electrical cabinet');
+ block(cabinetGroup,metal,0,.06,0,.96,.12,.62);
+ block(cabinetGroup,cabinet,0,.53,0,.86,.94,.54);
+ block(cabinetGroup,cabinet,0,1.017,0,.91,.052,.58);
+ for(const x of [-.21,.21])block(cabinetGroup,metal,x,.60,.279,.035,.075,.016);
+ block(cabinetGroup,metal,0,.53,.276,.014,.91,.012);
+
+ // Low planting follows the lawn edge by the café and beside the paved route.
+ const beds=[
+  [[-49.4,-12.7],[-46.6,-11.6],[-46.2,-9.6],[-49.2,-9.5],[-51.0,-11.0],[-49.4,-12.7]],
+  [[-57.9,1.1],[-56.2,2.0],[-61.8,7.0],[-63.1,5.9],[-57.9,1.1]],
+ ];
+ for(const outline of beds)pavedArea(outline,soil,.11,'An Croí · planted verge',1);
+ const plants=[
+  [-49.6,-11.2,.51,1.36,'mound'],[-48.5,-10.65,.57,1.27,'evergreen'],[-47.4,-10.3,.52,1.05,'grasses'],
+  [-58.2,2.1,.55,1.18,'grasses'],[-59.35,3.0,.48,1.19,'mound'],
+  [-60.4,4.0,.50,1.19,'evergreen'],[-61.5,5.0,.46,1.17,'mound'],
+  [-62.1,5.7,.58,1.13,'grasses'],
+ ];
+ addPlanting(scene,plants.map(([x,n,height,width,shrub],i)=>({x,y:heightAt(x,n)+.12,z:-n,height,width,shrub,seed:683+i})),
+  'An Croí · mixed evergreen and grass planting');
+}

@@ -3,6 +3,26 @@ import * as THREE from 'three';
 const membrane=new THREE.MeshStandardMaterial({color:0x686966,roughness:.96});
 const slate=new THREE.MeshStandardMaterial({color:0x454a52,roughness:.91});
 
+let rathdownSlate;
+function detailedSlate(){
+ if(rathdownSlate)return rathdownSlate;
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=256;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#414750';ctx.fillRect(0,0,256,256);
+ const shades=['#59616a','#515962','#646970','#555d63','#5e626a'];
+ for(let row=0;row<8;row++)for(let column=-1;column<8;column++){
+  const x=column*32+(row%2)*16,y=row*32;
+  ctx.fillStyle=shades[(row*7+(column+1)*3)%shades.length];
+  ctx.fillRect(x+.55,y+.65,31,31);
+  ctx.fillStyle='#73777b';ctx.fillRect(x+1,y+30,30,.8);
+ }
+ const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+ map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=6;
+ rathdownSlate=new THREE.MeshStandardMaterial({map,roughness:.94});
+ return rathdownSlate;
+}
+
 const heritage={
  'way/281880562':{stone:'lowerStone',levels:2,eaves:9.5,roof:'hip',rise:1.65},
  'way/310375420':{stone:'chapelStone',levels:1,eaves:7.4,roof:'gable',rise:3.9},
@@ -43,14 +63,14 @@ function clip(poly,value,at,keepHigh) {
  }
  return kept;
 }
-function meshFromTriangles(scene,vertices,material,name) {
+function meshFromTriangles(scene,vertices,material,name,roofCoursing=false) {
  if(vertices.length<9)return;
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
  const uv=[];
  for(let i=0;i<vertices.length;i+=3){
   const [x,y,z]=vertices.slice(i,i+3);
-  uv.push((x+z)*.72,y+(-z)*.19);
+  uv.push(roofCoursing?(x+z*.55)/2.75:(x+z)*.72,roofCoursing?y/1.82:y+(-z)*.19);
  }
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  g.computeVertexNormals();
@@ -66,6 +86,7 @@ export function roofLevel(design,point) {
 
 export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
  if(!design.roof)return null;
+ const rathdown=feature.id==='way/310375422';
  const plan=feature.coords.slice(0,-1);
  const triangles=THREE.ShapeUtils.triangulateShape(plan.map(p=>new THREE.Vector2(...p)),[])
   .map(indices=>indices.map(i=>plan[i]));
@@ -81,15 +102,14 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
  };
  const upright=(a,b,lowA,lowB,topA,topB)=>{
   if(topA-lowA<.01&&topB-lowB<.01)return;
-  for(const [p,h] of [[a,lowA],[b,lowB],[b,topB],[a,lowA],[b,topB],[a,topA],
-   [a,lowA],[b,topB],[b,lowB],[a,lowA],[a,topA],[b,topB]])v(walls,p,h);
+  for(const [p,h] of [[a,lowA],[b,lowB],[b,topB],[a,lowA],[b,topB],[a,topA]])v(walls,p,h);
+  if(!rathdown)for(const [p,h] of [[a,lowA],[b,topB],[b,lowB],[a,lowA],[a,topA],[b,topB]])v(walls,p,h);
  };
  let ridgeHeight=design.eaves;
  if(design.ranges){
   // Each wing gets its own ridge. All slopes are trimmed against the mapped outline.
   const bradogue=feature.id==='way/516821745';
   const glassmanogue=feature.id==='way/516821746';
-  const rathdown=feature.id==='way/310375422';
   const direction=bradogue?[14.9,-6.1]:glassmanogue?[6,-2.4]:[8.8,-3.6];
   const axis=direction.map(v=>v/Math.hypot(...direction));
   const side=[-axis[1],axis[0]];
@@ -111,6 +131,10 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
    {width:[10.86,14.74],depth:[-8.47,-5.26],pitch:'long',rise:1.9},
   ]:[
    {width:[-63.4,-26.8],depth:[20.5,33.8],pitch:'cross',rise:4.02},
+   // The south-west breakfront crosses the long ridge visible from Central Quad.
+   {width:[-58.7,-51.8],depth:[20.55,27.7],pitch:'long',rise:3.18,gableTrim:true},
+   // Across the western face of the south wing, between the pitched ends.
+   {width:[-4.9,.15],depth:[4.8,11.38],pitch:'cross',rise:2.72,gableTrim:true},
    {width:[-27.5,27.25],depth:[14.35,24.3],pitch:'cross',rise:3.23},
    {width:[-27.6,-15.0],depth:[9.5,24.1],pitch:'long',rise:4.00,hip:true},
    {width:[18.3,27.25],depth:[10,27.72],pitch:'long',rise:3.85,hip:true},
@@ -130,7 +154,20 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
     return t>=-.0001&&t<=1.0001&&Math.abs((x-q[0])*dn-(n-q[1])*dx)<.01;
    });
   });
-  for(const {width:[w0,w1],depth:[d0,d1],pitch,rise,hip} of wings){
+  const trimGeometry=new THREE.BoxGeometry(1,1,1);
+  const limestone=new THREE.MeshStandardMaterial({color:0x999385,roughness:.94});
+  const clay=new THREE.MeshStandardMaterial({color:0x785247,roughness:.87});
+  function roofTrim(a,b,low,high,w,h,material,name){
+   const start=new THREE.Vector3(a[0],base+low,-a[1]);
+   const end=new THREE.Vector3(b[0],base+high,-b[1]);
+   const delta=end.clone().sub(start);
+   if(delta.lengthSq()<.0025)return;
+   const mesh=new THREE.Mesh(trimGeometry,material);
+   mesh.name=name;mesh.position.copy(start).lerp(end,.5);
+   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),delta.clone().normalize());
+   mesh.scale.set(delta.length()+.045,h,w);mesh.receiveShadow=true;scene.add(mesh);
+  }
+  for(const {width:[w0,w1],depth:[d0,d1],pitch,rise,hip,gableTrim} of wings){
    const cross=pitch==='long'?u:d,along=pitch==='long'?d:u;
    const [min,max]=pitch==='long'?[w0,w1]:[d0,d1];
    const [start,end]=pitch==='long'?[d0,d1]:[w0,w1];
@@ -149,8 +186,25 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
       const a=face[j],b=face[(j+1)%face.length];
       const va=[u(a),d(a)],vb=[u(b),d(b)];
       const atEdge=[w0,w1,d0,d1].some((edge,k)=>Math.abs(va[k>>1]-edge)<.001&&Math.abs(vb[k>>1]-edge)<.001);
-      if(onPerimeter(a,b)||(atEdge&&!glassmanogue&&!rathdown))upright(a,b,design.eaves,design.eaves,design.eaves+Math.max(0,plane(a)),design.eaves+Math.max(0,plane(b)));
+      const exterior=onPerimeter(a,b);
+      const topA=design.eaves+Math.max(0,plane(a)),topB=design.eaves+Math.max(0,plane(b));
+      if(exterior||(atEdge&&!glassmanogue&&!rathdown))upright(a,b,design.eaves,design.eaves,topA,topB);
+      if(gableTrim&&exterior&&Math.max(topA,topB)>design.eaves+.20){
+       roofTrim(a,b,topA+.064,topB+.064,.24,.13,limestone,'Rathdown · limestone gable coping');
+      }
      }
+    }
+   }
+   if(rathdown){
+    const fromAxes=(across,run)=>{
+     const [a,b]=pitch==='long'?[across,run]:[run,across];
+     return [x+axis[0]*a+side[0]*b,n+axis[1]*a+side[1]*b];
+    };
+    const limits=hip?[start+(max-min)/2,end-(max-min)/2]:[start,end];
+    if(limits[1]-limits[0]>.25){
+     const midpoint=(min+max)/2;
+     const atRidge=limits.map(t=>fromAxes(midpoint,t));
+     roofTrim(...atRidge,design.eaves+rise+.045,design.eaves+rise+.045,.22,.11,clay,'Rathdown · terracotta ridge tiles');
     }
    }
   }
@@ -158,6 +212,14 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
    // Continuous underlay closes any uncovered slivers between clipped ranges.
    // Keep the roof valleys open: internal gable walls are not exterior masonry.
    for(const tri of triangles)horizontal(tri,()=>design.eaves-.018);
+   const stack=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.88,.72),wallMaterial);
+   stack.name='Rathdown · east limestone chimney';
+   stack.position.set(33.1,base+10.14,12.4);
+   stack.rotation.y=Math.atan2(direction[1],direction[0]);
+   stack.castShadow=true;scene.add(stack);
+   const top=new THREE.Mesh(new THREE.BoxGeometry(1.12,.15,.82),limestone);
+   top.position.copy(stack.position);top.position.y+=.99;top.rotation.copy(stack.rotation);
+   scene.add(top);
   }
   ridgeHeight=design.eaves+design.rise;
  }else if(design.roof==='terrace'){
@@ -231,8 +293,10 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
 
  }
  const name=feature.name||'Academic Hub & Library';
- meshFromTriangles(scene,cap,design.roof==='terrace'?membrane:slate,'Roof · '+name);
- meshFromTriangles(scene,walls,design.roof==='hip'?slate:wallMaterial,'Roof edges · '+name);
+ meshFromTriangles(scene,cap,rathdown?detailedSlate():design.roof==='terrace'?membrane:slate,'Roof · '+name,rathdown);
+ const gableMaterial=rathdown?wallMaterial.clone():wallMaterial;
+ if(rathdown)gableMaterial.side=THREE.DoubleSide;
+ meshFromTriangles(scene,walls,design.roof==='hip'?slate:gableMaterial,'Roof edges · '+name);
  return {profile:design.roof,eaves:design.eaves,ridge:ridgeHeight,
   ...(['way/516821745','way/516821746'].includes(feature.id)?{crossGables:3}:{})};
 }

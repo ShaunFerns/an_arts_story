@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import {outsideNormal,winding} from './campus.mjs';
 import {addBuildingRoof} from './roofs.mjs';
+import {groundFinish} from './surfaces.mjs';
 
 export const cobblestoneId='way/1084218455';
 export const cobblestoneHeight=8.35;
+export const cobblestoneTestView={position:[123,-586],target:[113,-574]};
 
 export function isSmithfieldCorner(x,n){
  return x>=72&&x<=158&&n>=-605&&n<=-523;
@@ -113,4 +115,53 @@ export function addCobblestone(scene,feature,base){
 
  addBuildingRoof(scene,feature,{roof:'hip',eaves:7.66,rise:1.55},base,cobblestoneWall);
  return {id:feature.id,name:feature.name,height:cobblestoneHeight};
+}
+
+// Street View shows stainless steel bollards with yellow collars on the
+// north-east kerb. Keep the dropped kerbs and crossing lines clear.
+const kerbBollards=[[122,-575.76],[123.9,-575.45],[126.1,-575.07],[128.4,-574.73],[122.5,-573.2]];
+const signalPoles=[[129.13,-575.17,.23],[120.38,-586.82,Math.PI]];
+export const smithfieldFurniture=[...kerbBollards,...signalPoles].map(([x,n],i)=>({
+ id:'smithfield-street-post-'+i,kind:'building',
+ coords:[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([u,v])=>[x+u*.077,n+v*.077]),
+}));
+
+export function addSmithfieldStreetscape(scene,features,heightAt,pavedArea){
+ const kerb=groundFinish('granite');
+ const oldLane=groundFinish('setts');
+ const corner=features.find(f=>f.id==='way/1336569315');
+ if(corner)pavedArea(corner.coords,kerb,.091,'Smithfield · Red Cow Lane footway',2);
+ pavedArea([[103.9,-577.1],[116.5,-575.85],[117.05,-577.4],[116.88,-578.04],[103.82,-579.89],[103.9,-577.1]],
+  kerb,.091,'Smithfield · The Cobblestone footway',2);
+ pavedArea([[101.4,-587.4],[119.7,-586.55],[119.44,-588.0],[113,-591.0],[101.4,-587.4]],
+  kerb,.092,'Smithfield · South crossing landing',2);
+ pavedArea([[116.94,-558],[119.86,-557.96],[119.18,-575.51],[117.08,-576.75],[116.65,-574.95],[116.94,-558]],
+  oldLane,.092,'Smithfield · Red Cow Lane setts',2);
+
+ const brushed=new THREE.MeshStandardMaterial({color:0x8a8b81,metalness:.50,roughness:.48});
+ const reflector=finish(0xb18a3d);
+ const shaft=new THREE.CylinderGeometry(.062,.074,1.02,12);
+ const collar=new THREE.CylinderGeometry(.064,.066,.094,12);
+ const street=new THREE.Group();
+ street.name='Smithfield · crossing furniture';scene.add(street);
+ for(const [x,n] of kerbBollards){
+  const y=heightAt(x,n)+.09;
+  const post=new THREE.Mesh(shaft,brushed);post.position.set(x,y+.51,-n);street.add(post);
+  const band=new THREE.Mesh(collar,reflector);band.position.set(x,y+.80,-n);street.add(band);
+ }
+
+ const signalBody=new THREE.BoxGeometry(.265,.89,.24);
+ const poleGeometry=new THREE.CylinderGeometry(.062,.075,3.30,12);
+ const headLens=new THREE.CylinderGeometry(.083,.083,.045,12);
+ const lenses=[finish(0x51322e),finish(0x716146),finish(0x345147)];
+ for(const [x,n,yaw] of signalPoles){
+  const group=new THREE.Group();group.position.set(x,heightAt(x,n)+.09,-n);
+  group.rotation.y=yaw;street.add(group);
+  const mast=new THREE.Mesh(poleGeometry,brushed);mast.position.y=1.65;group.add(mast);
+  const signal=new THREE.Mesh(signalBody,iron);signal.position.set(.13,2.77,.12);group.add(signal);
+  for(const [i,material] of lenses.entries()){
+   const light=new THREE.Mesh(headLens,material);
+   light.rotation.x=Math.PI/2;light.position.set(.13,3.03-i*.26,.26);group.add(light);
+  }
+ }
 }
