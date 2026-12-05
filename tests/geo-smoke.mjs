@@ -91,9 +91,15 @@ if(markers.length!==2||markers[0][0]<55||markers[1][0]>45)
  throw Error('Expected the East Quad boundary marker and the plaque across the road');
 if(facade.wallFaces<4||facade.windowBays<20||facade.brickCoverageM<40)throw Error('East Quad still has untextured building sides');
 
-if(!facade.overhang||facade.overhang.clearance<4||facade.overhang?.depth<2||facade.overhang?.roofHeight<=arrival.height)
- throw Error('East Quad should step up at its end wing and have a covered walk under it');
-if(!await page.evaluate(()=>!window.__artsGeo.collisionProbe(141,-107).blocked&&window.__artsGeo.collisionProbe(141,-110).blocked))
+const {shoulderDepth,gableDepth,clearance,roofHeight,lowerLine}=facade.overhang??{};
+if(!lowerLine||clearance<4||shoulderDepth<3.8||gableDepth<.55||gableDepth>1.5||roofHeight<=arrival.height)
+ throw Error('East Quad should have a covered walk that narrows towards the gable');
+const [start,shoulder,tip]=lowerLine;
+const slope=(a,b)=>(b[1]-a[1])/(b[0]-a[0]);
+if(Math.abs(slope(start,shoulder)-slope(shoulder,tip))>1e-8)
+ throw Error('The lower East Quad frontage should continue straight beneath the overhang');
+if(!await page.evaluate(()=>[[141,-107,-110],[148,-109.4,-110.9]].every(([x,path,wall])=>
+ !window.__artsGeo.collisionProbe(x,path).blocked&&window.__artsGeo.collisionProbe(x,wall).blocked)))
  throw Error('The covered walk should be passable up to the recessed wall');
 
 const plaza=await page.evaluate(()=>window.__artsGeo.plazaFeatures);
