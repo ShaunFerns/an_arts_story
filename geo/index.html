@@ -2316,7 +2316,6 @@ let dragging=false,mouseX=0,mouseY=0;renderer.domElement.addEventListener('point
 $('viewMode').onclick=()=>setPerspective(!firstPerson);setPerspective(true);
 let t=performance.now(),sceneRendered=false,arrivalElapsed=0,lastMini=0,lastPoseSave=0;
 let lastRender=0,renderFrames=0,renderWindow=performance.now(),fps=0,renderCpuMs=0;
-let lastMiniPose;
 let frameTime=0,frameSamples=0,lastResolutionChange=0;
 function adaptResolution(now){
  if(quality!=='auto'||!lastRender)return;
@@ -2462,11 +2461,7 @@ function frame(now){
  }
  if(now-lastMini>170){
   if(review)$('pos').textContent=`E ${player.position.x.toFixed(0)} m · N ${(-player.position.z).toFixed(0)} m`;
-  const pose=poseNow();
-  if(!lastMiniPose||lastMiniPose.x!==pose.x||lastMiniPose.n!==pose.n||lastMiniPose.yaw!==pose.yaw){
-   drawMaps();
-   lastMiniPose=pose;
-  }
+  drawMaps();
   lastMini=now;
  }
  if(active&&now-lastPoseSave>2500){
