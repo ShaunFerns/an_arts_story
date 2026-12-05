@@ -176,6 +176,42 @@ function meshGatePanel(scene,a,b,heightAt,name){
  return panel;
 }
 
+// The fence along the Luas approach reads as open wire against the planting.
+export function addEastQuadApproachFence(scene,feature,heightAt){
+ if(!['way/1312396981','way/1331021996'].includes(feature.id))return false;
+ const pieces=[];
+ const box=(x,y,n,w,h,d)=>pieces.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,-n));
+ const rail=(a,b,height)=>{
+  const start=new THREE.Vector3(a[0],heightAt(...a)+height,-a[1]);
+  const end=new THREE.Vector3(b[0],heightAt(...b)+height,-b[1]);
+  const delta=end.clone().sub(start);
+  const mid=start.lerp(end,.5);
+  const rotation=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1,0,0),delta.clone().normalize());
+  pieces.push(new THREE.Matrix4().compose(mid,rotation,new THREE.Vector3(delta.length(),.010,.012)));
+ };
+ for(const [i,b] of feature.coords.slice(1).entries()){
+  const a=feature.coords[i],sections=Math.ceil(length(a,b)/3.35);
+  for(let j=0;j<sections;j++){
+   const start=mix(a,b,j/sections),end=mix(a,b,(j+1)/sections);
+   const posts=Math.ceil(length(start,end)/.095);
+   box(start[0],heightAt(...start)+1,start[1],.066,2,.066);
+   for(let k=1;k<posts;k++){
+    const [x,n]=mix(start,end,k/posts);
+    box(x,heightAt(x,n)+1.04,n,.009,1.90,.009);
+   }
+   for(let k=0;k<12;k++)rail(start,end,.14+k*.162);
+  }
+ }
+ const [x,n]=feature.coords.at(-1);
+ box(x,heightAt(x,n)+1,n,.066,2,.066);
+ const fence=new THREE.InstancedMesh(gateMeshBox,gateMeshSteel,pieces.length);
+ for(const [i,piece] of pieces.entries())fence.setMatrixAt(i,piece);
+ fence.computeBoundingSphere();
+ fence.name='East Quad · Luas approach wire fence';
+ scene.add(fence);
+ return true;
+}
+
 export function addParkingGate(scene,feature,heightAt){
  if(['way/1308293955','way/1308293964'].includes(feature.id)){
   for(const [i,b] of feature.coords.slice(1).entries())

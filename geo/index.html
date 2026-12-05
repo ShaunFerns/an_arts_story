@@ -51,7 +51,7 @@ import {locationNames} from './assets/semester/locations.mjs';
 import {phoneLabels, presentScene, phoneEntries, resourceMarkup} from './assets/semester/presentation.mjs';
 import {addBandstand,addCampusFacades, addUnderpass, bridgeSupports, buildingDesign, buildingPalette, shellMaterial, outsideNormal, winding, openLibraryApproach} from './assets/world/campus.mjs';
 import {addEntrancePaving, groundFinish} from './assets/world/surfaces.mjs';
-import {addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingGateCollision,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
+import {addEastQuadApproachFence,addEastQuadCycleEntrance,addHistoricBoundary,addLowerHouseParking,addMappedSurface,addParkingGate,parkingGateCollision,eastQuadCycleRacks,parkingFurnitureObstacle} from './assets/world/exterior.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
 import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,addEastQuadSouthLandscape,eastQuadBedIds} from './assets/world/landscape.mjs';
 import {addEastQuadInterior,createEastQuadPassage,eastQuadDoors} from './assets/world/east-quad-interior.mjs';
@@ -360,7 +360,7 @@ for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MA
  if(f.kind==='barrier'&&dist<540){
   const k=t.barrier||'wall', {height,width}=barrierDimensions(t);
   const stopWall=['way/530721241','way/998785438'].includes(f.id);
-  if(addParkingGate(scene,f,groundHeight)){counts.barrier++;continue;}
+  if(addParkingGate(scene,f,groundHeight)||addEastQuadApproachFence(scene,f,groundHeight)){counts.barrier++;continue;}
   if(rathdownFenceIds.has(f.id)){counts.barrier++;continue;}
   if(f.id==='way/1331424713')continue; // Same line as the clock-tower garden masonry.
   if(k==='bollard'&&['way/1342953793','way/1342953794'].includes(f.id)){counts.barrier++;continue;}

@@ -138,6 +138,15 @@ function addBoundaryMarkers(scene,features,heightAt){
   face.position.z=Math.cos(angle)*(side/2+.004);
  }
 
+ // Street View, September 2022. The little grey cabinet sits beside the
+ // street-facing foot of the wall below the tall campus marker.
+ const cabinet=mount('East Quad · wall-side utility cabinet',interpolate(...upright,.79),
+  forward(upright[1],upright[0]),.41);
+ body(cabinet.marker,.34,.075,.22,.038,0,shoe);
+ body(cabinet.marker,.30,.48,.21,.30,0,post);
+ body(cabinet.marker,.27,.39,.022,.30,.112,finish(0x7d8582));
+ body(cabinet.marker,.032,.066,.025,.32,.13,plinth);
+
  const west=mount('Grangegorman · bilingual ramp plaque',interpolate(...opposite.slice(0,2),.09),
   forward(opposite[1],opposite[0]),.41);
  body(west.marker,3.40,.11,.44,.10,-.06,shoe);

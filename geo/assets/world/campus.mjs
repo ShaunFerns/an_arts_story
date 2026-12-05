@@ -269,8 +269,13 @@ export function addBandstand(scene,feature,heightAt){
 // Central Quad. Opening centres are approximate on the mapped outline.
 // Grangegorman Planning Scheme, Appendix 2a.9 and survey Fig. A2a.8.
 const rathdownWestOpenings={
+ // September 2022 Street View from St Brendan's Way. The projecting
+ // wings have close-set triplets with broader central lights.
+ 10:{lower:[.31,.50,.69],upper:[.31,.50,.69],lowerArches:true,upperArches:true,triplet:true,oculus:8.95},
+ 11:{lower:[.19,.44,.55,.66,.85],upper:[.19,.44,.55,.66,.85],lowerArches:true},
+ 12:{lower:[.21,.50,.79],upper:[.21,.50,.79],lowerArches:true},
  19:{lower:[.064,.153,.245,.374,.464,.554,.687,.779,.867,.951],
-     upper:[.064,.153,.245,.374,.464,.554,.687,.779,.867,.951]},
+     upper:[.064,.153,.245,.374,.464,.554,.687,.779,.867,.951],lowerArches:true},
  20:{lower:[.15,.38,.62,.85],upper:[.15,.38,.62,.85],brickHeads:true},
  21:{lower:[.27,.73],upper:[.27,.73]},
  22:{lower:[],upper:[]},
@@ -286,17 +291,18 @@ const rathdownWestOpenings={
  33:{lower:[.52],upper:[.52]},
 };
 
-function addRathdownWestWindows(part,len,{lower,upper,brickHeads}){
+function addRathdownWestWindows(part,len,{lower,upper,lowerArches,upperArches,brickHeads,triplet}){
  for(const [row,centres] of [lower,upper].entries()){
   const y=row===0?1.98:5.22;
   const h=row===0?2.16:1.55;
-  const w=row===0?1.23:1.06;
   for(const t of centres){
-   const opening=brickHeads&&row===0?'segmental ':'';
+   const w=triplet?(t===.50?1.20:.83):row===0?1.23:1.06;
+   const arched=row===0?lowerArches||brickHeads:upperArches;
+   const opening=arched?'segmental ':'';
    part(opening+'bradogueLimestone',t,.079,y,w+.40,h+.37,opening?1:.17);
    part(opening+'shade',t,.181,y,w+.065,h+.065,opening?1:.047);
    part(opening+'glass',t,.208,y,w,h,opening?1:.036);
-   if(opening)part('brickTrim',t,.147,y+h*.54,w+.41,.20,.13);
+   if(row===0&&brickHeads)part('brickTrim',t,.147,y+h*.54,w+.41,.20,.13);
    for(const dx of [-w*.475,0,w*.475])
     part('bradoguePaint',t+dx/len,.252,y-.03,.042,h*.91,.043);
    for(const dy of [-h*.45,.09])
@@ -314,6 +320,8 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
   rounded.quadraticCurveTo(.21,.57,0,.5);rounded.quadraticCurveTo(-.21,.57,-.5,.34);
   rounded.closePath();
   const segmental=new THREE.ShapeGeometry(rounded);
+  const oculus=new THREE.CircleGeometry(.5,24);
+  const oculusRim=new THREE.RingGeometry(.34,.5,24);
   const prototype = new THREE.Object3D();
   const batches = {};
   const labels = [];
@@ -486,7 +494,15 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
        continue;
       }
       const westOpenings=rathdown?rathdownWestOpenings[i]:null;
-      if(westOpenings)windowCount+=addRathdownWestWindows(part,len,westOpenings);
+      if(westOpenings){
+       windowCount+=addRathdownWestWindows(part,len,westOpenings);
+       if(westOpenings.oculus){
+        part('oculus shade',.5,.034,westOpenings.oculus,.91,.91,1);
+        part('rim bradogueLimestone',.5,.065,westOpenings.oculus,1.08,1.08,1);
+        for(const x of [-.21,-.105,0,.105,.21])
+         part('steel',.5+x/len,.078,westOpenings.oculus,.032,.42,.035);
+       }
+      }
       const count=westOpenings?0:Math.max(1,Math.floor(len/(palette==='central'?3.65:palette==='library'?3.1:3.35)));
       const bay=len/Math.max(1,count);
       const libraryFront=palette==='library'&&on<-.48&&len>14;
@@ -595,7 +611,7 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
   }
   for (const [key,matrices] of Object.entries(batches)) {
     const [type,finish]=key.split('|')[0].split(' ');
-    const geometry=type==='segmental'?segmental:box;
+    const geometry={segmental,oculus,rim:oculusRim}[type]??box;
     const mesh=new THREE.InstancedMesh(geometry,materials[finish??type],matrices.length);
     for(const [i,matrix] of matrices.entries())mesh.setMatrixAt(i,matrix);
     mesh.receiveShadow=true;
