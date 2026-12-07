@@ -267,10 +267,40 @@ const crossings=[
  [[44.9,-169.7],[54.7,-171.3],[56.1,-177.7],[46.0,-175.7]],
 ];
 
-const rackStart=[63.4,-250.1],rackEnd=[69.1,-252.2];
-export const parkingFurnitureObstacle={
- id:'lower-house-cycle-racks',kind:'barrier',coords:[rackStart,rackEnd],tags:{barrier:'fence',width:1.35,height:.8},
-};
+const lowerHouseStands={id:'lower-house-cycle-racks',a:[63.4,-250.1],b:[69.1,-252.2],count:7,spacing:.92,baseLift:.03,collisionWidth:1.35};
+// GDA December 2021 aerial, p. 8: the stands sit between Bradogue's
+// east gable and the row of street trees, clear of the entrance.
+const bradogueStands={id:'bradogue-cycle-racks',a:[30.55,-63.9],b:[32.35,-59.4],count:6};
+
+function cycleStandObstacle({id,a,b,collisionWidth=1.04}){
+ return {id,kind:'barrier',coords:[a,b],tags:{barrier:'fence',width:collisionWidth,height:.8}};
+}
+export const parkingFurnitureObstacles=[cycleStandObstacle(lowerHouseStands),cycleStandObstacle(bradogueStands)];
+
+function addCycleStands(scene,heightAt,{a,b,count,spacing=length(a,b)/(count-1),baseLift=.09},name){
+ const frameAngle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ const tubeShape=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0,0,-.39),new THREE.Vector3(0,.68,-.39),
+  new THREE.Vector3(0,.78,-.29),new THREE.Vector3(0,.78,.29),
+  new THREE.Vector3(0,.68,.39),new THREE.Vector3(0,0,.39),
+ ],false,'centripetal');
+ const racks=new THREE.InstancedMesh(new THREE.TubeGeometry(tubeShape,20,.025,6,false),rackSteel,count);
+ const matrix=new THREE.Matrix4().makeRotationY(frameAngle);
+ const span=length(a,b);
+ for(let i=0;i<count;i++){
+  const [x,n]=mix(a,b,i*spacing/span);
+  matrix.setPosition(x,heightAt(x,n)+baseLift,-n);
+  racks.setMatrixAt(i,matrix);
+ }
+ racks.name=name;
+ scene.add(racks);
+}
+
+export function addBradogueCycleStands(scene,heightAt,pavedArea){
+ pavedArea([[30.9,-57.7],[33.6,-58.8],[31.15,-65.1],[28.7,-64.25]],
+  groundFinish('setts'),.076,'Bradogue · cycle stand paving');
+ addCycleStands(scene,heightAt,bradogueStands,'Bradogue · cycle stands');
+}
 
 export function addLowerHouseParking(scene,heightAt,pavedArea){
  const asphalt=groundFinish('asphalt');
@@ -311,23 +341,7 @@ export function addLowerHouseParking(scene,heightAt,pavedArea){
   ribbon(scene,edge,[[.09,.07],[.09,.16],[-.09,.16],[-.09,.07]],kerbStone,heightAt,'Lower House car park · stone edging');
  }
 
- // The Lower House racks are visible beside the south-east corner of the lot.
- const rackLength=length(rackStart,rackEnd);
- const frameAngle=Math.atan2(rackEnd[1]-rackStart[1],rackEnd[0]-rackStart[0]);
- const tubeShape=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0,0,-.39),new THREE.Vector3(0,.68,-.39),
-  new THREE.Vector3(0,.78,-.29),new THREE.Vector3(0,.78,.29),
-  new THREE.Vector3(0,.68,.39),new THREE.Vector3(0,0,.39),
- ],false,'centripetal');
- const racks=new THREE.InstancedMesh(new THREE.TubeGeometry(tubeShape,20,.025,6,false),rackSteel,7);
- const matrix=new THREE.Matrix4();
- for(let i=0;i<racks.count;i++){
-  const [x,n]=mix(rackStart,rackEnd,i*.92/rackLength);
-  matrix.makeRotationY(frameAngle);matrix.setPosition(x,heightAt(x,n)+.03,-n);
-  racks.setMatrixAt(i,matrix);
- }
- racks.name='Lower House · cycle stands';
- scene.add(racks);
+ addCycleStands(scene,heightAt,lowerHouseStands,'Lower House · cycle stands');
 }
 
 const eastQuadCycleShelters=[

@@ -116,7 +116,9 @@ function addBoundaryMarkers(scene,features,heightAt){
  const upright=features.find(f=>f.id==='way/1308293960').coords;
  const opposite=features.find(f=>f.id==='way/1331021999').coords;
  const forward=(a,b)=>b.map((v,i)=>v-a[i]);
- const east=mount('East Quad · Grangegorman boundary pillar',upright[1],forward(...upright),.25);
+ const wallDirection=forward(...upright);
+ const markerEnd=interpolate(...upright,1+.39/Math.hypot(...wallDirection));
+ const east=mount('East Quad · Grangegorman boundary pillar',markerEnd,wallDirection,.25);
  // The East Quad marker has a square cross-section and lettering on three faces.
  // Retain the photographed bronze shaft and contrasting lower plinth.
  const side=.74;
@@ -124,7 +126,9 @@ function addBoundaryMarkers(scene,features,heightAt){
  body(east.marker,side,1.06,side,.67,0,plinth);
  body(east.marker,side+.02,.065,side+.02,1.20,0,shoe);
  body(east.marker,side,3.54,side,2.995,0,bronze);
- for(const angle of [0,Math.PI/2,-Math.PI/2]){
+ // Letter the two street approaches and the exposed end. The fourth
+ // face abuts the stone wall.
+ for(const angle of [0,Math.PI/2,Math.PI]){
   lettering(east.marker,side,3.54,2.995,side/2+.004,(ctx,w,h)=>{
    ctx.translate(w*.50,h*.50);
    ctx.rotate(-Math.PI/2);

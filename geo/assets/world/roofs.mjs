@@ -63,6 +63,19 @@ function clip(poly,value,at,keepHigh) {
  }
  return kept;
 }
+// Subtract a convex region defined by inward-facing half-plane tests.
+function outsideRegion(poly,tests){
+ if(tests.some(test=>poly.every(p=>test(p)<-1e-6)))return [poly];
+ const pieces=[];
+ for(const test of tests){
+  if(!poly.some(p=>test(p)<-1e-6))continue;
+  if(!poly.some(p=>test(p)>1e-6)){pieces.push(poly);return pieces;}
+  pieces.push(clip(poly,test,0,false));
+  poly=clip(poly,test,0,true);
+ }
+ return pieces;
+}
+
 function meshFromTriangles(scene,vertices,material,name,roofCoursing=false) {
  if(vertices.length<9)return;
  const g=new THREE.BufferGeometry();
@@ -130,17 +143,20 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
    {width:[18.97,25.20],depth:[-9.62,.39],pitch:'long',rise:4.45},
    {width:[10.86,14.74],depth:[-8.47,-5.26],pitch:'long',rise:1.9},
   ]:[
-   {width:[-63.4,-26.8],depth:[20.5,33.8],pitch:'cross',rise:4.02},
+   // Satellite imagery and the conservation survey show an offset between
+   // the western range and the original east-west roof over the forecourt.
+   {width:[-63.4,-15.05],depth:[20.56,33.95],pitch:'cross',rise:4.02},
    // The south-west breakfront crosses the long ridge visible from Central Quad.
    {width:[-58.7,-51.8],depth:[20.55,27.7],pitch:'long',rise:3.18,gableTrim:true},
    // Across the western face of the south wing, between the pitched ends.
    {width:[-4.9,.15],depth:[4.8,11.38],pitch:'cross',rise:2.72,gableTrim:true},
-   {width:[-27.5,27.25],depth:[14.35,24.3],pitch:'cross',rise:3.23},
-   {width:[-27.6,-15.0],depth:[9.5,24.1],pitch:'long',rise:4.00,hip:true},
-   {width:[18.3,27.25],depth:[10,27.72],pitch:'long',rise:3.85,hip:true},
-   {width:[-4.85,4.85],depth:[-.1,20.4],pitch:'long',rise:3.92},
-   {width:[-6.8,5.9],depth:[20,34.05],pitch:'long',rise:4.10,hip:true},
-   {width:[-15.4,-6.5],depth:[20.8,34.1],pitch:'cross',rise:3.03,hip:true},
+   {width:[-27.9,27.25],depth:[14.30,21.32],pitch:'cross',rise:3.23},
+   {width:[-27.6,-15.0],depth:[9.48,28.0],pitch:'long',rise:4.00,hip:true},
+   {width:[18.25,27.25],depth:[10,27.72],pitch:'long',rise:3.85,hip:true},
+   {width:[16.65,20.2],depth:[19.6,24.3],pitch:'long',rise:.95,hip:true},
+   {width:[-4.85,4.85],depth:[-.1,19.5],pitch:'long',rise:3.92},
+   // The north addition has a low roof beneath the taller south gable.
+   {width:[-6.83,5.97],depth:[18.1,34.05],pitch:'long',rise:1.55,hip:true},
    {width:[-28.8,-19.3],depth:[26.2,37.7],pitch:'long',rise:3.65},
    {width:[-46.6,-35],depth:[27.6,42.4],pitch:'long',rise:3.72,hip:true},
    {width:[-56.2,-46.9],depth:[28,37.6],pitch:'long',rise:3.58},
@@ -167,45 +183,70 @@ export function addBuildingRoof(scene,feature,design,base,wallMaterial) {
    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),delta.clone().normalize());
    mesh.scale.set(delta.length()+.045,h,w);mesh.receiveShadow=true;scene.add(mesh);
   }
-  for(const {width:[w0,w1],depth:[d0,d1],pitch,rise,hip,gableTrim} of wings){
+  const ranges=wings.map(({width:[w0,w1],depth:[d0,d1],pitch,rise,hip,gableTrim})=>{
    const cross=pitch==='long'?u:d,along=pitch==='long'?d:u;
    const [min,max]=pitch==='long'?[w0,w1]:[d0,d1];
    const [start,end]=pitch==='long'?[d0,d1]:[w0,w1];
    const slope=rise/((max-min)/2);
    const planes=[p=>(cross(p)-min)*slope,p=>(max-cross(p))*slope];
    if(hip)planes.push(p=>(along(p)-start)*slope,p=>(end-along(p))*slope);
+   const bounds=[p=>u(p)-w0,p=>w1-u(p),p=>d(p)-d0,p=>d1-d(p)];
+   return {edges:[w0,w1,d0,d1],bounds,planes,cross,along,rise,
+    midpoint:(min+max)/2,pitch,gableTrim};
+  });
+  for(const [index,range] of ranges.entries()){
+   const {edges,bounds,planes,cross,along,midpoint,rise,pitch,gableTrim}=range;
+   const ridge=[];
    for(const tri of triangles){
-    const bounds=clip(clip(clip(clip(tri,u,w0,true),u,w1,false),d,d0,true),d,d1,false);
+    const patch=bounds.reduce((poly,test)=>clip(poly,test,0,true),tri);
+    if(patch.length<3)continue;
     for(const plane of planes){
-     const face=planes.filter(next=>next!==plane).reduce((poly,next)=>clip(poly,p=>next(p)-plane(p),0,true),bounds);
-     // At an intersection only the uppermost of the two roof planes is visible.
-     // Lower planes can remain under the junction, but internal gable walls
-     // would interrupt the valleys and are omitted for Glassmanogue.
-     horizontal(face,p=>design.eaves+Math.max(0,plane(p)));
-     for(let j=0;j<face.length;j++){
-      const a=face[j],b=face[(j+1)%face.length];
-      const va=[u(a),d(a)],vb=[u(b),d(b)];
-      const atEdge=[w0,w1,d0,d1].some((edge,k)=>Math.abs(va[k>>1]-edge)<.001&&Math.abs(vb[k>>1]-edge)<.001);
-      const exterior=onPerimeter(a,b);
-      const topA=design.eaves+Math.max(0,plane(a)),topB=design.eaves+Math.max(0,plane(b));
-      if(exterior||(atEdge&&!glassmanogue&&!rathdown))upright(a,b,design.eaves,design.eaves,topA,topB);
-      if(gableTrim&&exterior&&Math.max(topA,topB)>design.eaves+.20){
-       roofTrim(a,b,topA+.064,topB+.064,.24,.13,limestone,'Rathdown · limestone gable coping');
+     const face=planes.filter(next=>next!==plane).reduce((poly,next)=>clip(poly,p=>next(p)-plane(p),0,true),patch);
+     if(face.length<3)continue;
+     let exposed=[face];
+     if(rathdown)for(const [otherIndex,other] of ranges.entries()){
+      if(other===range)continue;
+      // Valleys are intersections of the actual roof planes. Remove the
+      // lower part of each slope, including any coplanar overlap.
+      const offset=otherIndex<index?.00001:-.00001;
+      const above=[...other.bounds,...other.planes.map(next=>p=>next(p)-plane(p)+offset)];
+      exposed=exposed.flatMap(poly=>outsideRegion(poly,above));
+     }
+     for(const poly of exposed){
+      if(poly.length<3)continue;
+      horizontal(poly,p=>design.eaves+Math.max(0,plane(p)));
+      for(let j=0;j<poly.length;j++){
+       const a=poly[j],b=poly[(j+1)%poly.length];
+       const exterior=onPerimeter(a,b);
+       const topA=design.eaves+Math.max(0,plane(a)),topB=design.eaves+Math.max(0,plane(b));
+       const atEdge=(rathdown||glassmanogue)?false:edges.some((edge,k)=>{
+        const value=k<2?u:d;
+        return Math.abs(value(a)-edge)<.001&&Math.abs(value(b)-edge)<.001;
+       });
+       if(exterior||atEdge)upright(a,b,design.eaves,design.eaves,topA,topB);
+       if(gableTrim&&exterior&&Math.max(topA,topB)>design.eaves+.20){
+        roofTrim(a,b,topA+.064,topB+.064,.24,.13,limestone,'Rathdown · limestone gable coping');
+       }
+       if(rathdown&&plane===planes[0]&&[a,b].every(p=>Math.abs(cross(p)-midpoint)<.001)){
+        ridge.push([along(a),along(b)].sort((first,second)=>first-second));
+       }
       }
      }
     }
    }
-   if(rathdown){
-    const fromAxes=(across,run)=>{
-     const [a,b]=pitch==='long'?[across,run]:[run,across];
-     return [x+axis[0]*a+side[0]*b,n+axis[1]*a+side[1]*b];
-    };
-    const limits=hip?[start+(max-min)/2,end-(max-min)/2]:[start,end];
-    if(limits[1]-limits[0]>.25){
-     const midpoint=(min+max)/2;
-     const atRidge=limits.map(t=>fromAxes(midpoint,t));
-     roofTrim(...atRidge,design.eaves+rise+.045,design.eaves+rise+.045,.22,.11,clay,'Rathdown · terracotta ridge tiles');
-    }
+   if(!rathdown)continue;
+   const runs=[];
+   for(const [from,to] of ridge.sort((a,b)=>a[0]-b[0])){
+    const last=runs.at(-1);
+    if(last&&from<last[1]+.002)last[1]=Math.max(last[1],to);
+    else runs.push([from,to]);
+   }
+   const atRidge=run=>{
+    const [a,b]=pitch==='long'?[midpoint,run]:[run,midpoint];
+    return [x+axis[0]*a+side[0]*b,n+axis[1]*a+side[1]*b];
+   };
+   for(const [from,to] of runs){
+    if(to-from>.1)roofTrim(atRidge(from),atRidge(to),design.eaves+rise+.045,design.eaves+rise+.045,.22,.11,clay,'Rathdown · terracotta ridge tiles');
    }
   }
   if(rathdown){
