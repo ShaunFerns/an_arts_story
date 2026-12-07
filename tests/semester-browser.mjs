@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-const base='http://127.0.0.1:8765/geo/?test&start=luas';
+const base='http://127.0.0.1:8765/geo/?test&start=luas&arrival=1';
 const page=await browser.newPage({viewport:{width:1152,height:768}});
 const screenshot=path=>page.screenshot({path,timeout:90_000});
 const errors=[];

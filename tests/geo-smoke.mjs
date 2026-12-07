@@ -403,12 +403,12 @@ const defaultStart=await comparison.evaluate(()=>{
  const [doorX,doorN]=g.missionDoorRegistry.find(door=>door.id==='rathdown').door;
  return {location:g.spawnLocation,distance:Math.hypot(x-doorX,north-doorN),
   blocked:g.collisionProbe(x,north).blocked,
-  arrivalHidden:document.querySelector('#arrival').hidden,started:g.semester.started,
+  arrivalHidden:document.querySelector('#arrival').hidden,tramPosition:g.tramPosition,started:g.semester.started,
   speed:g.movementSpeed};
 });
 if(defaultStart.location!=='Rathdown House'||defaultStart.distance>18||defaultStart.blocked||
- !defaultStart.arrivalHidden||!defaultStart.started||defaultStart.speed!==4.5)
- throw Error('A new game should start outside Rathdown House and open the story immediately');
+ !defaultStart.arrivalHidden||defaultStart.tramPosition!==null||!defaultStart.started||defaultStart.speed!==4.5)
+ throw Error('A new game should start outside Rathdown House without building the tram and open the story immediately');
 await comparison.locator('#npcChoices button').first().click();
 await comparison.locator('#npcChoices button').first().click();
 await comparison.keyboard.down('Shift');
