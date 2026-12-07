@@ -313,6 +313,28 @@ function addRathdownWestWindows(part,len,{lower,upper,lowerArches,upperArches,br
  return lower.length+upper.length;
 }
 
+// December photos 84–85, ordered from the eastern end of the west range.
+const kitchenWindowLabels=new Map([[0,''],[1,'Hot Food'],[2,'Deli Bar'],[4,'Restaurant']]);
+
+function kitchenWindowMaterial(label){
+ const canvas=document.createElement('canvas');
+ canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#b9c9bf';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#172720';ctx.font='800 44px Arial, sans-serif';
+ ctx.fillText('KITCHEN',28,89);
+ ctx.fillText('WORKS.',28,128);
+ if(label){
+  ctx.font='25px Georgia, serif';
+  ctx.textAlign='center';
+  ctx.fillText(label,canvas.width/2,195);
+ }
+ const map=new THREE.CanvasTexture(canvas);
+ map.colorSpace=THREE.SRGBColorSpace;
+ map.anisotropy=4;
+ return new THREE.MeshBasicMaterial({map,toneMapped:false});
+}
+
 export function addCampusFacades(scene, buildings, groundHeight, entrances) {
   const box = new THREE.BoxGeometry(1,1,1);
   const rounded=new THREE.Shape();
@@ -320,6 +342,9 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
   rounded.quadraticCurveTo(.21,.57,0,.5);rounded.quadraticCurveTo(-.21,.57,-.5,.34);
   rounded.closePath();
   const segmental=new THREE.ShapeGeometry(rounded);
+  const windowFilm=segmental.clone();
+  const filmUvs=windowFilm.attributes.uv;
+  for(let i=0;i<filmUvs.count;i++)filmUvs.setXY(i,filmUvs.getX(i)+.5,filmUvs.getY(i)+.5);
   const oculus=new THREE.CircleGeometry(.5,24);
   const oculusRim=new THREE.RingGeometry(.34,.5,24);
   const prototype = new THREE.Object3D();
@@ -487,6 +512,16 @@ export function addCampusFacades(scene, buildings, groundHeight, entrances) {
           part('bradoguePaint',t,.19,y-h/2-.07,width+.32,.105,.28);
           windowCount++;
          }
+        }
+        if(i===19&&kitchenWindowLabels.has(j)){
+         const label=kitchenWindowLabels.get(j);
+         const [x,n]=point(mid,.231);
+         const film=new THREE.Mesh(windowFilm,kitchenWindowMaterial(label));
+         film.position.set(x,base+2.10,-n);
+         film.rotation.y=yaw;
+         film.scale.set(groupWidth*.30,1.34,1);
+         film.name='Rathdown House · Kitchen Works'+(label?' '+label:' window');
+         scene.add(film);
         }
         part('steel',Math.min(.99,mid+.49/groups),.17,design.eaves/2,.055,design.eaves,.075);
        }
