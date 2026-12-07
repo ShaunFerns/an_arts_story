@@ -57,6 +57,20 @@ export function addPlanting(parent,plants,name) {
      for(const side of [-1,1]){const a=angle+side*.65;const fork=ground.clone().lerp(tip,.55);const end=tip.clone().add(vector(Math.cos(a)*spread*.22,height*.12,Math.sin(a)*spread*.22));branch(fork,end,.004);}
     }continue;
    }
+   if(shrub==='hedge'){
+    // Overlapping crowns keep the hedge continuous with fewer leaf instances
+    // than a row of individual specimen shrubs.
+    for(let i=0;i<6;i++){
+     const angle=i*2.39996,reach=spread*(i===0?0:.45+random()*.23);
+     const tip=ground.clone().add(vector(Math.cos(angle)*reach,height*(.57+random()*.21),Math.sin(angle)*reach));
+     spray(tip,spread*.44,spread*.26,25,evergreenHues,random);
+     if(i%2===0){
+      const base=ground.clone().lerp(tip,.53);
+      spray(base,spread*.38,spread*.22,16,evergreenHues,random);
+     }
+    }
+    continue;
+   }
    if(shrub==='clipped'||shrub==='mound'){
     const palette=evergreenHues;
     for(let i=0;i<11;i++){
@@ -464,14 +478,57 @@ function addPhotoCampusSurfaces(scene,features,heightAt,pavedArea){
   ribbon(scene,path.coords,[[half,.090],[-half,.090]],compacted,heightAt,'Photo-led · garden compacted path '+id);
  }
  // Hard-surfaced circulation around the Greenway Hub and lawn islands.
- // Backing lies below mapped green areas, so it only fills missing surface.
+ // Bias the backing away from the mapped lawn to keep the shallow layers
+ // from competing at distance.
+ const circulation=compacted.clone();
+ circulation.polygonOffset=true;
+ circulation.polygonOffsetFactor=1;
+ circulation.polygonOffsetUnits=2;
  pavedArea([[-107,76],[-109,80.4],[-101,135],[-99.4,141.2],[-85,143.3],[-74,142.7],
   [-65.2,142],[-63.3,118.9],[-58.2,123.7],[-72.7,83.6],[-79,76],[-84,72],[-93.6,72.5]],
-  compacted,.030,'Photo-led · Greenway Hub circulation surface',4);
+  circulation,.023,'Photo-led · Greenway Hub circulation surface',4);
+}
+
+function addGreenwayGardens(scene,heightAt,blocked,pavedArea){
+ // Trace the missing entrance-side lawn from the aerial view. The open
+ // forecourt, approach path and mapped bandstand lawns surround this island.
+ const entranceLawn=[[-86.4,72.7],[-84.1,74.6],[-80.5,74.8],[-77.8,73.3],
+  [-74.8,71.3],[-72.2,69.9],[-73.2,67.1],[-77.5,68.6],[-82.8,70.5]];
+ pavedArea(entranceLawn,groundFinish('grass'),.055,'Greenway Hub · entrance lawn',2);
+
+ // The entrance photos show low broad hedges between the approach and the
+ // mature trees. Leave breaks for the cross path and the bandstand.
+ const hedges=[
+  {line:[[-84.3,72.8],[-81.6,72.2],[-78.7,71.1],[-76.0,69.8]],height:.70,width:1.55},
+  {line:[[-98.4,67.1],[-95.8,67.4],[-92.9,66.4],[-89.0,65.2],[-85.2,64.0]],height:.83,width:1.65},
+  {line:[[-98.7,78.2],[-97.7,82.5],[-96.8,87.6],[-95.8,92.9]],height:.62,width:1.15},
+  {line:[[-100.3,107.8],[-98.9,113.1],[-98.1,118.8],[-97.3,124.4]],height:.82,width:1.42},
+  {line:[[-83.2,110.8],[-80.1,111.6],[-77.6,112.4]],height:.58,width:1.12},
+ ];
+ const plants=[];
+ for(const {line,height,width} of hedges){
+  for(const [i,[ax,an]] of line.slice(0,-1).entries()){
+   const [bx,bn]=line[i+1],steps=Math.ceil(Math.hypot(bx-ax,bn-an)/(.62*width));
+   for(let j=0;j<steps;j++){
+    const t=j/steps,x=ax+(bx-ax)*t,n=an+(bn-an)*t;
+    if(blocked(x,n))continue;
+    plants.push({x,y:heightAt(x,n)+.035,z:-n,height,width,shrub:'hedge',
+     seed:Math.round((x+220)*173+(n+200)*71)});
+   }
+  }
+ }
+ // Full canopies frame the glazed entrance. The bandstand-side lawn remains
+ // open between the paths, as in the aerial view.
+ for(const [x,n,height,width] of [[-80.1,71.4,10.8,9.3],[-85.3,62.9,10.5,9.2],[-94.6,64.8,10.0,8.0]]){
+  if(!blocked(x,n))plants.push({x,y:heightAt(x,n)+.04,z:-n,height,width,
+   seed:Math.round((x+220)*173+(n+200)*71)});
+ }
+ addPlanting(scene,plants,'Greenway Hub · entrance trees and clipped hedges');
 }
 
 export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
  addPhotoCampusSurfaces(scene,features,heightAt,pavedArea);
+ addGreenwayGardens(scene,heightAt,blocked,pavedArea);
  // Photographs 68–81: separate open lawn, staked deciduous trees,
  // mature evergreen crowns, clipped hedge frontage and paved tree row.
  // Coordinates are individually estimated against mapped garden edges;
@@ -499,14 +556,6 @@ export function addCampusLandscape(scene,features,heightAt,blocked,pavedArea){
   const ring=Array.from({length:33},(_,i)=>[x+.70*Math.cos(i*Math.PI/16),n+.70*Math.sin(i*Math.PI/16)]);
   pavedArea(ring,groundFinish('compacted'),.115,'Plaza · circular tree surround',1);
   ribbon(scene,ring,[[.035,.10],[.035,.13],[-.035,.13],[-.035,.10]],stone,heightAt,'Plaza · tree pit edging');
- }
- // Hedge bands shown in 76–79, with grass retained behind them.
- for(const [a,b] of [[[-102.1,107.1],[-99.2,123.8]],[[-95.9,78.1],[-94.5,87.7]]]){
-  const span=Math.hypot(b[0]-a[0],b[1]-a[1]),count=Math.ceil(span/.48);
-  for(let i=0;i<=count;i++){
-   const t=i/count,x=a[0]+(b[0]-a[0])*t,n=a[1]+(b[1]-a[1])*t;
-   if(!blocked(x,n))gardenPlants.push({x,y:heightAt(x,n),z:-n,height:.83,width:.98,shrub:'clipped',seed:5431+i});
-  }
  }
  // Conventional slim path poles with short projecting flat heads (80,81,85),
  // unlike the decorative East Quad planter lights. Approximate spacing.
