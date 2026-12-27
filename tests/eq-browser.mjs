@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const capture=async (mobile,hero)=>{
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];let rejectBrowserError;const browserError=new Promise((_,reject)=>{rejectBrowserError=reject});browserError.catch(()=>{});page.on('pageerror',e=>{errors.push(e.message);console.error('Page error',e.stack||e.message);rejectBrowserError(e);});
+ page.on('console',m=>{if(m.type()==='error')console.error('Browser error:',m.text());});
  await page.goto('http://127.0.0.1:8765/geo/?city=1&start=east-quad&test=1'+(hero?'':'&hero=off'),{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:120000});
+ await Promise.race([browserError,page.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:90000})]);
  await page.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2',{},{timeout:45000});
  assert.equal(await page.evaluate(()=>window.__artsGeo.spawnLocation),'East Quad review');
  const stats=await page.evaluate(()=>window.__artsGeo.city.eastQuadDistrict);

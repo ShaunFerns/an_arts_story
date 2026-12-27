@@ -1130,9 +1130,10 @@ function buildEastQuadFacade(){
    const panels=Math.ceil(width/1.53);
    for(let j=0;j<panels;j++){
     const pitch=width/panels;
-    for(const [low,high] of [[.35,6.40],[6.40,13.50],[13.50,22.50]])
+    for(const [low,high] of [[.35,6.40],[6.40,13.50],[13.50,22.50]]){
      detail(x+(j+.5-panels/2)*pitch,(low+high)/2,.093,pitch-.025,high-low-.026,.11,unifiedCity&&!secondary?palePanelMat:panelMat);
     if(unifiedCity&&!secondary&&j%4===1)detail(x+(j+.5-panels/2)*pitch+.45*pitch,(low+high)/2,.157,.045,high-low-.22,.025,paleLight);
+    }
    }
   }
   if(secondary||rearReturn){
