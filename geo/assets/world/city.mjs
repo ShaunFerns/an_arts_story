@@ -23,6 +23,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  const mats=Object.fromEntries(Object.entries({street:0x626568,walk:0xadaba3,brick:0x9c7969,stone:0xb8b3a5,cream:0xc9beaa,roof:0x57595b,green:0x6e8c60,water:0x597c89,rail:0x6b6660,wall:0x9e998c,bridge:0x63666a}).map(([k,color])=>[k,new THREE.MeshStandardMaterial({color,roughness:.92})]));
  Object.assign(mats,detailMaterials||createCityMaterials());
  if(unified||mobile)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors});
+ if(unified)mats.shade=new THREE.MeshBasicMaterial({color:0x31464b,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
  const root=new THREE.Group();root.name='Progressively loaded Dublin context';scene.add(root);
  // The existing 2.2 km terrain contains a locally lowered Broadstone area.
  // Never place a flat plane over it: add only the outer east and south strips.
@@ -58,6 +59,19 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   const clearDecoration=(x,n)=>!buildingPolygons.some(p=>inPolygon([x,n],p))&&!roadLines.some(f=>f.coords.slice(1).some((b,i)=>distanceToSegment([x,n],f.coords[i],b)<roadWidth(f.tags)/2+.35));
   const boxAt=(w,h,d,x,y,n)=>new THREE.BoxGeometry(w,h,d).translate(x,y,-n);
   const cylinderAt=(rt,rb,h,x,y,n)=>new THREE.CylinderGeometry(rt,rb,h,7).translate(x,y,-n);
+  // Geometry for a lightweight projected sun shadow, tied to the same footprint.
+  const projectedShade=(p,h)=>{
+   const shape=new THREE.Shape(p.map(v=>new THREE.Vector2(v[0],v[1]))),g=new THREE.ShapeGeometry(shape);
+   g.rotateX(-Math.PI/2);
+   const v=g.attributes.position;const dx=h*.48,dn=h*.39;
+   for(let i=0;i<v.count;i++){const x=v.getX(i)+dx,n=-v.getZ(i)+dn;v.setXYZ(i,x,sample([x,n])+.14,-n);}
+   g.computeVertexNormals();return g;
+  };
+  const band=(a,b,y,depth=.12,h=.14)=>{
+   const dx=b[0]-a[0],dn=b[1]-a[1],l=Math.hypot(dx,dn);if(l<.25)return null;
+   const g=new THREE.BoxGeometry(l+.03,h,depth);
+   g.rotateY(Math.atan2(dn,dx));g.translate((a[0]+b[0])/2,y,-(a[1]+b[1])/2);return g;
+  };
   const offset=(a,b,d)=>{const dx=b[0]-a[0],dn=b[1]-a[1],l=Math.hypot(dx,dn)||1;return [[a[0]-dn/l*d,a[1]+dx/l*d],[b[0]-dn/l*d,b[1]+dx/l*d]];};
   for(const f of features){
    const t=f.tags||{},p=f.coords;
@@ -75,6 +89,16 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
     if(roof){art.roofs++;const g=pitchedRoof(roof,base,style);add('slate',g.roof);add('gable',g.gable);}
     else add('slate',worldUV(poly(p,0,h+.035),.33));
     const landmark=landmarkPanel(f,base);if(landmark){art.landmarks++;const m='sign-'+landmark.label;if(!mats[m])mats[m]=landmark.material;else{landmark.material.map.dispose();landmark.material.dispose();}add(m,landmark.geometry);}
+    if(unified){
+     add('shade',projectedShade(p,h));
+     if(style!=='blank'&&style!=='modern'&&h>4.5){
+      const eaves=base+(roof?.eaves||h);
+      for(let j=1;j<p.length;j++){
+       add('cornice',band(p[j-1],p[j],eaves-.10,.22,.18));
+       if(h>7)add('cornice',band(p[j-1],p[j],base+3.18,.13,.10));
+      }
+     }
+    }
     obstacles.push(f);
    }else if(f.kind==='land'){
     add('grass',worldUV(poly(p,0,.026),.27));
@@ -122,6 +146,10 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
        if(major&&t.oneway!=='yes'&&t.oneway!=='-1'&&len>13){
         for(let d=5;d<len-4;d+=8){const v=k=>[a[0]+(b[0]-a[0])*k/len,a[1]+(b[1]-a[1])*k/len];add('mark',geomLine(v(d),v(Math.min(d+2.6,len-3)),.105,.007,lift+.085));}
        }
+       if(urban&&!bridge&&len>(mobile?19:15)&&hashString(source+i)%3!==0){
+        const side=hashString(source+i)%2?1:-1,q=offset(a,b,side*(w/2+1.15)),tx=(q[0][0]+q[1][0])/2,tn=(q[0][1]+q[1][1])/2;
+        if(clearDecoration(tx,tn)){const ty=sample([tx,tn]);art.trees++;add('trunk',cylinderAt(.10,.16,3.8,tx,ty+1.9,tn));const crown=new THREE.IcosahedronGeometry(1.48,mobile?0:1);crown.scale(1,1.30,1);crown.translate(tx,ty+3.95,-tn);add('leaf',crown);const c2=new THREE.IcosahedronGeometry(.98,0);c2.translate(tx+.62,ty+3.70,-tn+.2);add('leaf2',c2);}
+       }
        if(major&&!bridge&&len>(mobile?44:27)){
         const q=offset(a,b,w/2+.9),x=(q[0][0]+q[1][0])/2,n=(q[0][1]+q[1][1])/2,y=sample([x,n]);
         if(clearDecoration(x,n)){
@@ -145,7 +173,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
