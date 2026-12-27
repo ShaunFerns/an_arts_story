@@ -74,7 +74,7 @@ export function createCityMaterials(){
  const flat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.96,...extra});
  const pavement=texture(x=>{x.fillStyle='#c4c1ad';x.fillRect(0,0,256,256);x.fillStyle='#b7b4a1';for(let i=0;i<4;i++){x.fillRect(0,i*64,256,1.4);for(let j=-1;j<5;j++)x.fillRect(j*64+(i%2)*32,i*64,1.3,64);}});
  const slate=texture(x=>{x.fillStyle='#596c73';x.fillRect(0,0,256,256);x.fillStyle='#4b6067';for(let i=0;i<8;i++){x.fillRect(0,i*32,256,1);for(let j=-1;j<7;j++)x.fillRect(j*48+(i%2)*24,i*32,1,32);}});
- Object.assign(out,{asphalt:flat(0x687a80),paving:material(pavement),slate:material(slate),roofwarm:flat(0x826b63),grass:flat(0x8eaa76),cycle:flat(0x72998c),blank:flat(0xb7b5a4),curb:flat(0xddd4bb),mark:flat(0xf4e8cc),steel:flat(0x788b91),lamp:flat(0x425d62),lampglass:flat(0xffe6b3),trunk:flat(0x8b6a51),leaf:flat(0x85a76f,{flatShading:true}),leaf2:flat(0x6a925e,{flatShading:true}),water:flat(0x659aa3),wall:flat(0xa6a99a),cornice:flat(0xe4d6b9),gable:flat(0xffffff,{vertexColors:true})});
+ Object.assign(out,{asphalt:flat(0x52666e),paving:material(pavement),slate:material(slate),roofwarm:flat(0x826b63),grass:flat(0x8eaa76),cycle:flat(0x72998c),blank:flat(0xb7b5a4),curb:flat(0xe4deca),mark:flat(0xf4e8cc),steel:flat(0x788b91),lamp:flat(0x425d62),lampglass:flat(0xffe6b3),trunk:flat(0x8b6a51),leaf:flat(0x85a76f,{flatShading:true}),leaf2:flat(0x6a925e,{flatShading:true}),water:flat(0x659aa3),wall:flat(0xa6a99a),cornice:flat(0xc9c1ac),gable:flat(0xffffff,{vertexColors:true})});
  return out;
 }
 export function facadeStyle(f){
