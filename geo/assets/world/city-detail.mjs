@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {createRiggedCyclist} from './rigged-cyclist.mjs';
 
 // Original, repeatable street-scale materials. The mapped footprint never
 // changes; window rhythms and finishes are illustrative, not survey data.
@@ -196,8 +198,13 @@ export function createBicycle(){
  for(const side of [-1,1]){const hand=p(side*.29,1.15,-.46),elbow=p(side*.24,1.32,-.22);link(rider,p(side*.16,1.53,-.04),elbow,.052,jacket);link(rider,elbow,hand,.043,jacket); const h=new THREE.Mesh(new THREE.SphereGeometry(.047,8,6),skin);h.position.copy(hand);rider.add(h);}
  const pelvis=new THREE.Mesh(new THREE.SphereGeometry(.14,9,7),jeans);pelvis.scale.set(1.28,.78,1);pelvis.position.copy(hip);rider.add(pelvis);
  const legs=[-1,1].map(side=>({side,thigh:link(rider,p(0,0,0),p(0,1,0),.078,jeans),shin:link(rider,p(0,0,0),p(0,1,0),.059,jeans),shoe:box(rider,.10,.08,.23,0,0,0,black),pedal:box(body,.15,.035,.12,0,0,0,chrome)}));
- let phase=0,spin=0;
+ let phase=0,spin=0,rigged=null;
+ // Load the Blender skin asynchronously. Retain the proven primitive fallback if loading fails.
+ new GLTFLoader().loadAsync(new URL('../campus-cyclist.glb',import.meta.url).href).then(gltf=>{
+  const candidate=createRiggedCyclist(gltf);bike.add(candidate.model);rigged=candidate;body.visible=false;
+ }).catch(e=>console.warn('Rigged cyclist unavailable; retaining legacy bicycle',e));
  function animate(dt,speed,steer=0,pedalling=true,firstPerson=false){
+  if(rigged){rigged.animate(dt,speed,steer,pedalling,firstPerson);return;}
   spin-=speed*dt/.355;if(pedalling)phase+=speed*dt*1.35;
   for(const w of wheels)w.rotation.x=spin;
   front.rotation.y=THREE.MathUtils.lerp(front.rotation.y,-steer*.22,Math.min(1,dt*9));
