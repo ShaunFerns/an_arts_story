@@ -199,10 +199,11 @@ export function createBicycle(){
  const pelvis=new THREE.Mesh(new THREE.SphereGeometry(.14,9,7),jeans);pelvis.scale.set(1.28,.78,1);pelvis.position.copy(hip);rider.add(pelvis);
  const legs=[-1,1].map(side=>({side,thigh:link(rider,p(0,0,0),p(0,1,0),.078,jeans),shin:link(rider,p(0,0,0),p(0,1,0),.059,jeans),shoe:box(rider,.10,.08,.23,0,0,0,black),pedal:box(body,.15,.035,.12,0,0,0,chrome)}));
  let phase=0,spin=0,rigged=null;
+ bike.userData.cyclistAsset='loading';
  // Load the Blender skin asynchronously. Retain the proven primitive fallback if loading fails.
- new GLTFLoader().loadAsync(new URL('../campus-cyclist.glb',import.meta.url).href).then(gltf=>{
-  const candidate=createRiggedCyclist(gltf);bike.add(candidate.model);rigged=candidate;body.visible=false;
- }).catch(e=>console.warn('Rigged cyclist unavailable; retaining legacy bicycle',e));
+ new GLTFLoader().loadAsync(new URL('../campus-cyclist.glb?v=2',import.meta.url).href).then(gltf=>{
+  const candidate=createRiggedCyclist(gltf);bike.add(candidate.model);rigged=candidate;body.visible=false;bike.userData.cyclistAsset='rigged-v2';
+ }).catch(e=>{bike.userData.cyclistAsset='fallback';console.warn('Rigged cyclist unavailable; retaining legacy bicycle',e);});
  function animate(dt,speed,steer=0,pedalling=true,firstPerson=false){
   if(rigged){rigged.animate(dt,speed,steer,pedalling,firstPerson);return;}
   spin-=speed*dt/.355;if(pedalling)phase+=speed*dt*1.35;

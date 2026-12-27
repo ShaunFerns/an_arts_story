@@ -71,6 +71,9 @@ jobs:
         run: |
           node tests/collision.test.mjs
           node tests/city.test.mjs
+          mkdir -p test-output
+          node tests/cyclist-import.test.mjs
+          node tests/cyclist-runtime.test.mjs
       - name: Verify the complete semester graph
         run: node tests/semester.test.mjs
       - name: Install Chromium for startup test

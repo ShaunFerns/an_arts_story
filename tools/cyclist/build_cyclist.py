@@ -5,6 +5,8 @@ Run blender -b --python-exit-code 1 --python build_cyclist.py -- output
 import bpy, math, sys, json
 from pathlib import Path
 from mathutils import Vector, Matrix, Quaternion
+from mathutils.kdtree import KDTree
+import numpy as np
 from collections import defaultdict
 from math import sin, cos, pi, tau
 V=Vector
@@ -17,8 +19,37 @@ def M(name,c,rough=.65,metal=0):
  m=bpy.data.materials.new(name);m.diffuse_color=(*c,1);m.use_nodes=True
  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
  return name,m
-mats=dict([M('Pine green shell',(.045,.20,.16)),M('Jacket seam',(.024,.095,.075)),M('Warm saffron trim',(.83,.39,.062)),M('Dark slate trousers',(.065,.085,.109)),M('Trouser seam',(.031,.041,.052)),M('Warm skin',(.56,.29,.17)),M('Skin shadow',(.35,.15,.085)),M('Hair',(.066,.035,.021)),M('Eye white',(.8,.78,.70),.42),M('Eye iris',(.027,.047,.044),.28),M('Shoe fabric',(.055,.078,.081)),M('Ivory rubber',(.73,.71,.62)),M('Shoe rubber',(.034,.04,.043)),M('Helmet sandstone',(.78,.70,.48)),M('Helmet vents',(.023,.035,.039)),M('Backpack ochre',(.44,.185,.049)),M('Bag trim',(.18,.083,.032)),M('Frame enamel',(.06,.27,.39),.25,.25),M('Frame highlight',(.2,.52,.62),.3,.15),M('Tyre',(.022,.025,.025),.85),M('Tyre sidewall',(.055,.049,.043),.83),M('Brushed alloy',(.50,.54,.56),.35,.8),M('Spoke steel',(.35,.42,.45),.35,.7),M('Black anodised',(.037,.045,.052),.43,.45),M('Saddle and grips',(.035,.040,.045),.8),M('Reflector red',(.61,.038,.026),.27),M('Reflector cream',(.80,.73,.51),.31)])
+mats=dict([M('Pine green shell',(.022,.095,.102)),M('Jacket seam',(.013,.034,.038)),M('Warm saffron trim',(.47,.25,.074)),M('Dark slate trousers',(.038,.061,.084)),M('Trouser seam',(.031,.041,.052)),M('Warm skin',(.42,.235,.145)),M('Skin shadow',(.24,.102,.056)),M('Hair',(.066,.035,.021)),M('Eye white',(.8,.78,.70),.42),M('Eye iris',(.027,.047,.044),.28),M('Shoe fabric',(.055,.078,.081)),M('Ivory rubber',(.73,.71,.62)),M('Shoe rubber',(.034,.04,.043)),M('Helmet sandstone',(.065,.095,.103)),M('Helmet vents',(.023,.035,.039)),M('Backpack ochre',(.185,.103,.057)),M('Bag trim',(.072,.048,.036)),M('Frame enamel',(.027,.16,.22),.25,.25),M('Frame highlight',(.2,.52,.62),.3,.15),M('Tyre',(.022,.025,.025),.85),M('Tyre sidewall',(.055,.049,.043),.83),M('Brushed alloy',(.50,.54,.56),.35,.8),M('Spoke steel',(.35,.42,.45),.35,.7),M('Black anodised',(.037,.045,.052),.43,.45),M('Saddle and grips',(.035,.040,.045),.8),M('Reflector red',(.61,.038,.026),.27),M('Reflector cream',(.80,.73,.51),.31)])
 
+# PBR textures are created procedurally and packed in the editable blend/GLB.
+# Tiled fabric detail, not flat colours: small weave, irregular fibre and micro normal.
+def packed_texture(name,arr,noncolor=False):
+ h,w,_=arr.shape; im=bpy.data.images.new(name,width=w,height=h,alpha=True)
+ im.colorspace_settings.name='Non-Color' if noncolor else 'sRGB'
+ im.pixels.foreach_set(np.asarray(arr,dtype=np.float32).reshape(-1));im.update();im.pack();return im
+Ntex=256
+yy,xx=np.meshgrid(np.arange(Ntex),np.arange(Ntex),indexing='ij')
+rng=np.random.default_rng(42)
+weave=np.sin(2*np.pi*xx/8)*np.cos(2*np.pi*yy/8)*.026
+noise=(rng.random((Ntex,Ntex))-.5)*.045
+pattern=weave+noise
+# Normal texture uses tiny alternating fibres, preserving natural softness.
+dx=(np.roll(pattern,-1,1)-np.roll(pattern,1,1))*.30
+dy=(np.roll(pattern,-1,0)-np.roll(pattern,1,0))*.30
+nrm=np.stack([.5+dx,.5+dy,np.ones_like(dx),np.ones_like(dx)],axis=-1)
+normaltex=packed_texture('Woven fabric micro-normal',nrm,True)
+for name in ['Pine green shell','Dark slate trousers','Backpack ochre','Bag trim','Shoe fabric']:
+ m=mats[name];nodes=m.node_tree.nodes;links=m.node_tree.links;bs=nodes.get('Principled BSDF')
+ c=np.array(m.diffuse_color[:3]);variation=np.clip(c[None,None,:]*(1+pattern[:,:,None]),0,1)
+ base=packed_texture(name+' woven albedo',np.concatenate([variation,np.ones((Ntex,Ntex,1))],axis=2))
+ tex=nodes.new('ShaderNodeTexImage');tex.image=base;tex.extension='REPEAT';links.new(tex.outputs['Color'],bs.inputs['Base Color'])
+ n=nodes.new('ShaderNodeTexImage');n.image=normaltex;n.extension='REPEAT'
+ mapn=nodes.new('ShaderNodeNormalMap');mapn.inputs['Strength'].default_value=.28;links.new(n.outputs['Color'],mapn.inputs['Color']);links.new(mapn.outputs['Normal'],bs.inputs['Normal'])
+ bs.inputs['Sheen Weight'].default_value=.14
+for name in ('Frame enamel','Helmet sandstone'):
+ bs=mats[name].node_tree.nodes.get('Principled BSDF')
+ bs.inputs['Coat Weight'].default_value=.34;bs.inputs['Coat Roughness'].default_value=.26
+bs=mats['Warm skin'].node_tree.nodes.get('Principled BSDF');bs.inputs['Subsurface Weight'].default_value=.08
 # Skeleton in seated rest configuration. Two-bone geometry is solved against real pedals/grips.
 side={'L':1,'R':-1}
 rear=V((0,-.56,.345));front=V((0,.59,.345));bb=V((0,-.01,.36));crankRadius=.165
@@ -71,12 +102,54 @@ class Geo:
  def add(self,vs,fs,material,weights):
   n=len(self.v);self.v.extend([tuple(x) for x in vs]);self.f.extend([tuple(i+n for i in f) for f in fs]);self.fm.extend([material]*len(fs))
   self.w.extend([weights]*len(vs) if isinstance(weights,dict) else weights)
+ def remesh_material(self,material,voxel,keep_faces,smooth_iters=5):
+  # Union overlapping garment components into a seamless skin; transfer the
+  # pre-authored skeletal influences to the resulting sculpted/retopologised surface.
+  faces=[f for f,m in zip(self.f,self.fm) if m==material]
+  used=sorted(set(i for f in faces for i in f));index={i:j for j,i in enumerate(used)}
+  vs=[self.v[i] for i in used];fs=[tuple(index[i] for i in f) for f in faces]
+  me=bpy.data.meshes.new('GarmentUnion');me.from_pydata(vs,[],fs);me.update()
+  ob=bpy.data.objects.new('GarmentUnion',me);bpy.context.collection.objects.link(ob)
+  bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob
+  bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
+  ob.data.remesh_voxel_size=voxel;ob.data.use_remesh_preserve_volume=True
+  bpy.ops.object.voxel_remesh()
+  sm=ob.modifiers.new('Smooth tailored garment','SMOOTH');sm.factor=.65;sm.iterations=smooth_iters
+  bpy.ops.object.modifier_apply(modifier=sm.name)
+  if len(ob.data.polygons)>keep_faces:
+   dec=ob.modifiers.new('Mobile retopology','DECIMATE');dec.ratio=min(1.,keep_faces/len(ob.data.polygons))
+   bpy.ops.object.modifier_apply(modifier=dec.name)
+  # Transfer normalized inverse-distance skeletal weights from nearby source vertices.
+  kd=KDTree(len(vs))
+  for j,v in enumerate(vs):kd.insert(V(v),j)
+  kd.balance()
+  nv=[tuple(v.co) for v in ob.data.vertices];nf=[tuple(f.vertices) for f in ob.data.polygons];nw=[]
+  for pos in nv:
+   nearest=kd.find_n(V(pos),5);w=defaultdict(float)
+   for _,j,dist in nearest:
+    d=1/max(.004,dist)**2
+    for bn,value in self.w[used[j]].items():w[bn]+=d*value
+   w=dict(sorted(w.items(),key=lambda x:-x[1])[:4]);total=sum(w.values());nw.append({bn:v/total for bn,v in w.items()})
+  bpy.data.objects.remove(ob,do_unlink=True)
+  remaining=[(f,m) for f,m in zip(self.f,self.fm) if m!=material]
+  active=sorted(set(i for f,m in remaining for i in f));mp={old:new for new,old in enumerate(active)}
+  self.v=[self.v[i] for i in active];self.w=[self.w[i] for i in active]
+  self.f=[tuple(mp[i] for i in f) for f,m in remaining];self.fm=[m for f,m in remaining]
+  self.add(nv,nf,material,nw)
+  print('CONTINUOUS GARMENT',material,len(nv),len(nf),flush=True)
  def object(self,name):
   me=bpy.data.meshes.new(name);me.from_pydata(self.v,[],self.f);me.update()
   o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o)
   names=list(dict.fromkeys(self.fm));idx={n:i for i,n in enumerate(names)}
   for n in names:me.materials.append(mats[n])
   for f,n in zip(me.polygons,self.fm):f.material_index=idx[n];f.use_smooth=True
+  # Seamless repeating texels projected in metres by the dominant face axis.
+  uv=me.uv_layers.new(name='SurfaceUV')
+  for f in me.polygons:
+   axis=max(range(3),key=lambda a:abs(f.normal[a]));axes=[a for a in range(3) if a!=axis]
+   for li in f.loop_indices:
+    v=me.vertices[me.loops[li].vertex_index].co
+    uv.data[li].uv=(v[axes[0]]*14,v[axes[1]]*14)
   groups={n:o.vertex_groups.new(name=n) for n in B}
   for i,w in enumerate(self.w):
    for n,val in w.items():
@@ -210,7 +283,7 @@ link(rider,(0,.154,1.466),(0,.186,1.55),.055,'Warm skin','Neck',20)
 # arms, cuffs and hand with gloved-like finger segments around the grips
 for s,sg in side.items():
  h,k,a=shoulders[s],elbow(s),grips[s]
- ell(rider,h+V((-sg*.020,-.006,-.013)),(.076,.079,.077),'Pine green shell','UpperArm.'+s,24,14)
+ ell(rider,h+V((-sg*.020,-.006,-.013)),(.068,.073,.064),'Pine green shell','UpperArm.'+s,24,14)
  limb(rider,h,k,a,'UpperArm.'+s,'Forearm.'+s,'Pine green shell',[(.064,.060),(.065,.065),(.050,.054),(.048,.046)],[(.046,.044),(.049,.046),(.034,.032),(.032,.031)])
  p=lerp(k,a,.92);link(rider,p,a,.034,'Jacket seam','Forearm.'+s,16)
  ell(rider,a+V((0,.012,.009)),(.040,.047,.030),'Warm skin','Hand.'+s,16,10)
@@ -218,46 +291,69 @@ for s,sg in side.items():
   x=sg*(.020-j*.012)
   ell(rider,a+V((x,.035,-.005)),(.008,.020,.013),'Warm skin','Hand.'+s,12,8)
  ell(rider,a+V((-sg*.032,-.005,-.009)),(.013,.029,.013),'Skin shadow','Hand.'+s,12,8)
-# face: original stylised adult character, face oriented along +Y.
-# Horizontal ellipse rings with chin, jaw, cheek, brow, forehead profiles.
+# Anatomical head: dense smooth facial topology with carved sockets, brow,
+# integrated nose, cheeks, chin and lips instead of separate sphere features.
 head='Head'
-profiles=[(1.515,.025,.044,.197),(1.535,.048,.055,.207),(1.557,.074,.068,.211),(1.59,.094,.080,.204),(1.628,.099,.085,.197),(1.671,.095,.083,.188),(1.704,.078,.070,.18),(1.727,.046,.048,.176),(1.735,.008,.009,.176)]
-vs=[];fs=[];N=32
-for z,w,d,y in profiles:
+profiles=[(1.515,.025,.044,.197),(1.530,.048,.055,.207),(1.548,.061,.065,.207),(1.570,.080,.073,.204),(1.595,.094,.084,.197),(1.625,.096,.086,.194),(1.655,.091,.083,.188),(1.680,.087,.079,.184),(1.705,.074,.066,.180),(1.727,.046,.048,.176),(1.735,.008,.009,.176)]
+def interp_profile(z):
+ for i in range(len(profiles)-1):
+  a,b=profiles[i],profiles[i+1]
+  if z<=b[0]+1e-8:
+   t=(z-a[0])/(b[0]-a[0]);return tuple((1-t)*a[j]+t*b[j] for j in (1,2,3))
+ return profiles[-1][1:]
+def gaussian(x,z,cx,cz,sx,sz):return math.exp(-((x-cx)/sx)**2-((z-cz)/sz)**2)
+def relief(x,z):
+ v=.020*gaussian(x,z,0,1.601,.015,.033)+.020*gaussian(x,z,0,1.584,.019,.012)
+ v+=.008*gaussian(x,z,0,1.572,.022,.010)+.005*gaussian(x,z,0,1.542,.033,.016)
+ for sg in (-1,1):
+  v-=.013*gaussian(x,z,sg*.037,1.622,.027,.014)
+  v+=.006*gaussian(x,z,sg*.039,1.647,.031,.011)
+  v+=.006*gaussian(x,z,sg*.058,1.596,.029,.022)
+ return v
+N=64;K=39;vs=[];fs=[]
+for i in range(K):
+ z=profiles[0][0]+(profiles[-1][0]-profiles[0][0])*i/(K-1);w,d,y=interp_profile(z)
  for j in range(N):
-  t=tau*j/N;vs.append((w*cos(t),y+d*sin(t),z))
-for i in range(len(profiles)-1):
+  t=tau*j/N;x=w*cos(t);yy=y+d*sin(t)+relief(x,z)*max(0,sin(t))**3;vs.append((x,yy,z))
+for i in range(K-1):
  for j in range(N):fs.append((i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j))
-fs.extend([tuple(reversed(range(N))),tuple((len(profiles)-1)*N+j for j in range(N))]);rider.add(vs,fs,'Warm skin',W(head))
+fs.extend([tuple(reversed(range(N))),tuple((K-1)*N+j for j in range(N))]);rider.add(vs,fs,'Warm skin',W(head))
 for sg in (-1,1):
- ell(rider,(sg*.093,.196,1.604),(.020,.022,.035),'Warm skin',head,16,10)
- ell(rider,(sg*.105,.211,1.602),(.008,.009,.021),'Skin shadow',head,12,8)
- # eyes embedded into the face; small lens and iris
- ell(rider,(sg*.039,.270,1.623),(.017,.006,.0085),'Eye white',head,16,10)
- ell(rider,(sg*.039,.276,1.623),(.007,.003,.007),'Eye iris',head,16,10)
- tube(rider,[(sg*.019,.276,1.647),(sg*.038,.279,1.650),(sg*.060,.272,1.646)],[.0035,.004,.0025],'Hair',W(head),8)
-ell(rider,(0,.279,1.603),(.015,.021,.027),'Warm skin',head,18,12,Quaternion((1,0,0),-.25))
-ell(rider,(0,.29,1.584),(.015,.012,.010),'Warm skin',head,18,10)
-tube(rider,[(-.027,.272,1.565),(0,.282,1.562),(.027,.272,1.565)],[.003,.0035,.003],'Skin shadow',W(head),8)
-# hair outline and close-fitting protective helmet
-ell(rider,(0,.168,1.683),(.102,.090,.065),'Hair',head,24,12)
-# helmet shell rings, a shaped road helmet with lowered rear and visor.
-profiles=[(1.655,.099,.115,.182),(1.675,.113,.121,.181),(1.711,.118,.119,.178),(1.750,.103,.105,.174),(1.779,.063,.071,.171),(1.790,.010,.011,.171)]
-vs=[];fs=[]
-for z,w,d,y in profiles:
+ ell(rider,(sg*.088,.188,1.604),(.020,.016,.034),'Warm skin',head,20,12)
+ ell(rider,(sg*.100,.198,1.605),(.008,.010,.022),'Skin shadow',head,16,10)
+ # Small inset eye with upper/lower lids nestled in the socket.
+ ell(rider,(sg*.037,.261,1.622),(.017,.010,.008),'Eye white',head,24,12)
+ ell(rider,(sg*.037,.270,1.622),(.0065,.0035,.0067),'Eye iris',head,20,10)
+ ell(rider,(sg*.037-.0017,.273,1.624),(.0015,.001,.0015),'Eye white',head,10,8)
+ tube(rider,[(sg*.020,.265,1.622),(sg*.027,.271,1.629),(sg*.041,.273,1.630),(sg*.055,.266,1.623)],[.002,.0028,.0028,.0018],'Skin shadow',W(head),10)
+ tube(rider,[(sg*.020,.265,1.622),(sg*.030,.269,1.616),(sg*.045,.270,1.616),(sg*.055,.266,1.623)],[.0018,.002,.002,.0017],'Warm skin',W(head),10)
+ tube(rider,[(sg*.019,.272,1.645),(sg*.034,.275,1.649),(sg*.049,.271,1.647),(sg*.062,.265,1.643)],[.0020,.0028,.0025,.0013],'Hair',W(head),10)
+ tube(rider,[(sg*.014,.290,1.581),(sg*.019,.286,1.578),(sg*.022,.284,1.581)],[.0014,.0020,.0013],'Skin shadow',W(head),8)
+# Subtle shaped lips instead of a painted smile.
+tube(rider,[(-.024,.264,1.558),(-.012,.274,1.560),(0,.278,1.558),(.012,.274,1.560),(.024,.264,1.558)],[.0013,.0021,.0020,.0021,.0013],'Skin shadow',W(head),12)
+tube(rider,[(-.019,.266,1.553),(0,.278,1.553),(.019,.266,1.553)],[.001,.0025,.001],'Warm skin',W(head),12)
+# Low hairline and elongated commuter helmet, with inset vent channels.
+ell(rider,(0,.162,1.674),(.096,.086,.058),'Hair',head,32,14)
+for sg in (-1,1):
+ ell(rider,(sg*.086,.175,1.638),(.008,.035,.021),'Hair',head,20,10)
+profiles=[(1.648,.098,.113,.171),(1.660,.109,.126,.170),(1.679,.112,.129,.171),(1.705,.108,.122,.171),(1.730,.092,.111,.170),(1.751,.067,.083,.168),(1.766,.022,.038,.168),(1.771,.005,.009,.168)]
+N=48;vs=[];fs=[];fm=[]
+# Indent the channel vertices, retaining a closed shell.
+vent_sectors={3,4,8,9,15,16,21,22,27,28,33,34,39,40,44,45}
+for i,(z,w,d,y) in enumerate(profiles):
  for j in range(N):
-  t=tau*j/N;vs.append((w*cos(t),y+d*sin(t),z))
+  t=tau*j/N
+  depress=.008 if 2<=i<=5 and j in vent_sectors else 0
+  vs.append(((w-depress)*cos(t),y+(d-depress)*sin(t),z-depress*.5))
 for i in range(len(profiles)-1):
- for j in range(N):fs.append((i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j))
-fs.append(tuple((len(profiles)-1)*N+j for j in range(N)))
-vent_faces=[f for i,f in enumerate(fs) if 2*N<=i<4*N and (i%N in (2,3,7,8,12,13,18,19,23,24,28,29))]
-solid=[f for f in fs if f not in vent_faces];rider.add(vs,solid,'Helmet sandstone',W(head));rider.add(vs,vent_faces,'Helmet vents',W(head))
+ for j in range(N):
+  f=(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j)
+  fs.append(f);fm.append('Helmet vents' if i in (0,1) or (2<=i<=4 and j in vent_sectors and (j+1)%N in vent_sectors) else 'Helmet sandstone')
+fs.append(tuple((len(profiles)-1)*N+j for j in range(N)));fm.append('Helmet sandstone')
+for n in ('Helmet sandstone','Helmet vents'):rider.add(vs,[f for f,m in zip(fs,fm) if m==n],n,W(head))
+ell(rider,(0,.277,1.658),(.082,.053,.012),'Helmet vents',head,32,10)
 for sg in (-1,1):
- # dark ventilation insets and helmet straps
- 
- 
- tube(rider,[(sg*.101,.177,1.67),(sg*.105,.205,1.60),(sg*.070,.235,1.55),(sg*.025,.243,1.537)],[.004,.004,.004,.004],'Helmet vents',W(head),8)
-
+ tube(rider,[(sg*.100,.178,1.660),(sg*.095,.193,1.602),(sg*.072,.222,1.554),(sg*.024,.240,1.538)],[.0035,.0035,.0035,.0035],'Helmet vents',W(head),10)
 # Student backpack fits the tilted back, with pockets, piping and shoulder straps.
 tilt=Quaternion((1,0,0),-.73)
 def superbag(center,sc,mat,bn,rot,N=32,K=20):
@@ -280,14 +376,38 @@ def bagpt(p):return bagCenter+tilt@V(p)
 tube(rider,[bagpt((-.108,-.093,-.012)),bagpt((-.075,-.104,.020)),bagpt((.075,-.104,.020)),bagpt((.108,-.093,-.012))],[.004]*4,'Shoe rubber',W('Spine'),10)
 tube(rider,[bagpt((-.04,0,.146)),bagpt((-.033,0,.178)),bagpt((.033,0,.178)),bagpt((.04,0,.146))],[.006]*4,'Bag trim',W('Spine'),10)
 for sg in (-1,1):
- tube(rider,[bagpt((sg*.105,.035,.125)),(sg*.105,.006,1.468),(sg*.135,.12,1.462),(sg*.14,.205,1.40),(sg*.135,.145,1.31),(sg*.11,.025,1.235)],[(.016,.008)]*6,'Bag trim',[W('Spine'),W('Chest'),W('Chest'),W('Chest'),W('Chest'),W('Spine')],12)
+ tube(rider,[bagpt((sg*.105,.035,.125)),(sg*.105,.006,1.468),(sg*.135,.12,1.462),(sg*.14,.205,1.40),(sg*.135,.145,1.31),(sg*.11,.025,1.235)],[(.014,.004)]*6,'Bag trim',[W('Spine'),W('Chest'),W('Chest'),W('Chest'),W('Chest'),W('Spine')],12)
 # garment details: central zipper and bright upper arm bands
 tube(rider,[(0,-.18,1.15),(0,-.02,1.24),(0,.105,1.33),(0,.207,1.40)],[.003]*4,'Jacket seam',[W('Pelvis'),W('Spine'),W('Spine'),W('Chest')],8)
 for s in side:
  h,k=shoulders[s],elbow(s)
  p=lerp(h,k,.30);q=lerp(h,k,.39)
- tube(rider,[p,q],[.066,.064],'Warm saffron trim',W('UpperArm.'+s),20)
+ tube(rider,[lerp(h,k,.33),lerp(h,k,.36)],[.064,.063],'Jacket seam',W('UpperArm.'+s),20)
 
+# Tailored silhouette: unite shirt/arms and trousers into continuous meshes.
+rider.remesh_material('Pine green shell',.0045,10500,6)
+rider.remesh_material('Dark slate trousers',.0045,9500,5)
+# Additional garment seam details. The subtle stitched lines follow weighted bones.
+for s,sg in side.items():
+ h,k,a=hips[s],knee(s),ankle(s)
+ for x,y,bn in [(h,k,'Thigh.'+s),(k,a,'Shin.'+s)]:
+  pts=[lerp(x,y,t)+V((sg*(.067 if bn.startswith('Thigh') else .043),0,0)) for t in (.15,.45,.75,.9)]
+  tube(rider,pts,[.0015]*4,'Trouser seam',W(bn),8)
+for sg in (-1,1):
+ tube(rider,[(sg*.085,-.035,1.238),(sg*.125,.004,1.27),(sg*.145,.03,1.31)],[.0028]*3,'Jacket seam',W('Spine'),10)
+# Bike finishing: cables and hydraulic lines, bottle cage, reflectors and hub detail.
+tube(bike,[(.20,.575,1.04),(.13,.62,1.02),(.04,.54,.93),(.027,.49,.79)],[.004]*4,'Black anodised',W(st),10)
+tube(bike,[(-.20,.575,1.04),(-.13,.62,1.02),(-.04,.55,.92),(-.025,.49,.76)],[.004]*4,'Black anodised',W(st),10)
+for sg in (-1,1):
+ link(bike,(sg*.054,.15,.51),(sg*.054,.2,.60),.005,'Black anodised',frame,8)
+ link(bike,(sg*.054,.2,.60),(sg*.034,.16,.68),.005,'Black anodised',frame,8)
+for c,bn in [(front,'FrontWheel'),(rear,'RearWheel')]:
+ # Shallow chevron markings near tyre shoulders.
+ for i in range(48):
+  a=i*tau/48
+  for sg in (-1,1):
+   p=c+V((sg*.017,.339*cos(a),.339*sin(a)));q=c+V((sg*.005,.345*cos(a+.022),.345*sin(a+.022)))
+   link(bike,p,q,.0019,'Tyre sidewall',bn,6)
 rider_obj=rider.object('Rider_Skinned');bike_obj=bike.object('Bicycle_Skinned')
 # Recalculate normals for all closed surfaces (some composite meshes have intersecting shells).
 for ob in (rider_obj,bike_obj):
@@ -367,7 +487,7 @@ def light(name,loc,energy,size,color):
  l.rotation_euler=(V((0,0,.9))-l.location).to_track_quat('-Z','Y').to_euler()
 light('Key',(3,3,5),550,4,(1,.85,.67));light('Fill',(-3,1,3),375,3,(.72,.87,1));light('Rim',(1,-4,4),620,3,(1,.89,.75))
 bpy.ops.object.camera_add(location=(3.25,3.8,2.25));cam=bpy.context.object;cam.rotation_euler=(V((0,.0,.91))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=2.42;scene.camera=cam
-scene.render.engine='CYCLES';scene.cycles.samples=64;scene.cycles.use_denoising=False;scene.render.resolution_x=1100;scene.render.resolution_y=1000;scene.render.resolution_percentage=100;scene.view_settings.view_transform='AgX';scene.render.image_settings.file_format='PNG'
+scene.render.engine='CYCLES';scene.cycles.samples=96;scene.cycles.adaptive_threshold=.015;scene.cycles.use_denoising=False;scene.render.resolution_x=1200;scene.render.resolution_y=1100;scene.render.resolution_percentage=100;scene.view_settings.view_transform='AgX';scene.render.image_settings.file_format='PNG'
 scene.render.filepath=str(out/'Campus-Cyclist-Preview.png')
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'Campus-Cyclist.blend'));bpy.ops.render.render(write_still=True)
 cam.location=(3.5,-4.3,2.5);cam.rotation_euler=(V((0,0,.91))-cam.location).to_track_quat('-Z','Y').to_euler()

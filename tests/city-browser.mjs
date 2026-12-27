@@ -7,6 +7,7 @@ try {
  await page.goto('http://127.0.0.1:8765/geo/?city=1&test=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city,{},{timeout:120000});
  await page.waitForFunction(()=>window.__artsGeo.city.chunks>0,{},{timeout:45000});
+ await page.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2',{},{timeout:45000});
  assert.equal(await page.locator('#cityModeButton').innerText(),'Dismount (B)');
  await page.locator('#cityModeButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.transport),'walk');
  await page.locator('#cityModeButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.transport),'cycle');
@@ -44,6 +45,7 @@ try {
  const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
  await mobile.goto('http://127.0.0.1:8765/geo/?city=1&test=1',{waitUntil:'domcontentloaded'});
  await mobile.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.mobile&&window.__artsGeo.city.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:120000});
+ await mobile.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2',{},{timeout:45000});
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.perspective),'first-person');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.profile),'mobile');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.artDirection),'stylised');

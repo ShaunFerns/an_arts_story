@@ -1,6 +1,13 @@
 import fs from 'node:fs/promises';import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createRiggedCyclist} from '../geo/assets/world/rigged-cyclist.mjs';
+// The Node tests verify embedded texture payloads; Chromium also decodes them natively.
+globalThis.self=globalThis;
+globalThis.createImageBitmap=async(blob)=>{
+ const a=new Uint8Array(await blob.arrayBuffer());
+ if(a[0]!==137||a[1]!==80)throw Error('Expected embedded PNG texture');
+ const v=new DataView(a.buffer);return {width:v.getUint32(16),height:v.getUint32(20),close(){}};
+};
 const d=await fs.readFile(new URL('../geo/assets/campus-cyclist.glb',import.meta.url));
 const g=await new GLTFLoader().parseAsync(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength),'');
 const r=createRiggedCyclist(g);const m=r.model;
