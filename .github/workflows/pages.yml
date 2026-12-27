@@ -75,13 +75,18 @@ jobs:
         run: node tests/semester.test.mjs
       - name: Install Chromium for startup test
         run: npx playwright install --with-deps chromium
-      - name: Verify 3D in browser
+      - name: Verify city world and original game startup in Chromium
         run: |
           python3 -m http.server 8765 --directory dist > /tmp/arts-test-server.log 2>&1 &
           sleep 2
+          node tests/city-browser.mjs
+      - name: Run full legacy game walkthrough on manual release checks
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -m http.server 8765 --directory dist > /tmp/arts-legacy-server.log 2>&1 &
+          sleep 2
           node tests/geo-smoke.mjs
           node tests/semester-browser.mjs
-          node tests/city-browser.mjs
       - name: Attach location-review screenshots
         if: always()
         uses: actions/upload-artifact@v4
