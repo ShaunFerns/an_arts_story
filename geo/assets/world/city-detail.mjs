@@ -102,7 +102,7 @@ export function facadeGeometry(points,base,height,style){
 export function createBicycle(){
  const bike=new THREE.Group(),body=new THREE.Group();bike.add(body);
  const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
- const rubber=mat(0x24262a),metal=mat(0x246e79,.48,.2),chrome=mat(0xa6b1b5,.38,.55),black=mat(0x32383d),skin=mat(0xc69b7e),jacket=mat(0x356988),jeans=mat(0x323c50),bag=mat(0xb08753),helmet=mat(0xe4e1d7);
+ const rubber=mat(0x24262a),metal=mat(0x246e79,.48,.2),chrome=mat(0xa6b1b5,.38,.55),black=mat(0x32383d),skin=mat(0xc69b7e),jacket=mat(0x356988),jeans=mat(0x323c50),bag=mat(0x5b625b),helmet=mat(0x3c474c);
  const p=(x,y,z)=>new THREE.Vector3(x,y,z),up=p(0,1,0);
  const wheelGeom=new THREE.TorusGeometry(.355,.034,8,32);
  const rimGeom=new THREE.TorusGeometry(.31,.011,5,32),rodGeom=new THREE.CylinderGeometry(1,1,1,7);
@@ -116,7 +116,7 @@ export function createBicycle(){
   const wheel=new THREE.Group();hub.add(wheel);wheels.push(wheel);
   const tire=new THREE.Mesh(wheelGeom,rubber);tire.rotation.y=Math.PI/2;wheel.add(tire);
   const rim=new THREE.Mesh(rimGeom,chrome);rim.rotation.y=Math.PI/2;wheel.add(rim);
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;link(wheel,p(0,0,0),p(0,Math.sin(a)*.31,Math.cos(a)*.31),.005,chrome);}
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;link(wheel,p(0,0,0),p(0,Math.sin(a)*.31,Math.cos(a)*.31),.005,chrome);}
   link(hub,p(-.047,0,0),p(.047,0,0),.035,chrome);
  }
  const rear=p(0,.36,.65),seat=p(0,.85,.25),drive=p(0,.40,-.08),head=p(0,.84,-.43);
@@ -129,10 +129,12 @@ export function createBicycle(){
  // Articulated seated figure. The pedal orbit drives knee and ankle targets.
  const rider=new THREE.Group();body.add(rider);
  const hip=p(0,1.08,.27),shoulder=p(0,1.54,-.04),neck=p(0,1.65,-.07);
- link(rider,hip,shoulder,.14,jacket);link(rider,shoulder,neck,.07,jacket);
- const pack=box(rider,.28,.34,.15,0,1.39,.19,bag);pack.rotation.x=-.39;
- const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),skin);headMesh.position.set(0,1.76,-.10);rider.add(headMesh);
- const helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12,0,Math.PI*2,0,Math.PI*.57),helmet);helmetMesh.position.set(0,1.79,-.105);rider.add(helmetMesh);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.26,6,12),jacket);torso.position.copy(hip).add(shoulder).multiplyScalar(.5);torso.scale.set(1.34,1.12,.84);torso.quaternion.setFromUnitVectors(up,shoulder.clone().sub(hip).normalize());rider.add(torso);
+ link(rider,shoulder,neck,.058,skin);
+ const pack=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.14,5,12),bag);pack.position.set(0,1.39,.22);pack.scale.set(1.1,1,.48);pack.rotation.x=-.39;rider.add(pack);
+ const packZip=box(rider,.12,.012,.014,0,1.38,.29,chrome);packZip.rotation.x=-.39;
+ const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),skin);headMesh.position.set(0,1.76,-.10);headMesh.scale.set(.88,1.06,1.04);rider.add(headMesh);
+ const helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12,0,Math.PI*2,0,Math.PI*.57),helmet);helmetMesh.position.set(0,1.79,-.105);helmetMesh.scale.set(.98,.92,1.12);rider.add(helmetMesh);const visor=box(rider,.19,.026,.13,0,1.80,-.21,black);visor.rotation.x=.12;
  for(const side of [-1,1]){const hand=p(side*.29,1.15,-.46),elbow=p(side*.24,1.32,-.22);link(rider,p(side*.16,1.53,-.04),elbow,.052,jacket);link(rider,elbow,hand,.043,jacket); const h=new THREE.Mesh(new THREE.SphereGeometry(.047,8,6),skin);h.position.copy(hand);rider.add(h);}
  const legs=[-1,1].map(side=>({side,thigh:link(rider,p(0,0,0),p(0,1,0),.078,jeans),shin:link(rider,p(0,0,0),p(0,1,0),.059,jeans),shoe:box(rider,.10,.08,.23,0,0,0,black),pedal:box(body,.15,.035,.12,0,0,0,chrome)}));
  let phase=0,spin=0;
