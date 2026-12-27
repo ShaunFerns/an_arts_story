@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
-import {key,centre,insideBounds,heightFor,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor} from '../geo/assets/world/city-logic.mjs';
+import {key,centre,insideBounds,heightFor,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor} from '../geo/assets/world/city-logic.mjs';
 assert.equal(key(-1,256),'-1_1');assert.equal(key(0,0),'0_0');
 assert.deepEqual(centre([[0,0],[4,2]]),[2,1]);
 assert(insideBounds(0,0));assert(insideBounds(900,-1800));assert(!insideBounds(0,-2050));
 assert.equal(heightFor({'building:levels':'4'}),12.4);assert.equal(heightFor({height:'16 m'}),16);
 assert.equal(heightFor({}),9);
+const small={id:'way/123',coords:[[0,0],[4,0],[4,4],[0,4],[0,0]],tags:{building:'yes'}};
+assert.equal(estimatedUrbanHeight(small),3.2);
+assert.equal(estimatedUrbanHeight({...small,tags:{height:'17'}}),17);
+assert.equal(estimatedUrbanHeight({...small,tags:{'building:levels':'4'}}),12.4);
+assert(estimatedUrbanHeight({...small,coords:[[0,0],[9,0],[9,9],[0,9],[0,0]]})>=6.2);
 assert.equal(distanceToSegment([3,5],[0,0],[6,0]),5);
 assert(inPolygon([1,1],[[0,0],[0,2],[2,2],[2,0],[0,0]]));
 assert(!inPolygon([3,1],[[0,0],[0,2],[2,2],[2,0],[0,0]]));
