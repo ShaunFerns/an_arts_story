@@ -178,7 +178,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);mesh.name=name;if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
