@@ -1,9 +1,9 @@
 export function createCityUI({city,travel,keys,zone,mobile=false,pose,changeView,board,home}){
- document.title='TU Dublin · City Explorer (development preview)';
+ document.title='TU Dublin · City Explorer';
  const $=id=>document.getElementById(id);
  const styles=document.createElement('style');styles.textContent=`
  body.city-mode #hud{display:none} body.city-mode{overscroll-behavior:none;touch-action:none} .city-panel,.city-panel button,.city-touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.city-panel button{touch-action:manipulation}.city-panel{position:fixed;inset:0;pointer-events:none;color:#f6f5f0;font:13px system-ui;z-index:6}
- .city-top,.city-nav,.city-bottom{pointer-events:auto;background:#18262bef;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 6px 21px #0003}
+ .city-top,.city-nav,.city-bottom{pointer-events:auto;background:#243e3eef;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 6px 21px #0003}
  .city-top{position:absolute;top:14px;left:14px;padding:12px 16px;min-width:135px}
  .city-top h1{font-size:12px;font-weight:650;letter-spacing:.045em;margin:0 0 7px;color:#c6d6d4}.city-top p{margin:0;color:#d9e2dd}
  #citySpeed{font-size:23px;font-weight:700;letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -15,8 +15,8 @@ export function createCityUI({city,travel,keys,zone,mobile=false,pose,changeView
  .city-nav a{color:#c3d6d1;font-size:10px}
  .city-nav-header{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
  .city-bottom{position:absolute;bottom:15px;left:14px;padding:7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:calc(100vw - 28px)}
- .city-panel button{background:#30434a;border:1px solid #ffffff16;border-radius:8px;color:white;padding:9px 10px;font:inherit;cursor:pointer}
- .city-panel button:focus-visible{outline:2px solid #e6cb81}.city-panel button[aria-pressed=true]{background:#e8c77d;color:#292b29}.city-panel button:disabled{opacity:.5}
+ .city-panel button{background:#385c59;border:1px solid #ffffff16;border-radius:8px;color:white;padding:9px 10px;font:inherit;cursor:pointer}
+ .city-panel button:focus-visible{outline:2px solid #e6cb81}.city-panel button[aria-pressed=true]{background:#e9ce8d;color:#292b29}.city-panel button:disabled{opacity:.5}
  #cityModeButton{background:#3e665e}#cityMapToggle{font-size:11px;padding:4px 8px}#cityStory{font-size:11px;color:#bbc8c7}
  .city-help{position:absolute;bottom:70px;left:15px;color:#fff;text-shadow:0 1px 5px #000;font-size:11px;background:#18262b85;border-radius:5px;padding:5px 8px}
   .city-touch{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;display:none;pointer-events:none;justify-content:space-between;align-items:end;padding:0 16px}
@@ -82,8 +82,8 @@ export function createCityUI({city,travel,keys,zone,mobile=false,pose,changeView
   if($('cityMap').style.display==='none')return;
   if(Math.hypot(x-lastMap.x,n-lastMap.n)<3&&Math.abs(yaw-lastMap.yaw)<.06&&lastMap.target===travel.target&&lastMap.chunks===stats.chunks)return;
   lastMap={x,n,yaw,target:travel.target,chunks:stats.chunks};
-  const c=$('cityMap'),ctx=c.getContext('2d'),scale=.36,px=e=>150+(e-x)*scale,py=v=>150-(v-n)*scale;ctx.fillStyle='#26373d';ctx.fillRect(0,0,300,300);
-  for(const f of [...zone,...city.features()]){if(!['road','building','water','tram'].includes(f.kind)||f.coords.length<2)continue;const p=f.coords;if(!p.some(q=>Math.abs(q[0]-x)<450&&Math.abs(q[1]-n)<450))continue;ctx.strokeStyle=f.kind==='road'?'#93a5a4':f.kind==='water'?'#6da4b6':f.kind==='tram'?'#cfaf75':'#46595d';ctx.lineWidth=f.kind==='road'?2:1;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(px(q[0]),py(q[1])):ctx.moveTo(px(q[0]),py(q[1])));if(f.kind==='building'&&p.length>3){ctx.fillStyle='#42565b';ctx.fill();}ctx.stroke();}
+  const c=$('cityMap'),ctx=c.getContext('2d'),scale=.36,px=e=>150+(e-x)*scale,py=v=>150-(v-n)*scale;ctx.fillStyle='#345657';ctx.fillRect(0,0,300,300);
+  for(const f of [...zone,...city.features()]){if(!['road','building','water','tram'].includes(f.kind)||f.coords.length<2)continue;const p=f.coords;if(!p.some(q=>Math.abs(q[0]-x)<450&&Math.abs(q[1]-n)<450))continue;ctx.strokeStyle=f.kind==='road'?'#93a5a4':f.kind==='water'?'#6da4b6':f.kind==='tram'?'#cfaf75':'#46595d';ctx.lineWidth=f.kind==='road'?2:1;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(px(q[0]),py(q[1])):ctx.moveTo(px(q[0]),py(q[1])));if(f.kind==='building'&&p.length>3){ctx.fillStyle='#506c65';ctx.fill();}ctx.stroke();}
   if(target){const dx=target.position[0]-x,dn=target.position[1]-n,a=Math.max(1,Math.max(Math.abs(dx),Math.abs(dn))*scale/138);ctx.strokeStyle='#f6d582';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(150,150);ctx.lineTo(150+dx*scale/a,150-dn*scale/a);ctx.stroke();ctx.setLineDash([]);}
   ctx.save();ctx.translate(150,150);ctx.rotate(-yaw);ctx.fillStyle='#f6d582';ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(-7,8);ctx.lineTo(7,8);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='white';ctx.font='12px system-ui';ctx.fillText('N ↑',264,19);
  }
