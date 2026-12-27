@@ -20,11 +20,18 @@ try {
  await page.screenshot({path:'/tmp/city-preview-rathdown.png',timeout:90000}).catch(e=>console.warn(e.message));
  for(const name of data.source==='Expanded OSM snapshot'?['Linenhall','Bolton Street','Aungier Street']:['Linenhall','Bolton Street']){
   const i=data.destinations.findIndex(d=>d.name===name);
-  const review=await page.evaluate(i=>window.__artsGeo.cityReviewCampus(i),i);
+  const review=await page.evaluate(i=>window.__artsGeo.cityReviewCampus(i,true),i);
   assert(review&&review.distance<180,'No clear mapped approach near '+name);
   console.log('City campus review',JSON.stringify(review),JSON.stringify(await page.evaluate(()=>window.__artsGeo.performance)));
   assert.equal(await page.evaluate(()=>window.__artsGeo.city.failed),0,'Map chunk rendering failed');
   await page.screenshot({path:'/tmp/city-preview-'+name.toLowerCase().replaceAll(' ','-')+'.png',timeout:90000}).catch(e=>console.warn(e.message));
+  if(review.clear>=7&&name==='Bolton Street'){
+   const before=await page.evaluate(()=>window.__artsGeo.city.pose);
+   await page.keyboard.down('KeyW');await page.waitForFunction(()=>window.__artsGeo.city.speed>.45,{},{timeout:20000});await page.keyboard.up('KeyW');
+   const after=await page.evaluate(()=>window.__artsGeo.city.pose);assert(Math.hypot(after[0]-before[0],after[1]-before[1])>.015,'Cyclist did not move');
+   await page.keyboard.down('KeyS');await page.waitForFunction(()=>window.__artsGeo.city.speed===0,{},{timeout:20000});await page.keyboard.up('KeyS');
+   console.log('Cycling acceleration and braking confirmed on clear mapped approach');
+  }
  }
  assert.deepEqual(errors,[]);
  await page.close();
