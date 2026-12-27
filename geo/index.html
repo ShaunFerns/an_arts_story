@@ -41,7 +41,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {createCityWorld} from './assets/world/city.mjs';
-import {compileCampusLayer,campusOwns,inCampus} from './assets/world/campus-preview.mjs';
+import {compileCampusLayer,campusOwns,inCampus,addCampusShades} from './assets/world/campus-preview.mjs';
 import {createCityMaterials,facadeGeometry,facadeStyle,worldUV} from './assets/world/city-detail.mjs';
 import {createCityUI} from './assets/world/city-ui.mjs';
 import {campusTrail} from './assets/story/opening.mjs';
@@ -59,7 +59,7 @@ import {addBradogueCycleStands,addEastQuadApproachFence,addEastQuadCycleEntrance
 import {addCobblestone,addSmithfieldStreetscape,cobblestoneHeight,cobblestoneId,cobblestoneTestView,cobblestoneWall,isSmithfieldBuilding,isSmithfieldCorner,smithfieldFurniture} from './assets/world/cobblestone.mjs';
 import {addCampusStreet} from './assets/world/street.mjs';
 import {addPlayingFields,addPlayingFieldFence} from './assets/world/playing-fields.mjs';
-import {addCampusLandscape,addBroadstoneWalkLandscape,addEastQuadForecourt,addEastQuadSouthLandscape,eastQuadBedIds} from './assets/world/landscape.mjs';
+import {addCampusLandscape,setCampusPlantingProfile,addBroadstoneWalkLandscape,addEastQuadForecourt,addEastQuadSouthLandscape,eastQuadBedIds} from './assets/world/landscape.mjs';
 import {addEastQuadInterior,createEastQuadPassage,eastQuadDoors} from './assets/world/east-quad-interior.mjs';
 import {addPrintmakingWorkshop,printmakingWorkshopId} from './assets/world/printmaking.mjs';
 import {createCampusAmbience} from './assets/world/ambience.mjs';
@@ -77,6 +77,7 @@ const mobileCity=cityMode&&(params.get('device')==='mobile'||(params.get('device
 const unifiedCity=stylisedCity||mobileCity;
 const authoredCampus=unifiedCity&&params.get('campus')!=='generic';
 const authoredIds=new Set();
+if(authoredCampus)setCampusPlantingProfile(mobileCity?'mobile':'desktop');
 const cityDetailMaterials=cityMode?createCityMaterials():null;
 const buildStarted=performance.now();
 const requestedQuality=params.get('quality');
@@ -85,7 +86,7 @@ const initialPixelRatio=Math.min(devicePixelRatio,mobileCity?.82:{standard:1,hig
 const shadowSize=quality==='standard'||quality==='auto'?1024:2048;
 let resolutionScale=1;
 const scene=new THREE.Scene();scene.background=stylisedCity?null:new THREE.Color(cityMode?0xb5c9d4:0x9bb5be);scene.fog=new THREE.Fog(stylisedCity?0xc1d7d4:cityMode?0xb5c9d4:0x9bb5be,mobileCity?110:stylisedCity?150:cityMode?125:180,mobileCity?310:stylisedCity?390:520);
-const camera=new THREE.PerspectiveCamera(mobileCity?68:60,innerWidth/innerHeight,.1,mobileCity?310:stylisedCity?390:520),renderer=new THREE.WebGLRenderer({antialias:!mobileCity,alpha:stylisedCity,powerPreference:'high-performance'});renderer.setPixelRatio(initialPixelRatio);renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=!unifiedCity;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=stylisedCity?.93:cityMode?1.02:1.12;if(stylisedCity){renderer.setClearColor(0x000000,0);$('stage').style.background='linear-gradient(180deg,#83b8cf 0%,#b4d5da 37%,#e0e1ce 73%,#d1d6bb)';}$('stage').appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(mobileCity?(authoredCampus&&innerHeight>innerWidth?78:68):60,innerWidth/innerHeight,.1,mobileCity?310:stylisedCity?390:520),renderer=new THREE.WebGLRenderer({antialias:!mobileCity,alpha:stylisedCity,powerPreference:'high-performance'});renderer.setPixelRatio(initialPixelRatio);renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=!unifiedCity;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=stylisedCity?.93:cityMode?1.02:1.12;if(stylisedCity){renderer.setClearColor(0x000000,0);$('stage').style.background='linear-gradient(180deg,#83b8cf 0%,#b4d5da 37%,#e0e1ce 73%,#d1d6bb)';}$('stage').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(stylisedCity?0xfff5dd:cityMode?0xe4eff7:0xd4e4f0,stylisedCity?0x829b91:cityMode?0x857867:0x6b7666,authoredCampus?1.54:stylisedCity?2.05:cityMode?1.65:2.1));const sun=new THREE.DirectionalLight(stylisedCity?0xffe5b7:cityMode?0xffead5:0xffe6bb,authoredCampus?2.25:stylisedCity?2.05:cityMode?2.45:2.2);sun.position.set(-70,125,80);sun.castShadow=!unifiedCity;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-270,right:270,top:270,bottom:-270});scene.add(sun);if(cityMode){scene.add(sun.target);Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;}
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
@@ -1482,6 +1483,7 @@ if(clockTower)campusFacadeAudit.push(addClockTower(scene,clockTower,groundHeight
  shellMaterial('heritage',clockTower,11)));
 const underpass=addUnderpass(scene,groundHeight);
 addBroadstoneWalkLandscape(scene,zone,groundHeight);
+if(authoredCampus)addCampusShades(scene,zone,groundHeight,f=>visualBuildingHeight(f).height);
 const campusSources=authoredCampus?scene.children.filter(o=>!o.isLight&&o!==sun.target&&o!==player&&!o.name.startsWith('Base terrain')):[];
 const campusLayer=authoredCampus?compileCampusLayer(scene,campusSources,{mobile:mobileCity}):null;
 let campusTransitLayer=null;
@@ -1980,7 +1982,7 @@ const luasStart=chooseArrivalSpawn();
 if(!luasStart)throw Error('Cannot locate a collision-free Broadstone–University spawn');
 const rathdownDoor=missionDoorRegistry.find(door=>door.id==='rathdown');
 const rathdownStart=startAtRathdown?clearPoint(rathdownDoor.interaction,
- [8,10,12,6].flatMap(distance=>[3,0,-3].map(side=>{
+ (authoredCampus?[18,16,14,12,10,8,6]:[8,10,12,6]).flatMap(distance=>[3,0,-3].map(side=>{
   const [ox,on]=rathdownDoor.outward;
   return [ox*distance+on*side,on*distance-ox*side];
  }))):null;
