@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {key,centre,insideBounds,heightFor,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor} from '../geo/assets/world/city-logic.mjs';
+assert.equal(key(-1,256),'-1_1');assert.equal(key(0,0),'0_0');
+assert.deepEqual(centre([[0,0],[4,2]]),[2,1]);
+assert(insideBounds(0,0));assert(insideBounds(900,-1800));assert(!insideBounds(0,-2050));
+assert.equal(heightFor({'building:levels':'4'}),12.4);assert.equal(heightFor({height:'16 m'}),16);
+assert.equal(heightFor({}),9);
+assert.equal(distanceToSegment([3,5],[0,0],[6,0]),5);
+assert(inPolygon([1,1],[[0,0],[0,2],[2,2],[2,0],[0,0]]));
+assert(!inPolygon([3,1],[[0,0],[0,2],[2,2],[2,0],[0,0]]));
+assert(featuresWithin(0,0,300).includes('-1_-1'));assert(roadWidth({highway:'primary'})>roadWidth({highway:'footway'}));
+assert(speedFor('cycle')>speedFor('walk'));
+const core=new Map([['way/1',{coords:[[10,10],[20,10]]}],['way/2',{coords:[[700,0],[730,0]]}]]);
+assert(legacyCovered({id:'way/1:0',sourceId:'way/1',kind:'road'},core));assert(!legacyCovered({id:'way/2',kind:'building'},core));
+console.log('City geographic and movement logic checks pass.');
+const {railPath}=await import('../geo/assets/world/city-logic.mjs');
+assert.deepEqual(railPath([[[0,0],[20,0]],[[20,0],[40,0]]],[0,0],[40,0]),[[0,0],[20,0],[40,0]]);
+assert.equal(railPath([[[0,0],[20,0]],[[200,0],[220,0]]],[0,0],[220,0]),null);

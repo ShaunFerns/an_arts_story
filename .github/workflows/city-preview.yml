@@ -1,0 +1,63 @@
+name: Build city-world development preview
+on:
+  push:
+    branches: [world-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check geographic logic
+        run: |
+          node tests/city.test.mjs
+          node tests/collision.test.mjs
+          node tests/semester.test.mjs
+      - name: Fetch and validate expanded OSM snapshot
+        id: citydata
+        continue-on-error: true
+        run: python3 scripts/build-city-data.py
+      - name: Prepare offline-servable preview
+        run: |
+          npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1
+          mkdir -p dist/vendor dist/geo dist/city
+          cp node_modules/three/build/three.module.js dist/vendor/
+          cp -R node_modules/three/examples/jsm dist/vendor/addons
+          cp -R geo/assets dist/geo/
+          cp geo/index.html geo/data.json geo/collision.mjs dist/geo/
+          if test -f geo/city-data/manifest.json; then cp -R geo/city-data dist/geo/; fi
+          cp city/index.html dist/city/
+          cp index.html dist/
+          printf '%s\n' 'Start a local web server in this folder: python3 -m http.server 8765' 'Open http://localhost:8765/city/ for City Explorer, or /geo/ for the original game.' 'This development artifact is not a Pages deployment.' > dist/START-HERE.txt
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify city preview and original game startup
+        run: |
+          python3 -m http.server 8765 --directory dist > /tmp/city-server.log 2>&1 &
+          sleep 2
+          node tests/city-browser.mjs
+      - name: Attach downloadable preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-world-preview
+          path: dist/
+          if-no-files-found: warn
+      - name: Attach browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-world-diagnostics
+          path: /tmp/city-preview*.png
+          if-no-files-found: ignore
+      - name: Require expanded geographic data for full preview
+        if: steps.citydata.outcome != 'success'
+        run: |
+          echo '::error::Expanded OSM snapshot unavailable. Uploaded preview uses existing verified campus extract only.'
+          exit 1
