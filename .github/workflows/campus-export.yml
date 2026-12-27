@@ -1,7 +1,7 @@
 name: Export editable Blender campus source
 on:
   push:
-    branches: [blender-campus-export]
+    branches: [blender-architectural-assets]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,5 +31,5 @@ jobs:
           node tests/campus-export.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: grangegorman-game-geometry
+          name: grangegorman-architectural-geometry
           path: campus-export/

@@ -5,7 +5,7 @@ import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,la
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,heroIds=new Set()}={}){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,heroIds=new Set(),authoring=false}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -53,7 +53,21 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  };
  function build(k,features){
   const group=new THREE.Group();group.name='City chunk '+k; const batches=new Map(),obstacles=[],waters=[],bridges=[];const art={roofs:0,shops:0,trees:0,landmarks:0};
-  const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
+  let buildingBatch=null;const individualBuildings=[];
+  const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if(authoring&&m==='shade'){g.dispose();return;}const target=buildingBatch?.batches||batches;if(!target.has(m))target.set(m,[]);target.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
+  function individualMesh(item){
+   const parts=[],materialList=[];
+   for(const [name,geoms] of item.batches){
+    for(const g of geoms){for(const key of Object.keys(g.attributes))if(!['position','normal','uv'].includes(key))g.deleteAttribute(key);if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));}
+    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(merged){parts.push(merged);materialList.push(mats[name]);}
+   }
+   if(!parts.length)return;
+   const merged=mergeGeometries(parts,true);parts.forEach(g=>g.dispose());if(!merged)throw Error('Unable to build individual mapped asset '+item.id);
+   merged.translate(-item.x,-item.y,item.n);
+   const mesh=new THREE.Mesh(merged,materialList);mesh.position.set(item.x,item.y,-item.n);
+   mesh.name=(item.name||'Mapped building')+' | '+item.id.replace('way/','');mesh.userData={osmId:item.id,role:'mapped-context',heightSource:item.heightSource};
+   mesh.visible=false;group.add(mesh);
+  }
   const roadDisc=(p,w,offset)=>{const g=new THREE.CircleGeometry(w/2,mobile?8:12);g.rotateX(-Math.PI/2);g.translate(p[0],sample(p)+offset,-p[1]);return worldUV(g);};
   const buildingPolygons=features.filter(f=>f.kind==='building').map(f=>f.coords);
   const roadLines=features.filter(f=>f.kind==='road');
@@ -75,7 +89,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   };
   const offset=(a,b,d)=>{const dx=b[0]-a[0],dn=b[1]-a[1],l=Math.hypot(dx,dn)||1;return [[a[0]-dn/l*d,a[1]+dx/l*d],[b[0]-dn/l*d,b[1]+dx/l*d]];};
   for(const f of features){
-   const t=f.tags||{},p=f.coords;
+   buildingBatch=null;const t=f.tags||{},p=f.coords;
    if(p.length<2)continue;
    const source=f.sourceId||f.id;
    const old=legacyCovered(f,ids);
@@ -87,6 +101,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    // Preserve the photographed campus and special Smithfield objects.
    if(!unified&&!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
    if(f.kind==='building'){
+    if(authoring){const [x,n]=centre(p);buildingBatch={id:source,name:f.name||t.name,x,n,y:sample([x,n]),heightSource:t.height||t['building:levels']?'OSM height or storeys':'estimated height',batches:new Map()};individualBuildings.push(buildingBatch);}
     const style=(f.sourceId||f.id)==='way/310375422'?'stone':facadeStyle(f),h=estimatedUrbanHeight(f),base=sample(centre(p))+.02,roof=roofDesign(f,h,style),shop=['retail','commercial'].includes(t.building)&&style!=='blank';
     const fgeo=facadeGeometry(p,base,roof?.eaves||h,style,{shop});
     add(style==='blank'?'blank':'facade-'+style,fgeo.wall);
@@ -177,6 +192,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    }
   }
   }
+  for(const item of individualBuildings)individualMesh(item);
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
    const mesh=new THREE.Mesh(merged,mats[name]);mesh.name=name;if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
