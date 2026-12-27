@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createCityMaterials,facadeStyle,facadeGeometry,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
-import {TILE,bounds,key,centre,insideBounds,heightFor,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
+import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
 export async function createCityWorld(scene,core,groundHeight,detailMaterials=null){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
@@ -62,7 +62,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    // Preserve the photographed campus and special Smithfield objects.
    if(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building')continue;
    if(f.kind==='building'){
-    const style=facadeStyle(f), h=style==='blank'&&!t.height&&!t['building:levels']?(['garage','garages','shed','roof'].includes(t.building)?3.0:7):heightFor(t);
+    const style=facadeStyle(f),h=estimatedUrbanHeight(f);
     const fgeo=facadeGeometry(p,sample(centre(p))+.02,h,style);
     add(style==='blank'?'blank':'facade-'+style,fgeo.wall);
     add('entry-'+style,fgeo.entry);
@@ -129,7 +129,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=true;group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=true;mesh.castShadow=name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name);group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
