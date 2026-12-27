@@ -30,7 +30,7 @@ export function createCityUI({city,travel,keys,zone,pose,changeView,board,home})
  <div class="city-help">W / S accelerate &amp; brake · A / D steer · drag to look · Esc stop</div>
  <div class="city-touch"><span></span><button data-key="KeyW" aria-label="Forward">▲</button><span></span><button data-key="KeyA" aria-label="Left">◀</button><button data-key="KeyS" aria-label="Brake or back">▼</button><button data-key="KeyD" aria-label="Right">▶</button></div>`;
  document.body.append(panel);
- $('cityMapToggle').onclick=()=>{const hidden=$('cityMap').style.display==='none';$('cityMap').style.display=hidden?'block':'none';$('cityMapToggle').textContent=hidden?'Hide map':'Show map';$('cityMapToggle').setAttribute('aria-expanded',String(hidden));};
+ $('cityMapToggle').onclick=()=>{const hidden=$('cityMap').style.display==='none';$('cityMap').style.display=hidden?'block':'none';$('cityMapToggle').textContent=hidden?'Hide map':'Show map';$('cityMapToggle').setAttribute('aria-expanded',String(hidden));if(hidden){lastMap.x=Infinity;update();}};
  for(const [i,d] of city.destinations.entries()){const o=document.createElement('option');o.value=i;o.textContent=d.name+(d.available===false?' (expanded data needed)':'');o.disabled=d.available===false;$('cityDestination').append(o);}
  $('cityDestination').onchange=e=>{travel.target=Number(e.target.value);update();};
  for(const [i,d] of city.stops.entries()){const o=document.createElement('option');o.value=i;o.textContent=d.name;$('cityTramStop').append(o);}
@@ -50,6 +50,7 @@ export function createCityUI({city,travel,keys,zone,pose,changeView,board,home})
   $('cityModeButton').textContent=travel.mode==='cycle'?'Dismount (B)':'Mount bike (B)';
   $('cityAutoButton').disabled=travel.mode!=='cycle';$('cityAutoButton').setAttribute('aria-pressed',String(travel.auto));$('cityAutoButton').textContent=travel.auto?'Stop auto-cycle (R)':'Auto-cycle (R)';
   if(target){const dx=target.position[0]-x,dn=target.position[1]-n;const d=Math.hypot(dx,dn);const angle=(Math.atan2(dx,dn)*180/Math.PI+360)%360;$('cityDirection').textContent=d<25?'Near '+target.name:Math.round(d)+' m · bearing '+Math.round(angle)+'° (straight-line, not route)';}
+  if($('cityMap').style.display==='none')return;
   if(Math.hypot(x-lastMap.x,n-lastMap.n)<3&&Math.abs(yaw-lastMap.yaw)<.06&&lastMap.target===travel.target&&lastMap.chunks===stats.chunks)return;
   lastMap={x,n,yaw,target:travel.target,chunks:stats.chunks};
   const c=$('cityMap'),ctx=c.getContext('2d'),scale=.36,px=e=>150+(e-x)*scale,py=v=>150-(v-n)*scale;ctx.fillStyle='#26373d';ctx.fillRect(0,0,300,300);
