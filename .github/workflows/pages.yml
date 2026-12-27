@@ -27,6 +27,15 @@ jobs:
         run: |
           test -s geo/data.json || { echo 'Missing fixed OSM snapshot. Generate with python3 scripts/build-geodata-osm.py then commit the source data.'; exit 1; }
           python3 -c "import json; d=json.load(open('geo/data.json')); assert d['anchor']['id']=='way/310375422' and d['counts']['barrier']>0"
+      - name: Cache expanded city data
+        uses: actions/cache@v4
+        with:
+          path: geo/city-data
+          key: city-osm-v1-${{ hashFiles('scripts/build-city-data.py', 'geo/data.json') }}
+      - name: Generate expanded OSM snapshot when absent
+        run: |
+          if ! test -s geo/city-data/manifest.json; then python3 scripts/build-city-data.py; fi
+          python3 -c "import json; d=json.load(open('geo/city-data/manifest.json')); assert d['counts']['building']>10000 and d['counts']['tram']>0 and len(d['chunks'])>100"
       - name: Prepare self-contained site assets
         run: |
           test -f index.html && test -f story/index.html || { echo "::error::Missing landing page or archived story."; exit 1; }
@@ -37,6 +46,9 @@ jobs:
           mkdir -p dist/geo
           cp -R geo/assets dist/geo/assets
           cp geo/index.html geo/data.json geo/collision.mjs dist/geo/
+          cp -R geo/city-data dist/geo/
+          mkdir -p dist/city
+          cp city/index.html dist/city/
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -56,7 +68,9 @@ jobs:
           PY
           touch dist/.nojekyll
       - name: Verify wall thickness and navigation physics
-        run: node tests/collision.test.mjs
+        run: |
+          node tests/collision.test.mjs
+          node tests/city.test.mjs
       - name: Verify the complete semester graph
         run: node tests/semester.test.mjs
       - name: Install Chromium for startup test
@@ -67,6 +81,7 @@ jobs:
           sleep 2
           node tests/geo-smoke.mjs
           node tests/semester-browser.mjs
+          node tests/city-browser.mjs
       - name: Attach location-review screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,6 +90,7 @@ jobs:
           path: |
             /tmp/arts-route-*.png
             /tmp/arts-geo-*.png
+            /tmp/city-preview*.png
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
