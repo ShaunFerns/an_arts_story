@@ -27,20 +27,34 @@ export function createCampusHeroLayer(scene,sections,{mobile=false,heightAt}={})
  function addIndividual(o,g,material=undefined){
   const c=o.clone(false);c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);c.material=material||o.material;c.castShadow=false;c.receiveShadow=false;g.add(c);stats.batches++;stats.triangles+=triangles(o.geometry)*(o.isInstancedMesh?o.count:1);return c;
  }
+ // The original landscape is intentionally dense. Keep the principal
+ // tree structure at every quality level; thin micro-twigs and leaf sprays
+ // without removing specimen trees, beds or other mapped features.
+ const branchGeometry=new THREE.CylinderGeometry(.57,1,1,mobile?4:5);
+ const branchScale=new THREE.Vector3();
  function addInstances(o,g){
-  let stride=1;
-  if(mobile&&/foliage|ivy/i.test(o.name))stride=5;
-  else if(mobile&&/branches/i.test(o.name))stride=3;
-  else if(!mobile&&/foliage|ivy/i.test(o.name))stride=2;
-  const n=Math.ceil(o.count/stride),result=new THREE.InstancedMesh(o.geometry,o.material,n);
-  const local=new THREE.Matrix4(),iMat=new THREE.Matrix4(),color=new THREE.Color();
-  for(let j=0;j<n;j++){
-   const k=Math.min(o.count-1,j*stride);o.getMatrixAt(k,local);
-   if(stride>1&&/foliage|ivy/i.test(o.name))local.scale(new THREE.Vector3(1.13,1.10,1.13));
+  const foliage=/foliage|ivy/i.test(o.name),branches=/branches/i.test(o.name);
+  const stride=foliage?(mobile?10:4):branches?(mobile?5:3):1;
+  const local=new THREE.Matrix4(),iMat=new THREE.Matrix4(),color=new THREE.Color(),selected=[];
+  for(let k=0;k<o.count;k++){
+   let keep=k%stride===0;
+   if(branches&&!keep){
+    o.getMatrixAt(k,local);branchScale.setFromMatrixScale(local);
+    // Keep tree trunks and primary limbs, regardless of sampling interval.
+    keep=branchScale.x>=.032;
+   }
+   if(keep)selected.push(k);
+  }
+  const geo=branches?branchGeometry:o.geometry;
+  const material=mobile&&(foliage||branches)?canonical(o.material):o.material;
+  const result=new THREE.InstancedMesh(geo,material,selected.length);
+  for(let j=0;j<selected.length;j++){
+   const k=selected[j];o.getMatrixAt(k,local);
+   if(foliage&&stride>1)local.scale(new THREE.Vector3(1.33,1.22,1.33));
    iMat.multiplyMatrices(o.matrixWorld,local);result.setMatrixAt(j,iMat);
    if(o.instanceColor){o.getColorAt(k,color);result.setColorAt(j,color);}
   }
-  result.name=o.name;result.computeBoundingSphere();g.add(result);stats.batches++;stats.instances+=n;stats.triangles+=triangles(o.geometry)*n;
+  result.name=o.name;result.computeBoundingSphere();g.add(result);stats.batches++;stats.instances+=selected.length;stats.triangles+=triangles(geo)*selected.length;
  }
  for(const [name,objects] of sections){
   if(!objects.length)continue;
@@ -89,7 +103,7 @@ export function createCampusHeroLayer(scene,sections,{mobile=false,heightAt}={})
   const geometries=matrices.map(([x,n,w])=>{const g=new THREE.PlaneGeometry(w,w*.72);g.rotateX(-Math.PI/2);g.translate(x,heightAt(x,n)+.18,-n);return g.toNonIndexed();});const g=mergeGeometries(geometries);geometries.forEach(x=>x.dispose());const mesh=new THREE.Mesh(g,mat);mesh.renderOrder=4;shade.add(mesh);
   groups.push({group:shade,center:new THREE.Vector3(102,0,120),radius:80});stats.batches++;stats.triangles+=triangles(g);
  }
- function update(x,n){for(const {group,center,radius} of groups)group.visible=Math.hypot(x-center.x,n+center.z)<radius+(mobile?160:245);}
+ function update(x,n){for(const {group,center,radius} of groups)group.visible=Math.hypot(x-center.x,n+center.z)<radius+(/landscape|contact lighting/i.test(group.name)?(mobile?105:180):(mobile?160:245));}
  return {root,update,stats:()=>({...stats,visible:groups.filter(s=>s.group.visible).map(s=>s.group.name)})};
 }
 function glassReflection(){
