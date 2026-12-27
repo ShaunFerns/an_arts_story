@@ -83,6 +83,7 @@ jobs:
           python3 -m http.server 8765 --directory dist > /tmp/arts-test-server.log 2>&1 &
           sleep 2
           node tests/city-browser.mjs
+          EQ_SMOKE=1 node tests/eq-browser.mjs
       - name: Run full legacy game walkthrough on manual release checks
         if: github.event_name == 'workflow_dispatch'
         run: |

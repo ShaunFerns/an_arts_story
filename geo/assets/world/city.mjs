@@ -4,7 +4,7 @@ import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,la
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true}={}){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,heroIds=new Set()}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -78,6 +78,11 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    if(p.length<2)continue;
    const source=f.sourceId||f.id;
    const old=legacyCovered(f,ids);
+   if(heroIds.has(source)){
+    if(f.kind==='building'||f.kind==='barrier')obstacles.push(f);
+    if(f.kind==='building'&&unified)add('shade',projectedShade(p,source==='way/810540713'?24.5:estimatedUrbanHeight(f)));
+    continue;
+   }
    // Preserve the photographed campus and special Smithfield objects.
    if(!unified&&!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
    if(f.kind==='building'){
@@ -215,7 +220,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return wet&&!bridge;
  }
  const toLocal=(lat,lon)=>[(lon-core.anchor.lon)*111195*Math.cos(core.anchor.lat*Math.PI/180),(lat-core.anchor.lat)*111195];
- const destinations=[{name:'Rathdown House',position:[0,0]}];
+ const destinations=[{name:'Rathdown House',position:[0,0]},{name:'East Quad',position:[118,-62],available:true}];
  const all=[...(manifest?.landmarks||[]),...core.features.filter(f=>['way/294345896','way/32866856','way/491225681'].includes(f.id)).map(f=>({name:f.name,id:f.id,position:centre(f.coords)}))];
  for(const [name,rx,fallbackPosition] of [['Linenhall',/linenhall/i,null],['Bolton Street',/bolton street/i,toLocal(53.35122,-6.26864)],['Aungier Street',/aungier street/i,toLocal(53.33885,-6.2673)]]){
   const l=all.find(f=>rx.test(f.name)); if(l||fallbackPosition)destinations.push({name,position:l?.position||fallbackPosition,available:!!manifest||Math.hypot(...(l?.position||fallbackPosition))<950});

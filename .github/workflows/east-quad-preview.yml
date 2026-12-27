@@ -1,0 +1,97 @@
+name: East Quad detail validation
+on:
+  push:
+    branches: [east-quad-quality-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: east-quad-preview
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Three.js library
+        run: npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1
+      - name: Verify vendored Rathdown geographic snapshot
+        run: |
+          test -s geo/data.json || { echo 'Missing fixed OSM snapshot. Generate with python3 scripts/build-geodata-osm.py then commit the source data.'; exit 1; }
+          python3 -c "import json; d=json.load(open('geo/data.json')); assert d['anchor']['id']=='way/310375422' and d['counts']['barrier']>0"
+      - name: Cache expanded city data
+        uses: actions/cache@v4
+        with:
+          path: geo/city-data
+          key: city-osm-v1-${{ hashFiles('scripts/build-city-data.py', 'geo/data.json') }}
+      - name: Generate expanded OSM snapshot when absent
+        run: |
+          if ! test -s geo/city-data/manifest.json; then python3 scripts/build-city-data.py; fi
+          python3 -c "import json; d=json.load(open('geo/city-data/manifest.json')); assert d['counts']['building']>10000 and d['counts']['tram']>0 and len(d['chunks'])>100"
+      - name: Prepare self-contained site assets
+        run: |
+          test -f index.html && test -f story/index.html || { echo "::error::Missing landing page or archived story."; exit 1; }
+          mkdir -p dist/vendor
+          cp node_modules/three/build/three.module.js dist/vendor/three.module.js
+          cp -R node_modules/three/examples/jsm dist/vendor/addons
+          test -s geo/assets/student-rig.glb
+          mkdir -p dist/geo
+          cp -R geo/assets dist/geo/assets
+          cp geo/index.html geo/data.json geo/collision.mjs dist/geo/
+          cp -R geo/city-data dist/geo/
+          mkdir -p dist/city
+          cp city/index.html dist/city/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('story/index.html').read_text(encoding='utf-8')
+          pattern = r"const engineSources=\[.*?\];"
+          replacement = "const engineSources=['./vendor/three.module.js'];"
+          updated, count = re.subn(pattern, replacement, html, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('Expected Three.js engineSources list not found: refusing to deploy')
+          Path('dist/story').mkdir(exist_ok=True)
+          Path('dist/story/index.html').write_text(updated.replace("'./vendor/three.module.js'","'../vendor/three.module.js'"), encoding='utf-8')
+          Path('dist/index.html').write_bytes(Path('index.html').read_bytes())
+          for name in ('offline_presentation.html',):
+              src = Path(name)
+              if src.exists():
+                  (Path('dist') / name).write_bytes(src.read_bytes())
+          PY
+          touch dist/.nojekyll
+      - name: Verify wall thickness and navigation physics
+        run: |
+          node tests/collision.test.mjs
+          node tests/city.test.mjs
+          mkdir -p test-output
+          node tests/cyclist-import.test.mjs
+          node tests/cyclist-runtime.test.mjs
+      - name: Verify the complete semester graph
+        run: node tests/semester.test.mjs
+      - name: Install Chromium for startup test
+        run: npx playwright install --with-deps chromium
+      - name: Compare generic and authored East Quad in Chromium
+        run: |
+          python3 -m http.server 8765 --directory dist > /tmp/arts-test-server.log 2>&1 &
+          sleep 2
+          node tests/eq-browser.mjs
+      - name: Run full legacy game walkthrough on manual release checks
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -m http.server 8765 --directory dist > /tmp/arts-legacy-server.log 2>&1 &
+          sleep 2
+          node tests/geo-smoke.mjs
+          node tests/semester-browser.mjs
+      - name: Attach location-review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: location-review-screenshots
+          path: |
+            /tmp/arts-route-*.png
+            /tmp/arts-geo-*.png
+            /tmp/city-preview*.png
+          if-no-files-found: ignore
