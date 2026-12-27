@@ -19,7 +19,7 @@ export function campusOwns(feature){
 export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
  scene.updateMatrixWorld(true);
  const root=new THREE.Group();root.name='Grangegorman · authored campus';
- const sectors=new Map(),materials=new Map(),bins=new Map(),temps=[];
+ const sectors=new Map(),materials=new Map(),bins=new Map(),instanceBins=new Map(),temps=[];
  const audit={sourceMeshes:0,batches:0,instances:0,preserved:0,sectorCount:0,triangles:0,visibleSectors:0};
  const pos=new THREE.Vector3(),box=new THREE.Box3();
  const cell=mobile?56:72;
@@ -36,7 +36,7 @@ export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
   // A real-time physical glass material is costly and visually unstable on
   // phones. Preserve the authored tint and translucency with a diffuse shader.
   const mat=m.isMeshBasicMaterial?m:new THREE.MeshLambertMaterial({
-   color:m.color||0xffffff,map:m.map,alphaMap:m.alphaMap,vertexColors:m.vertexColors,
+   color:m.color?m.color.clone().lerp(new THREE.Color(0xffffff),.075):0xffffff,map:m.map,alphaMap:m.alphaMap,vertexColors:m.vertexColors,
    transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,depthWrite:m.depthWrite,
    depthTest:m.depthTest,side:m.side,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,
    polygonOffsetUnits:m.polygonOffsetUnits,emissive:m.emissive||0x000000,emissiveMap:m.emissiveMap,
@@ -77,9 +77,10 @@ export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
    }
    for(const [sec,items] of byCell){
     const material=Array.isArray(obj.material)?obj.material.map(matFor):matFor(obj.material);
-    const mesh=new THREE.InstancedMesh(obj.geometry,material,items.length);
-    items.forEach(({i,m},j)=>{mesh.setMatrixAt(j,m);if(obj.instanceColor){obj.getColorAt(i,color);mesh.setColorAt(j,color);}});
-    mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;register(sec,mesh);
+    const key=sec.group.name+'|'+obj.geometry.id+'|'+(Array.isArray(material)?material.map(m=>m.id).join(','):material.id)+'|'+!!obj.instanceColor;
+    if(!instanceBins.has(key))instanceBins.set(key,{sec,geometry:obj.geometry,material,items:[],coloured:!!obj.instanceColor});
+    const bin=instanceBins.get(key);
+    for(const {i,m} of items){let c=null;if(obj.instanceColor){obj.getColorAt(i,color);c=color.clone();}bin.items.push({m,c});}
     audit.instances+=items.length;audit.triangles+=(obj.geometry.index?.count||obj.geometry.attributes.position.count)/3*items.length;
    }
    audit.sourceMeshes++;return;
@@ -116,6 +117,11 @@ export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
   // Respect visibility prior to compiling, e.g. hidden interactive doors.
   o.traverseVisible(insert);
  }
+ for(const {sec,geometry,material,items,coloured} of instanceBins.values()){
+  const mesh=new THREE.InstancedMesh(geometry,material,items.length);
+  items.forEach(({m,c},j)=>{mesh.setMatrixAt(j,m);if(coloured&&c)mesh.setColorAt(j,c);});
+  mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;register(sec,mesh);
+ }
  for(const {sec,mat,geoms} of bins.values()){
   let list=[],count=0;
   const flush=()=>{if(!list.length)return;const geometry=mergeGeometries(list);if(geometry){const mesh=new THREE.Mesh(geometry,mat);mesh.updateMatrix();register(sec,mesh);audit.batches++;}list=[];count=0;};
@@ -126,7 +132,7 @@ export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
  scene.add(root);
  function update(x,n){
   let count=0;
-  const radius=mobile?155:255;
+  const radius=mobile?112:215;
   for(const s of sectors.values()){
    s.group.visible=Math.hypot(s.cx-x,s.cz+n)<=radius+s.radius;
    if(s.group.visible)count++;
@@ -134,4 +140,28 @@ export function compileCampusLayer(scene,sourceRoots,{mobile=false}={}){
   audit.visibleSectors=count;
  }
  return {root,audit,update};
+}
+
+// Static directional footprint shades are baked into the authored layer. They
+// give façades and ground a common lighting cue with no second camera pass.
+export function addCampusShades(scene,features,heightAt,buildingHeight){
+ const material=new THREE.MeshBasicMaterial({color:0x344751,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
+ const cells=new Map();
+ for(const f of features){
+  if(f.kind!=='building'||!campusOwns(f)||f.coords.length<4)continue;
+  const h=buildingHeight(f);if(!Number.isFinite(h)||h<1)continue;
+  const p=f.coords,shiftX=Math.min(11,h*.42),shiftN=Math.min(10,h*.36);
+  const c=p.reduce((a,b)=>[a[0]+b[0]/p.length,a[1]+b[1]/p.length],[0,0]);
+  const g=new THREE.ShapeGeometry(new THREE.Shape(p.map(([x,n])=>new THREE.Vector2(x+shiftX,n+shiftN))));
+  g.rotateX(-Math.PI/2);
+  const v=g.attributes.position;for(let i=0;i<v.count;i++)v.setY(i,heightAt(v.getX(i),-v.getZ(i))+.185);
+  g.computeVertexNormals();
+  const key=Math.floor(c[0]/64)+':'+Math.floor(c[1]/64);
+  if(!cells.has(key))cells.set(key,[]);cells.get(key).push(g.index?g.toNonIndexed():g);
+  if(g.index)g.dispose();
+ }
+ for(const [key,gs] of cells){
+  const g=mergeGeometries(gs);for(const v of gs)v.dispose();if(!g)continue;
+  const m=new THREE.Mesh(g,material);m.name='Campus · directional shade '+key;m.renderOrder=2;scene.add(m);
+ }
 }
