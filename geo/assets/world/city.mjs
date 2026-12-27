@@ -15,12 +15,19 @@ export async function createCityWorld(scene,core,groundHeight){
  for(const f of core.features){
   const kind=f.tags?.railway==='tram'?'tram':f.kind;
   if(!['road','building','barrier','land','tram'].includes(kind)||f.coords.length<2)continue;
+  if(kind==='land'&&!(['grass','forest','meadow','recreation_ground'].includes(f.tags.landuse)||['park','garden','pitch'].includes(f.tags.leisure)||['wood','grassland'].includes(f.tags.natural)))continue;
   const k=key(...centre(f.coords));if(!fallback.has(k))fallback.set(k,[]);fallback.get(k).push({...f,kind});
  }
  const tiles=new Map(),pending=new Map(),failed=new Map(), loaded=new Set();
  const mats=Object.fromEntries(Object.entries({street:0x626568,walk:0xadaba3,brick:0x9c7969,stone:0xb8b3a5,cream:0xc9beaa,roof:0x57595b,green:0x6e8c60,water:0x597c89,rail:0x6b6660,wall:0x9e998c,bridge:0x63666a}).map(([k,color])=>[k,new THREE.MeshStandardMaterial({color,roughness:.92})]));
  const root=new THREE.Group();root.name='Progressively loaded Dublin context';scene.add(root);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(3072,3072),new THREE.MeshStandardMaterial({color:0xb4b2a7,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(768,-.04,512);root.add(ground);
+ // The existing 2.2 km terrain contains a locally lowered Broadstone area.
+ // Never place a flat plane over it: add only the outer east and south strips.
+ const groundMaterial=new THREE.MeshStandardMaterial({color:0xb4b2a7,roughness:1});
+ for(const [x0,n0,x1,n1] of [[1100,-2048,2304,1024],[-768,-2048,1100,-1100]]){
+  const g=new THREE.PlaneGeometry(x1-x0,n1-n0);const ground=new THREE.Mesh(g,groundMaterial);
+  ground.rotation.x=-Math.PI/2;ground.position.set((x0+x1)/2,-.04,-(n0+n1)/2);root.add(ground);
+ }
  const sample=(p)=>groundHeight(...p);
  const geomLine=(a,b,w,thick,offset=0)=>{
   const dx=b[0]-a[0],dn=b[1]-a[1],ay=sample(a),by=sample(b),d=new THREE.Vector3(dx,by-ay,-dn);
