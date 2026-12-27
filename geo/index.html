@@ -41,6 +41,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {createCityWorld} from './assets/world/city.mjs';
+import {compileCampusLayer,campusOwns,inCampus} from './assets/world/campus-preview.mjs';
 import {createCityMaterials,facadeGeometry,facadeStyle,worldUV} from './assets/world/city-detail.mjs';
 import {createCityUI} from './assets/world/city-ui.mjs';
 import {campusTrail} from './assets/story/opening.mjs';
@@ -74,6 +75,8 @@ const cityMode=params.get('city')==='1';
 const stylisedCity=cityMode&&params.get('style')!=='legacy';
 const mobileCity=cityMode&&(params.get('device')==='mobile'||(params.get('device')!=='desktop'&&(matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1100)));
 const unifiedCity=stylisedCity||mobileCity;
+const authoredCampus=unifiedCity&&params.get('campus')!=='generic';
+const authoredIds=new Set();
 const cityDetailMaterials=cityMode?createCityMaterials():null;
 const buildStarted=performance.now();
 const requestedQuality=params.get('quality');
@@ -83,7 +86,7 @@ const shadowSize=quality==='standard'||quality==='auto'?1024:2048;
 let resolutionScale=1;
 const scene=new THREE.Scene();scene.background=stylisedCity?null:new THREE.Color(cityMode?0xb5c9d4:0x9bb5be);scene.fog=new THREE.Fog(stylisedCity?0xc1d7d4:cityMode?0xb5c9d4:0x9bb5be,mobileCity?110:stylisedCity?150:cityMode?125:180,mobileCity?310:stylisedCity?390:520);
 const camera=new THREE.PerspectiveCamera(mobileCity?68:60,innerWidth/innerHeight,.1,mobileCity?310:stylisedCity?390:520),renderer=new THREE.WebGLRenderer({antialias:!mobileCity,alpha:stylisedCity,powerPreference:'high-performance'});renderer.setPixelRatio(initialPixelRatio);renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=!unifiedCity;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=stylisedCity?.93:cityMode?1.02:1.12;if(stylisedCity){renderer.setClearColor(0x000000,0);$('stage').style.background='linear-gradient(180deg,#83b8cf 0%,#b4d5da 37%,#e0e1ce 73%,#d1d6bb)';}$('stage').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(stylisedCity?0xfff5dd:cityMode?0xe4eff7:0xd4e4f0,stylisedCity?0x829b91:cityMode?0x857867:0x6b7666,stylisedCity?2.05:cityMode?1.65:2.1));const sun=new THREE.DirectionalLight(stylisedCity?0xffe5b7:cityMode?0xffead5:0xffe6bb,stylisedCity?2.05:cityMode?2.45:2.2);sun.position.set(-70,125,80);sun.castShadow=!unifiedCity;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-270,right:270,top:270,bottom:-270});scene.add(sun);if(cityMode){scene.add(sun.target);Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;}
+scene.add(new THREE.HemisphereLight(stylisedCity?0xfff5dd:cityMode?0xe4eff7:0xd4e4f0,stylisedCity?0x829b91:cityMode?0x857867:0x6b7666,authoredCampus?1.54:stylisedCity?2.05:cityMode?1.65:2.1));const sun=new THREE.DirectionalLight(stylisedCity?0xffe5b7:cityMode?0xffead5:0xffe6bb,authoredCampus?2.25:stylisedCity?2.05:cityMode?2.45:2.2);sun.position.set(-70,125,80);sun.castShadow=!unifiedCity;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-270,right:270,top:270,bottom:-270});scene.add(sun);if(cityMode){scene.add(sun.target);Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;}
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 const mat=(color,roughness=.89)=>new THREE.MeshStandardMaterial({color,roughness});const oldStone=mat(0x9e9585),lawn=groundFinish('grass'),roadMat=mat(0x565f61),pathMat=mat(0xb0aa9d),hedgeMat=mat(0x486a43),railMat=mat(0x535b55);
@@ -174,7 +177,7 @@ function addGround(geometry,heightAt){
  if(hard.length)geometry.addGroup(0,hard.length,0);
  if(soft.length)geometry.addGroup(hard.length,soft.length,1);
  if(urban.length)geometry.addGroup(hard.length+soft.length,urban.length,2);
- const groundMats=stylisedCity?[cityDetailMaterials.paving,cityDetailMaterials.grass,cityDetailMaterials.paving]:cityMode?[campusGroundMaterial,turfMaterial,urbanGroundMaterial]:[campusGroundMaterial,turfMaterial];
+ const groundMats=authoredCampus?[campusGroundMaterial,turfMaterial,cityDetailMaterials.paving]:stylisedCity?[cityDetailMaterials.paving,cityDetailMaterials.grass,cityDetailMaterials.paving]:cityMode?[campusGroundMaterial,turfMaterial,urbanGroundMaterial]:[campusGroundMaterial,turfMaterial];
  const mesh=new THREE.Mesh(geometry,unifiedCity?groundMats.map(m=>new THREE.MeshLambertMaterial({color:m.color,map:m.map,vertexColors:true})):groundMats);
  mesh.name='Base terrain · classified campus and context';mesh.receiveShadow=true;scene.add(mesh);
 }
@@ -351,7 +354,8 @@ const arrivalsConcrete=mat(0xafa99e,.96);
 const clockTowerBoundaryWalls=new Set(['way/549620691','way/1502766423']);
 const counts={building:0,road:0,barrier:0,land:0};
 let cobblestone;
-for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MAX+50)continue;const t=f.tags||{};
+for(const f of zone){const c=midpoint(f.coords),dist=Math.hypot(...c);if(dist>MAX+50)continue;if(authoredCampus&&!campusOwns(f))continue;const t=f.tags||{};
+ if(authoredCampus)authoredIds.add(f.id);
  if(f.kind==='land'&&f.coords.length>3&&dist<470){
   if(eastQuadBedIds.has(f.id)){counts.land++;continue;}
   // Do not turn bicycle parking, brownfield, asphalt pitches or residential
@@ -1316,7 +1320,7 @@ const intersectsPlanter=(x,n)=>intersectsForecourtBed(x,n)||intersectsSouthBed(x
 addCampusLandscape(scene,zone,groundHeight,(x,n)=>collision.query(x,n),pavedArea);
 addRathdownStreetscape(scene,groundHeight,pavedArea);
 addPlayingFields(scene,zone,groundHeight,pavedArea);
-addSmithfieldStreetscape(scene,zone,groundHeight,pavedArea);
+if(!authoredCampus)addSmithfieldStreetscape(scene,zone,groundHeight,pavedArea);
 
 const missionDoorRegistry=[];
 const landmarkIds=new Map(Object.entries(locationNames).map(([id,name])=>[name,id]));
@@ -1478,6 +1482,11 @@ if(clockTower)campusFacadeAudit.push(addClockTower(scene,clockTower,groundHeight
  shellMaterial('heritage',clockTower,11)));
 const underpass=addUnderpass(scene,groundHeight);
 addBroadstoneWalkLandscape(scene,zone,groundHeight);
+const campusSources=authoredCampus?scene.children.filter(o=>!o.isLight&&o!==sun.target&&o!==player&&!o.name.startsWith('Base terrain')):[];
+const campusLayer=authoredCampus?compileCampusLayer(scene,campusSources,{mobile:mobileCity}):null;
+let campusTransitLayer=null;
+if(authoredCampus)for(const o of campusSources)o.visible=false;
+
 $('mapFrame').setAttribute('aria-describedby','mapNote');
 
 // Temporary everyday-clothing overlays, proportioned for the current 1.74m character rig.
@@ -2013,14 +2022,15 @@ function placeAtStart(){
   yaw=Math.atan2(-dx,-dz);pitch=nearEast?-.14:0;
  }
 }
-placeAtStart();if(unifiedCity){yaw+=Math.PI;pitch=0;}
+placeAtStart();if(unifiedCity&&!authoredCampus){yaw+=Math.PI;pitch=0;}
 // The mobile profile renders the same geographic source using batched lightweight
 // meshes, instead of drawing the thousands of individual desktop campus props.
 if(unifiedCity){
- for(const o of scene.children)if(!o.isLight&&o!==sun.target&&o!==player&&!o.name.startsWith('Base terrain'))o.visible=false;
+ for(const o of scene.children)if(!o.isLight&&o!==sun.target&&o!==player&&o!==campusLayer?.root&&!o.name.startsWith('Base terrain'))o.visible=false;
 }
-const city=cityMode?await createCityWorld(scene,data,groundHeight,cityDetailMaterials,{mobile:mobileCity,unified:unifiedCity}):null;
+const city=cityMode?await createCityWorld(scene,data,groundHeight,cityDetailMaterials,{mobile:mobileCity,unified:unifiedCity,campusOwned:authoredCampus?authoredIds:null}):null;
 const mobileCollision=unifiedCity?makeCollisionWorld([],{worldRadius:Infinity,worldExtent:Infinity,cellSize:18}):null;
+const coreObstacle=(x,n)=>authoredCampus&&inCampus(x,n,34)&&(!!collision.query(x,n)||intersectsPlanter(x,n));
 const travel={mode:'cycle',auto:false,speed:0,steer:0,pedalling:false,target:0,ride:null,notice:''};let cityUI=null;
 const pose=orientation()?story.savedPose:savedSemester?.pose;
 if(!fixedReviewStart&&!rathdownStartRequested&&pose&&[pose.x,pose.n,pose.yaw,pose.pitch].every(Number.isFinite)&&
@@ -2391,7 +2401,11 @@ let luas=null;
 const beforeLuas=unifiedCity?new Set(scene.children):null;
 addLuasTracks(scene,gradeStart,tramWays,terrainHeight);
 const luasStopAudit=addLuasForecourt(scene,broadstonePlatforms,terrainHeight);
-if(unifiedCity)for(const o of scene.children)if(!beforeLuas.has(o))o.visible=false;
+if(unifiedCity){
+ const transitRoots=scene.children.filter(o=>!beforeLuas.has(o));
+ if(authoredCampus)campusTransitLayer=compileCampusLayer(scene,transitRoots,{mobile:mobileCity});
+ for(const o of transitRoots)o.visible=false;
+}
 const ambience=createCampusAmbience([$('campusSound'),$('arrivalSound')],gradeStart,eastQuadEntrance.mainWallMidpoint);
 function finishArrival(){
  if($('arrival').hidden)return;
@@ -2457,9 +2471,9 @@ function movePlayer(forward,right,dt,speed=movementSpeed()){
  const x=-Math.sin(yaw)*forward+Math.cos(yaw)*right,z=-Math.cos(yaw)*forward-Math.sin(yaw)*right;
  const length=Math.hypot(x,z);
  const previousX=player.position.x,previousN=-player.position.z;
- const resolved=(mobileCollision||collision).move(previousX,previousN,x/length*dt*speed,-z/length*dt*speed,(x,n)=>(!unifiedCity&&intersectsPlanter(x,n))||(cityMode&&city.blocked(x,n)));
+ const resolved=(mobileCollision||collision).move(previousX,previousN,x/length*dt*speed,-z/length*dt*speed,(x,n)=>(!unifiedCity&&intersectsPlanter(x,n))||coreObstacle(x,n)||(cityMode&&city.blocked(x,n)));
  if(cityMode&&resolved.collisions)travel.speed=0;
- player.position.set(resolved.x,(unifiedCity?groundHeight(resolved.x,resolved.y):playerFloor(resolved.x,resolved.y))+.05,-resolved.y);
+ player.position.set(resolved.x,(unifiedCity&&!authoredCampus?groundHeight(resolved.x,resolved.y):playerFloor(resolved.x,resolved.y))+.05,-resolved.y);
  player.rotation.y=Math.atan2(-x,-z);
 }
 function frame(now){
@@ -2516,7 +2530,7 @@ function frame(now){
   }
  }
  }
- if(cityMode){city.update(player.position.x,-player.position.z);city.bike.position.copy(player.position);city.bike.rotation.y=yaw;city.bike.visible=travel.mode==='cycle'&&(!mobileCity||!firstPerson);if(city.bike.visible)city.animateBike(dt,travel.mode==='cycle'?travel.speed:0,travel.mode==='cycle'?travel.steer:0,travel.pedalling,firstPerson);city.tram.visible=travel.mode==='tram'&&!firstPerson;city.tram.position.set(player.position.x,groundHeight(player.position.x,-player.position.z),player.position.z);city.tram.rotation.y=yaw;player.visible=travel.mode==='walk'&&!firstPerson;}
+ if(cityMode){city.update(player.position.x,-player.position.z);campusLayer?.update(player.position.x,-player.position.z);campusTransitLayer?.update(player.position.x,-player.position.z);city.bike.position.copy(player.position);city.bike.rotation.y=yaw;city.bike.visible=travel.mode==='cycle'&&(!mobileCity||!firstPerson);if(city.bike.visible)city.animateBike(dt,travel.mode==='cycle'?travel.speed:0,travel.mode==='cycle'?travel.steer:0,travel.pedalling,firstPerson);city.tram.visible=travel.mode==='tram'&&!firstPerson;city.tram.position.set(player.position.x,groundHeight(player.position.x,-player.position.z),player.position.z);city.tram.rotation.y=yaw;player.visible=travel.mode==='walk'&&!firstPerson;}
  const target=player.position.clone().add(new THREE.Vector3(0,1.6,0));
  if(firstPerson){
   camera.position.copy(target);
@@ -2538,7 +2552,7 @@ function frame(now){
   }else if(cityMode){
    // Keep the chase camera outside nearby walls rather than trailing through them.
    const dx=followPosition.x-target.x,dz=followPosition.z-target.z;
-   for(let f=.25;f<=1;f+=.25){const x=target.x+dx*f,n=-target.z-dz*f;if((!unifiedCity&&collision.query(x,n))||city.blocked(x,n)){followPosition.x=target.x+dx*Math.max(.06,f-.25);followPosition.z=target.z+dz*Math.max(.06,f-.25);break;}}
+   for(let f=.25;f<=1;f+=.25){const x=target.x+dx*f,n=-target.z-dz*f;if((!unifiedCity&&collision.query(x,n))||coreObstacle(x,n)||city.blocked(x,n)){followPosition.x=target.x+dx*Math.max(.06,f-.25);followPosition.z=target.z+dz*Math.max(.06,f-.25);break;}}
    if(camera.position.distanceTo(followPosition)>15)camera.position.copy(followPosition);
    else camera.position.lerp(followPosition,1-Math.exp(-dt*9));
   }else camera.position.lerp(followPosition,.22);
@@ -2560,7 +2574,7 @@ function frame(now){
  }
 }
 document.body.classList.toggle('comfortable',semester.state.readingMode==='comfortable');
-if(cityMode){cityUI=createCityUI({city,travel,keys,zone,mobile:mobileCity,pose:()=>({x:player.position.x,n:-player.position.z,yaw}),changeView:()=>setPerspective(!firstPerson),board:index=>startCityTram(index),home:()=>{placeAtStart();if(unifiedCity){yaw+=Math.PI;pitch=0;}city.update(player.position.x,-player.position.z);}});$('npcDialog').hidden=true;for(const npc of npcs){npc.body.visible=false;npc.marker.visible=false;}for(const m of semesterMeetings.values())m.body.visible=false;city.update(player.position.x,-player.position.z);}
+if(cityMode){cityUI=createCityUI({city,travel,keys,zone,mobile:mobileCity,pose:()=>({x:player.position.x,n:-player.position.z,yaw}),changeView:()=>setPerspective(!firstPerson),board:index=>startCityTram(index),home:()=>{placeAtStart();if(unifiedCity&&!authoredCampus){yaw+=Math.PI;pitch=0;}city.update(player.position.x,-player.position.z);}});$('npcDialog').hidden=true;for(const npc of npcs){npc.body.visible=false;npc.marker.visible=false;}for(const m of semesterMeetings.values())m.body.visible=false;city.update(player.position.x,-player.position.z);}
 else {
 refreshStory(true);
 if(orientation()){
@@ -2606,7 +2620,37 @@ async function cityReviewCampus(index,alongStreet=false){
  cityUI?.update();sceneRendered=false;
  return {name:target.name,position:[safe.px,safe.pn],distance:safe.d,chunks:city.stats().chunks,clear:safe.clear??null};
 }
-window.__artsGeo={ready:true,cityReviewCampus,get city(){return cityMode?{...city.stats(),mobile:mobileCity,input:params.has('test')?{forward:controlAxes().forward,right:controlAxes().right}:undefined,transport:travel.mode,auto:travel.auto,speed:travel.speed,pose:params.has('test')?[player.position.x,-player.position.z]:undefined,destinations:city.destinations}:null;},cobblestone,get performance(){return {quality,mobile:mobileCity,fps,renderCpuMs,initialBuildMs,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,pixelRatio:renderer.getPixelRatio()};},rigged:riggedPlayer,get perspective(){return firstPerson?'first-person':'third-person'},get lookPitch(){return pitch},get lookYaw(){return yaw},get controlMode(){return keys.Space?'look':'walk'},get cameraHeight(){return camera.position.y},get chaseCameraOffset(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get followDistance(){return follow},get signCount(){return campusSigns.length+campusStreet.signs},street:campusStreet,get eyeHeightAboveGround(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get nearestNpcDistance(){return Math.min(...npcs.map(n=>n.body.position.distanceTo(player.position)))},get spawnLocation(){return startAtLuas?home.name:cobblestoneReview?'The Cobblestone':eastQuadReview?'East Quad review':'Rathdown House'},get startDistanceFromLuas(){return Math.hypot(player.position.x-home.position[0],-player.position.z-home.position[1])},get startDistanceFromEastQuad(){return Math.hypot(player.position.x-eastQuadEntrance.mainWallMidpoint[0],-player.position.z-eastQuadEntrance.mainWallMidpoint[1])},get mapZoom(){return mapZoom},get eastQuadHeight(){return existingQuadHeightEstimates.eastQuad.height},get visualHeightAudit(){return visualHeightAudit},terrain:{model:terrainModel,routeLength,luas:gradeStart,eastQuad:gradeEnd,heightAt:(x,n)=>groundHeight(x,n)},get terrainPlayerHeight(){return groundHeight(player.position.x,-player.position.z)},get dressedNpcs(){return npcs.length},get humanReferenceVisible(){return showHumanScaleReference},get npcVariant(){return originalNpcRig?'original-mannequin':'clothed-adult'},get playerVisualDiagnostics(){const visual=player.userData.studentVisual||(originalNpcRig?modelRig:null);if(!visual)return null;const bounds=new THREE.Box3().setFromObject(visual);return {type:originalNpcRig?'original-mannequin':'clothed-student',height:bounds.max.y-bounds.min.y,width:bounds.max.x-bounds.min.x,visible:visual.visible,firstPerson}},get npcPrototypeScale(){return originalNpcRig?1:npcPrototypeScale},get eastQuadNpcDimensions(){const npc=npcs.find(n=>n.id==='induction');if(!npc)return null;const figure=npc.body.userData.studentVisual||npc.body.children.find(c=>c.type==='Group');const b=new THREE.Box3().setFromObject(figure);return {height:b.max.y-b.min.y,width:b.max.x-b.min.x,groundY:groundHeight(npc.body.position.x,-npc.body.position.z),npcPosition:[npc.body.position.x,-npc.body.position.z]}},get entrancePrototypes(){return entryPrototypes},get missionDoorRegistry(){return missionDoorRegistry.map(({available,...d})=>d)},get semesterMeetingPlaces(){return Object.fromEntries([...semesterMeetings].map(([id,m])=>[id,{position:m.position,visible:m.body.visible}]))},get campusFacadeAudit(){return campusFacadeAudit},get entrancePaving(){return scene.children.filter(o=>o.name.startsWith('Entrance paving · ')).map(o=>({name:o.name,triangles:o.geometry.attributes.position.count/3}))},rathdownApproach,get underpass(){return underpass},get semester(){return structuredClone(semester.state)},get activeTask(){return semester.task()},get mapPlayer(){const p=mapProjection($map,1000/mapZoom,false);return {x:p.x(player.position.x),y:p.y(-player.position.z),centre:p.centre,scale:p.scale}},get arrivalElapsed(){return arrivalElapsed},get tramPosition(){return luas?.car.position.toArray()??null},get luasStop(){return {...luasStopAudit,sections:luas?.sections,length:luas?.length,gauge:luas?.gauge}},get eastQuadPassage(){return {doors:eastQuadPassage.doors,route:eastQuadPassage.sections.map(s=>s.centre)}},get eastQuadFacadeAudit(){return eastQuadFacadeAudit},get eastQuadPavingAudit(){return eastQuadPavingAudit},get eastQuadSignRelativeScreenPosition(){
+async function campusReviewView(id){
+ if(!authoredCampus||!params.has('test'))return null;
+ let door=missionDoorRegistry.find(d=>d.id===id);
+ if(!door){
+  const f=zone.find(f=>f.id===id);if(!f)return null;
+  let best=null;for(let i=1;i<f.coords.length;i++){
+   const a=f.coords[i-1],b=f.coords[i],dx=b[0]-a[0],dn=b[1]-a[1],l=Math.hypot(dx,dn);if(l<4)continue;
+   const x=(a[0]+b[0])/2,n=(a[1]+b[1])/2;
+   for(const sign of [-1,1]){
+    const ox=sign*dn/l,on=-sign*dx/l;
+    if(contains2D([x+ox*2,n+on*2],f.coords))continue;
+    const px=x+ox*16,pn=n+on*16;
+    if(!collision.query(px,pn)&&!intersectsPlanter(px,pn)&&(!best||l>best.l))best={l,id,name:f.name,door:[x,n],outward:[ox,on]};
+   }
+  }door=best;
+ }if(!door)return null;
+ const [x,n]=door.door,[ox,on]=door.outward;
+ const candidates=[];
+ for(const dist of [22,18,14,10,7])for(const side of [0,5,-5,9,-9]){
+  const px=x+ox*dist-on*side,pn=n+on*dist+ox*side;
+  if(inCampus(px,pn,32)&&!collision.query(px,pn)&&!intersectsPlanter(px,pn))candidates.push({px,pn,dist});
+ }
+ const safe=candidates.find(p=>{for(let k=.15;k<.94;k+=.12){const xx=p.px+(x-p.px)*k,nn=p.pn+(n-p.pn)*k;if(collision.query(xx,nn,0)?.kind==='building')return false;}return true;})||candidates[0];
+ if(!safe)return null;
+ player.position.set(safe.px,playerFloor(safe.px,safe.pn)+.05,-safe.pn);city.update(safe.px,safe.pn);
+ await Promise.all([...city.pending.values()]);
+ yaw=Math.atan2(safe.px-x,n-safe.pn);pitch=0;travel.speed=0;travel.auto=false;travel.steer=0;
+ campusLayer.update(safe.px,safe.pn);campusTransitLayer?.update(safe.px,safe.pn);sceneRendered=false;
+ return {id,name:door.name,position:[safe.px,safe.pn],target:door.door,distance:safe.dist};
+}
+window.__artsGeo={ready:true,cityReviewCampus,campusReviewView,get authoredCampus(){return campusLayer?{...campusLayer.audit,ownedFeatures:authoredIds.size,transit:campusTransitLayer?.audit}:null;},get city(){return cityMode?{...city.stats(),mobile:mobileCity,input:params.has('test')?{forward:controlAxes().forward,right:controlAxes().right}:undefined,transport:travel.mode,auto:travel.auto,speed:travel.speed,pose:params.has('test')?[player.position.x,-player.position.z]:undefined,destinations:city.destinations}:null;},cobblestone,get performance(){return {quality,mobile:mobileCity,fps,renderCpuMs,initialBuildMs,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,pixelRatio:renderer.getPixelRatio()};},rigged:riggedPlayer,get perspective(){return firstPerson?'first-person':'third-person'},get lookPitch(){return pitch},get lookYaw(){return yaw},get controlMode(){return keys.Space?'look':'walk'},get cameraHeight(){return camera.position.y},get chaseCameraOffset(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get followDistance(){return follow},get signCount(){return campusSigns.length+campusStreet.signs},street:campusStreet,get eyeHeightAboveGround(){return camera.position.y-groundHeight(player.position.x,-player.position.z)},get nearestNpcDistance(){return Math.min(...npcs.map(n=>n.body.position.distanceTo(player.position)))},get spawnLocation(){return startAtLuas?home.name:cobblestoneReview?'The Cobblestone':eastQuadReview?'East Quad review':'Rathdown House'},get startDistanceFromLuas(){return Math.hypot(player.position.x-home.position[0],-player.position.z-home.position[1])},get startDistanceFromEastQuad(){return Math.hypot(player.position.x-eastQuadEntrance.mainWallMidpoint[0],-player.position.z-eastQuadEntrance.mainWallMidpoint[1])},get mapZoom(){return mapZoom},get eastQuadHeight(){return existingQuadHeightEstimates.eastQuad.height},get visualHeightAudit(){return visualHeightAudit},terrain:{model:terrainModel,routeLength,luas:gradeStart,eastQuad:gradeEnd,heightAt:(x,n)=>groundHeight(x,n)},get terrainPlayerHeight(){return groundHeight(player.position.x,-player.position.z)},get dressedNpcs(){return npcs.length},get humanReferenceVisible(){return showHumanScaleReference},get npcVariant(){return originalNpcRig?'original-mannequin':'clothed-adult'},get playerVisualDiagnostics(){const visual=player.userData.studentVisual||(originalNpcRig?modelRig:null);if(!visual)return null;const bounds=new THREE.Box3().setFromObject(visual);return {type:originalNpcRig?'original-mannequin':'clothed-student',height:bounds.max.y-bounds.min.y,width:bounds.max.x-bounds.min.x,visible:visual.visible,firstPerson}},get npcPrototypeScale(){return originalNpcRig?1:npcPrototypeScale},get eastQuadNpcDimensions(){const npc=npcs.find(n=>n.id==='induction');if(!npc)return null;const figure=npc.body.userData.studentVisual||npc.body.children.find(c=>c.type==='Group');const b=new THREE.Box3().setFromObject(figure);return {height:b.max.y-b.min.y,width:b.max.x-b.min.x,groundY:groundHeight(npc.body.position.x,-npc.body.position.z),npcPosition:[npc.body.position.x,-npc.body.position.z]}},get entrancePrototypes(){return entryPrototypes},get missionDoorRegistry(){return missionDoorRegistry.map(({available,...d})=>d)},get semesterMeetingPlaces(){return Object.fromEntries([...semesterMeetings].map(([id,m])=>[id,{position:m.position,visible:m.body.visible}]))},get campusFacadeAudit(){return campusFacadeAudit},get entrancePaving(){return scene.children.filter(o=>o.name.startsWith('Entrance paving · ')).map(o=>({name:o.name,triangles:o.geometry.attributes.position.count/3}))},rathdownApproach,get underpass(){return underpass},get semester(){return structuredClone(semester.state)},get activeTask(){return semester.task()},get mapPlayer(){const p=mapProjection($map,1000/mapZoom,false);return {x:p.x(player.position.x),y:p.y(-player.position.z),centre:p.centre,scale:p.scale}},get arrivalElapsed(){return arrivalElapsed},get tramPosition(){return luas?.car.position.toArray()??null},get luasStop(){return {...luasStopAudit,sections:luas?.sections,length:luas?.length,gauge:luas?.gauge}},get eastQuadPassage(){return {doors:eastQuadPassage.doors,route:eastQuadPassage.sections.map(s=>s.centre)}},get eastQuadFacadeAudit(){return eastQuadFacadeAudit},get eastQuadPavingAudit(){return eastQuadPavingAudit},get eastQuadSignRelativeScreenPosition(){
  const sign=scene.getObjectByName('EastQuadGoldNorthEntranceWallSign');
  if(!sign||!eastQuadEntrance)return null;
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
