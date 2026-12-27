@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {createCityMaterials,facadeStyle,facadeGeometry,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
+import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,landmarkPanel,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false}={}){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -22,7 +22,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  const tiles=new Map(),pending=new Map(),failed=new Map(), loaded=new Set();
  const mats=Object.fromEntries(Object.entries({street:0x626568,walk:0xadaba3,brick:0x9c7969,stone:0xb8b3a5,cream:0xc9beaa,roof:0x57595b,green:0x6e8c60,water:0x597c89,rail:0x6b6660,wall:0x9e998c,bridge:0x63666a}).map(([k,color])=>[k,new THREE.MeshStandardMaterial({color,roughness:.92})]));
  Object.assign(mats,detailMaterials||createCityMaterials());
- if(mobile)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side});
+ if(unified||mobile)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors});
  const root=new THREE.Group();root.name='Progressively loaded Dublin context';scene.add(root);
  // The existing 2.2 km terrain contains a locally lowered Broadstone area.
  // Never place a flat plane over it: add only the outer east and south strips.
@@ -35,7 +35,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  const geomLine=(a,b,w,thick,offset=0)=>{
   const dx=b[0]-a[0],dn=b[1]-a[1],ay=sample(a),by=sample(b),d=new THREE.Vector3(dx,by-ay,-dn);
   if(d.length()<.05)return null;
-  if(mobile&&thick<=.20&&offset<.3){
+  if((mobile||unified)&&thick<=.20&&offset<.3){
    const l=Math.hypot(dx,dn)||1,ox=-dn/l*w/2,on=dx/l*w/2,ya=ay+thick+offset,yb=by+thick+offset;
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([a[0]+ox,ya,-a[1]-on,b[0]-ox,yb,-b[1]+on,b[0]+ox,yb,-b[1]-on,a[0]+ox,ya,-a[1]-on,a[0]-ox,ya,-a[1]+on,b[0]-ox,yb,-b[1]+on],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();return g;
   }
@@ -50,7 +50,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   g.rotateX(-Math.PI/2);g.translate(c[0],sample(c)+y,-c[1]);return g;
  };
  function build(k,features){
-  const group=new THREE.Group();group.name='City chunk '+k; const batches=new Map(),obstacles=[],waters=[],bridges=[];
+  const group=new THREE.Group();group.name='City chunk '+k; const batches=new Map(),obstacles=[],waters=[],bridges=[];const art={roofs:0,shops:0,trees:0,landmarks:0};
   const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
   const roadDisc=(p,w,offset)=>{const g=new THREE.CircleGeometry(w/2,mobile?8:12);g.rotateX(-Math.PI/2);g.translate(p[0],sample(p)+offset,-p[1]);return worldUV(g);};
   const buildingPolygons=features.filter(f=>f.kind==='building').map(f=>f.coords);
@@ -65,24 +65,28 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    const source=f.sourceId||f.id;
    const old=legacyCovered(f,ids);
    // Preserve the photographed campus and special Smithfield objects.
-   if(!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
+   if(!unified&&!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
    if(f.kind==='building'){
-    const style=facadeStyle(f),h=estimatedUrbanHeight(f);
-    const fgeo=facadeGeometry(p,sample(centre(p))+.02,h,style);
+    const style=(f.sourceId||f.id)==='way/310375422'?'stone':facadeStyle(f),h=estimatedUrbanHeight(f),base=sample(centre(p))+.02,roof=roofDesign(f,h,style),shop=['retail','commercial'].includes(t.building)&&style!=='blank';
+    const fgeo=facadeGeometry(p,base,roof?.eaves||h,style,{shop});
     add(style==='blank'?'blank':'facade-'+style,fgeo.wall);
-    add('entry-'+style,fgeo.entry);
-    add('slate',worldUV(poly(p,0,h+.035),.33));obstacles.push(f);
+    add((shop?'shop-':'entry-')+style,fgeo.entry);
+    if(shop)art.shops++;
+    if(roof){art.roofs++;const g=pitchedRoof(roof,base,style);add('slate',g.roof);add('gable',g.gable);}
+    else add('slate',worldUV(poly(p,0,h+.035),.33));
+    const landmark=landmarkPanel(f,base);if(landmark){art.landmarks++;const m='sign-'+landmark.label;if(!mats[m])mats[m]=landmark.material;else{landmark.material.map.dispose();landmark.material.dispose();}add(m,landmark.geometry);}
+    obstacles.push(f);
    }else if(f.kind==='land'){
     add('grass',worldUV(poly(p,0,.026),.27));
-    if(!mobile&&(['park','garden'].includes(t.leisure)||t.natural==='wood'||t.landuse==='forest')){
+    if(['park','garden'].includes(t.leisure)||t.natural==='wood'||t.landuse==='forest'){
      const rnd=randomFrom(hashString(source)),xs=p.map(q=>q[0]),ns=p.map(q=>q[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minN=Math.min(...ns),maxN=Math.max(...ns);
-     const count=Math.min(14,Math.floor((maxX-minX)*(maxN-minN)/310)),placed=[];
+     const count=Math.min(mobile?6:14,Math.floor((maxX-minX)*(maxN-minN)/(mobile?500:310))),placed=[];
      for(let i=0;i<count*3&&placed.length<count;i++){
       const x=minX+rnd()*(maxX-minX),n=minN+rnd()*(maxN-minN);
       if(!inPolygon([x,n],p)||!clearDecoration(x,n)||placed.some(q=>Math.hypot(x-q[0],n-q[1])<7))continue;
-      placed.push([x,n]);const y=sample([x,n]),h=3.4+rnd()*3.5,r=1.45+rnd()*1.1;
+      placed.push([x,n]);art.trees++;const y=sample([x,n]),h=3.4+rnd()*3.5,r=1.45+rnd()*1.1;
       add('trunk',cylinderAt(.10,.18,h*.70,x,y+h*.35,n));
-      for(let j=0;j<3;j++){const g=new THREE.IcosahedronGeometry(r*(j===0?1:.76),1);g.scale(1,1.15,1);g.translate(x+(j-1)*r*.48,y+h-j*.6,-n+(j%2)*r*.4);add(j%2?'leaf2':'leaf',g);}
+      for(let j=0;j<(mobile?2:3);j++){const g=new THREE.IcosahedronGeometry(r*(j===0?1:.76),mobile?0:1);g.scale(1,1.15,1);g.translate(x+(j-1)*r*.48,y+h-j*.6,-n+(j%2)*r*.4);add(j%2?'leaf2':'leaf',g);}
      }
     }
    }
@@ -111,20 +115,27 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
        if(urban&&!bridge){
         add('paving',worldUV(geomLine(a,b,w+2.55,.058,.001)));
         add('paving',roadDisc(a,w+2.55,.056));
-        if(!mobile)for(const side of [-1,1]){const q=offset(a,b,side*(w/2+.11));add('curb',geomLine(...q,.19,.075,.002));}
+        for(const side of [-1,1]){const q=offset(a,b,side*(w/2+.11));add('curb',geomLine(...q,.19,.075,.002));}
        }
        add('asphalt',worldUV(geomLine(a,b,w,.074,lift+.010)));
        if(urban&&!bridge)add('asphalt',roadDisc(a,w,.080));
        if(major&&t.oneway!=='yes'&&t.oneway!=='-1'&&len>13){
         for(let d=5;d<len-4;d+=8){const v=k=>[a[0]+(b[0]-a[0])*k/len,a[1]+(b[1]-a[1])*k/len];add('mark',geomLine(v(d),v(Math.min(d+2.6,len-3)),.105,.007,lift+.085));}
        }
-       if(!mobile&&major&&!bridge&&len>27){
+       if(major&&!bridge&&len>(mobile?44:27)){
         const q=offset(a,b,w/2+.9),x=(q[0][0]+q[1][0])/2,n=(q[0][1]+q[1][1])/2,y=sample([x,n]);
         if(clearDecoration(x,n)){
          add('lamp',cylinderAt(.052,.085,5.5,x,y+2.75,n));
          const nx=x-(x-(a[0]+b[0])/2)*.20,nn=n-(n-(a[1]+b[1])/2)*.20;
          const arm=geomLine([x,n],[nx,nn],.095,.095,5.38);add('lamp',arm);
          add('lampglass',boxAt(.32,.095,.21,nx,y+5.40,nn));
+         if(hashString(f.id)%5===0){
+          const side=offset(a,b,w/2+1.6),tx=(side[0][0]*.72+side[1][0]*.28),tn=(side[0][1]*.72+side[1][1]*.28);
+          if(clearDecoration(tx,tn)){
+           const ty=sample([tx,tn]);add('trunk',cylinderAt(.10,.16,3.8,tx,ty+1.9,tn));
+           const crown=new THREE.IcosahedronGeometry(1.7,mobile?0:1);crown.scale(1,1.3,1);crown.translate(tx,ty+4.0,-tn);add('leaf',crown);
+          }
+         }
         }
        }
      }
@@ -134,11 +145,11 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=!mobile;mesh.castShadow=!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
-  tiles.set(k,{group,collider,features,waters,bridges});loaded.add(k);
+  tiles.set(k,{group,collider,features,waters,bridges,art});loaded.add(k);
  }
  function getOwners(k){return manifest?(manifest.owners[k]||[]):fallback.has(k)?[k]:[];}
  const queue=[];let inFlight=0;
@@ -156,16 +167,16 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  let lastUpdate=0,lastKey='';
  function update(x,n){
   const current=key(x,n),now=performance.now();if(current===lastKey&&now-lastUpdate<220)return;lastKey=current;lastUpdate=now;
-  const wanted=new Set(featuresWithin(x,n,mobile?215:430).flatMap(getOwners));
+  const wanted=new Set(featuresWithin(x,n,mobile?215:unified?320:430).flatMap(getOwners));
   const distance=k=>{const [a,b]=k.split('_').map(Number);return Math.hypot((a+.5)*TILE-x,(b+.5)*TILE-n);};
   for(const k of [...wanted].sort((a,b)=>distance(a)-distance(b)))load(k);
   queue.sort((a,b)=>distance(a.k)-distance(b.k));pump();
-  const keep=new Set(featuresWithin(x,n,mobile?420:720).flatMap(getOwners));
+  const keep=new Set(featuresWithin(x,n,mobile?420:unified?520:720).flatMap(getOwners));
   for(const [k,t] of tiles)if(!keep.has(k)){t.group.removeFromParent();t.group.traverse(o=>o.geometry?.dispose());tiles.delete(k);loaded.delete(k);}
  }
  function blocked(x,n){
   if(!insideBounds(x,n,manifest?.bounds||bounds)||(!manifest&&Math.hypot(x,n)>970))return true;
-  if((mobile||Math.hypot(x,n)>510)&&getOwners(key(x,n)).some(k=>!loaded.has(k)))return true;
+  if((unified||mobile||Math.hypot(x,n)>510)&&getOwners(key(x,n)).some(k=>!loaded.has(k)))return true;
   let wet=false,bridge=false;
   for(const k of featuresWithin(x,n,48).flatMap(getOwners)){
    const t=tiles.get(k);if(!t)continue;
@@ -198,5 +209,5 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return {path,to,from,i:0,offset:0};
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
- return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }
