@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';
+import * as THREE from 'three';
+import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js';
+const data=await fs.readFile(new URL('./output/Campus-Blender-Test.glb',import.meta.url));
+const ab=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
+const start=performance.now();
+const gltf=await new GLTFLoader().parseAsync(ab,'');
+let meshes=0,triangles=0,materials=new Set();
+gltf.scene.traverse(o=>{if(o.isMesh){meshes++;let g=o.geometry;triangles+=(g.index?g.index.count:g.attributes.position.count)/3;materials.add(o.material.name)}});
+const size=new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()).toArray();
+if (!meshes || triangles<1 || Math.abs(size[0]-54)>.01 || Math.abs(size[2]-42)>.01) throw new Error('Bad geometry or dimensions: '+size);
+const result={loaded:true,threeRevision:THREE.REVISION,meshes,triangles,materials:materials.size,boundsMetres:size,parseMs:Math.round(performance.now()-start)};
+console.log(result);await fs.writeFile(new URL('./output/three-import-test.json',import.meta.url),JSON.stringify(result,null,2));

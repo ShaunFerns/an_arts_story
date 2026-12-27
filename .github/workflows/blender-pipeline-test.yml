@@ -1,0 +1,50 @@
+name: Blender asset pipeline proof of concept
+on:
+  push:
+    branches: [blender-pipeline-proof]
+    paths:
+      - 'tools/blender-pipeline/**'
+      - '.github/workflows/blender-pipeline-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  asset-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/blender-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Generate scene, render and GLB
+        run: blender -b -t 4 --python-exit-code 1 --python build_scene.py -- output
+      - name: Install the game's pinned Three.js and browser tooling
+        run: |
+          npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1
+          mkdir -p vendor/addons
+          cp node_modules/three/build/three.module.js vendor/three.module.js
+          cp -R node_modules/three/examples/jsm/. vendor/addons/
+          npx playwright install --with-deps chromium
+      - name: Validate GLB in Three.js
+        run: node import_test.mjs
+      - name: Test desktop and mobile viewport in Chromium
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/blender-viewer-server.log 2>&1 &
+          sleep 1
+          node browser-check.mjs
+      - name: Save editable source, preview, GLB and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-pipeline-evidence
+          path: tools/blender-pipeline/output/
+          if-no-files-found: warn

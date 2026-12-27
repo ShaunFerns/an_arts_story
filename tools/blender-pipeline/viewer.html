@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blender to Three.js • campus asset test</title>
+<style>html,body{height:100%;margin:0;overflow:hidden;background:#d2e3e7;font:14px system-ui;color:#172e31}canvas{display:block;width:100%;height:100%;touch-action:none}.status{position:absolute;top:14px;left:14px;max-width:calc(100% - 48px);background:#f8f6eee8;padding:12px 15px;border-radius:10px;box-shadow:0 3px 20px #0002}.status strong{display:block;font-size:15px}.status span{display:block;font-size:12px;margin-top:3px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script></head><body><aside class="status"><strong>Campus scene · asset test</strong><span id="status">Loading model…</span></aside>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xd6e8ed);
+scene.fog=new THREE.Fog(0xd6e8ed,95,170);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
+camera.position.set(18,8,23);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,4.3,-3.5);
+controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.49; controls.minDistance=5; controls.maxDistance=85; controls.update();
+scene.add(new THREE.HemisphereLight(0xe4f0ff,0xa69a7f,2.4));
+const sun=new THREE.DirectionalLight(0xffedcd,3); sun.position.set(-29,42,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-32,right:32,top:25,bottom:-25,near:1,far:110});sun.shadow.normalBias=.035;scene.add(sun);
+let loaded=false;
+const t=performance.now();
+try{
+ const gltf=await new GLTFLoader().loadAsync('./output/Campus-Blender-Test.glb');
+ gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ scene.add(gltf.scene); loaded=true;
+ const bounds=new THREE.Box3().setFromObject(gltf.scene), size=new THREE.Vector3();bounds.getSize(size);
+ if(innerWidth<600){camera.position.set(24,12,39);controls.update();}
+ renderer.render(scene,camera);
+ window.testResult={loaded,threeRevision:THREE.REVISION,loadMs:Math.round(performance.now()-t),bounds:size.toArray(),triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls};
+ document.getElementById('status').textContent='GLB loaded · drag to orbit · pinch to zoom';
+}catch(e){window.testResult={loaded:false,error:String(e)};document.getElementById('status').textContent=String(e);throw e;}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+</script></body></html>
