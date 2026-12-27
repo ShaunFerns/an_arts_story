@@ -15,6 +15,7 @@ try {
  await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isHidden());await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isVisible());
  await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'first-person');await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'third-person');
  const data=await page.evaluate(()=>window.__artsGeo.city);console.log('City diagnostics',JSON.stringify(data));
+ assert.equal(data.artDirection,'stylised');assert(data.visuals.roofs>0,'Expected pitched roofs in loaded city');
  assert(data.destinations.some(d=>d.name==='Linenhall'));assert(data.destinations.some(d=>d.name==='Bolton Street'));
  if(data.source==='Expanded OSM snapshot')assert(data.destinations.some(d=>d.name==='Aungier Street'&&d.available));
  await page.screenshot({path:'/tmp/city-preview-rathdown.png',timeout:90000}).catch(e=>console.warn(e.message));
@@ -45,6 +46,7 @@ try {
  await mobile.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.mobile&&window.__artsGeo.city.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:120000});
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.perspective),'first-person');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.profile),'mobile');
+ assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.artDirection),'stylised');
  assert(await mobile.locator('#cityMap').isHidden());
  assert(await mobile.locator('[data-key="KeyW"]').isVisible());
  const noMenu=await mobile.locator('[data-key="KeyW"]').evaluate(b=>!b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})));
