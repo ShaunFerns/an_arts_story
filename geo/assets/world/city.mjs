@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,landmarkPanel,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
+import {inCampus} from './campus-preview.mjs';
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true}={}){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,campusOwned=null}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -78,6 +79,9 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    if(p.length<2)continue;
    const source=f.sourceId||f.id;
    const old=legacyCovered(f,ids);
+   const authored=campusOwned?.has(source);
+   if(authored&&['building','land'].includes(f.kind))continue;
+   if(authored&&['road','barrier'].includes(f.kind)&&p.every(q=>inCampus(q[0],q[1],32)))continue;
    // Preserve the photographed campus and special Smithfield objects.
    if(!unified&&!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
    if(f.kind==='building'){
@@ -126,6 +130,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
     if(f.kind==='barrier')obstacles.push(f);
     if(f.kind==='road'&&t.area==='yes'){add(walking?'paving':'asphalt',worldUV(poly(p,0,.08)));continue;}
     for(let i=1;i<p.length;i++){
+     if(authored&&inCampus((p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2,30))continue;
      if(f.kind==='barrier'){const d=barrierDimensions(t);add('wall',geomLine(p[i-1],p[i],d.width,d.height));}
      else if(f.kind==='tram'){
       const a=p[i-1],b=p[i];
@@ -237,5 +242,5 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return {path,to,from,i:0,offset:0};
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
- return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:campusOwned?'authored-campus':unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }

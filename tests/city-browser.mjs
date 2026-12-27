@@ -15,10 +15,20 @@ try {
  await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isHidden());await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isVisible());
  await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'first-person');await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'third-person');
  const data=await page.evaluate(()=>window.__artsGeo.city);console.log('City diagnostics',JSON.stringify(data));
- assert.equal(data.artDirection,'stylised');assert(data.visuals.roofs>0,'Expected pitched roofs in loaded city');
+ assert.equal(data.artDirection,'authored-campus');assert(data.visuals.roofs>0,'Expected pitched roofs in loaded city');
  assert(data.destinations.some(d=>d.name==='Linenhall'));assert(data.destinations.some(d=>d.name==='Bolton Street'));
  if(data.source==='Expanded OSM snapshot')assert(data.destinations.some(d=>d.name==='Aungier Street'&&d.available));
- await page.screenshot({path:'/tmp/city-preview-rathdown.png',timeout:90000}).catch(e=>console.warn(e.message));
+ const campus=await page.evaluate(()=>window.__artsGeo.authoredCampus);
+ assert(campus?.sourceMeshes>100&&campus?.batches>20&&campus.ownedFeatures>100,'Authored campus missing');
+ console.log('Authored campus geometry',JSON.stringify(campus));
+ await page.screenshot({path:'/tmp/city-preview-rathdown.png',timeout:90000});
+ for(const id of ['rathdown','east','central','way/516821744','way/516821745']){
+  const view=await page.evaluate(id=>window.__artsGeo.campusReviewView(id),id);
+  assert(view,'No reference viewpoint: '+id);
+  await page.waitForTimeout(500);
+  console.log('Authored campus viewpoint',JSON.stringify(view),JSON.stringify(await page.evaluate(()=>window.__artsGeo.performance)));
+  await page.screenshot({path:'/tmp/city-preview-authored-'+id.replace('/','-')+'.png',timeout:90000});
+ }
  for(const name of data.source==='Expanded OSM snapshot'?['Linenhall','Bolton Street','Aungier Street']:['Linenhall','Bolton Street']){
   const i=data.destinations.findIndex(d=>d.name===name);
   const review=await page.evaluate(i=>window.__artsGeo.cityReviewCampus(i,true),i);
@@ -46,12 +56,13 @@ try {
  await mobile.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.mobile&&window.__artsGeo.city.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:120000});
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.perspective),'first-person');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.profile),'mobile');
- assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.artDirection),'stylised');
+ assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.artDirection),'authored-campus');
  assert(await mobile.locator('#cityMap').isHidden());
  assert(await mobile.locator('[data-key="KeyW"]').isVisible());
  const noMenu=await mobile.locator('[data-key="KeyW"]').evaluate(b=>!b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})));
  assert(noMenu,'Long press menu must be suppressed');
  assert.equal(await mobile.locator('[data-key="KeyW"]').evaluate(b=>getComputedStyle(b).userSelect),'none');
+ await mobile.screenshot({path:'/tmp/city-preview-authored-mobile-start.png',timeout:90000});
  const session=await mobile.context().newCDPSession(mobile);
  const touch=async(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points});
  const centre=async(key,id)=>{const b=await mobile.locator('[data-key="'+key+'"]').boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2,id};};
