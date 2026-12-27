@@ -29,7 +29,64 @@ const shrubHues=[0x454d2f,0x59623b,0x62623c,0x77704b,0x9a895b].map(c=>new THREE.
 const evergreenHues=[0x304b29,0x405e2b,0x587035,0x6f813b].map(c=>new THREE.Color(c));
 const dryPlantHues=[0x88754b,0x94835a,0x756841,0x5e653e].map(c=>new THREE.Color(c));
 
+
+// City reference precinct: retain surveyed/photograph-led plant locations and
+// dimensions, but build sculptural crowns instead of thousands of double-sided
+// individual leaves. The narrative game's original landscape remains intact.
+let cityPlanting=null;
+export function setCampusPlantingProfile(profile){cityPlanting=profile;}
+const crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,flatShading:true});
+const crownLow=new THREE.IcosahedronGeometry(1,0),crownHigh=new THREE.IcosahedronGeometry(1,1);
+const mobileStem=new THREE.CylinderGeometry(.6,1,1,5);
+const leafPalette=[0x718c51,0x809b5c,0x618052,0x8b9b61,0x57754a].map(c=>new THREE.Color(c));
+const hedgePalette=[0x63814d,0x79935c,0x567348].map(c=>new THREE.Color(c));
+function addStyledPlanting(parent,plants,name,mobile){
+ const cells=new Map();
+ function cell(x,z){
+  const k=Math.floor(x/32)+','+Math.floor(z/32);
+  if(!cells.has(k))cells.set(k,{stem:[],crown:[]});return cells.get(k);
+ }
+ function shape(bucket,x,y,z,sx,sy,sz,r,palette){
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler((r()-.5)*.24,r()*Math.PI,0));
+  bucket.crown.push([new THREE.Matrix4().compose(vector(x,y,z),q,vector(sx,sy,sz)),palette[Math.floor(r()*palette.length)]]);
+ }
+ function stem(bucket,a,b,w){
+  const delta=b.clone().sub(a);if(delta.length()<.015)return;
+  bucket.stem.push(new THREE.Matrix4().compose(a.clone().lerp(b,.5),new THREE.Quaternion().setFromUnitVectors(vertical,delta.clone().normalize()),vector(w,delta.length(),w)));
+ }
+ for(const {x,y,z,height:h,width,young=false,shrub=false,winter=false,seed} of plants){
+  if(h<=0||width<=0)continue;
+  const r=generator(seed),bucket=cell(x,z),g=vector(x,y,z),w=width/2;
+  if(shrub){
+   if(shrub==='grasses'||shrub==='multistem'||winter){
+    const num=shrub==='multistem'?8:mobile?5:9;
+    for(let i=0;i<num;i++){const a=i*2.39996,reach=w*(.3+r()*.65),top=vector(x+Math.cos(a)*reach,y+h*(.6+r()*.4),z+Math.sin(a)*reach);
+     stem(bucket,g,top,shrub==='multistem'?.009:.013);
+     if(!winter&&shrub!=='multistem')shape(bucket,top.x,top.y-.06,top.z,w*.10,h*.19,w*.11,r,hedgePalette);}
+    continue;
+   }
+   const clipped=['hedge','clipped','mound'].includes(shrub),n=clipped?3:mobile?2:4;
+   for(let i=0;i<n;i++){const a=i*2.39996,reach=i===0?0:w*.35;
+    shape(bucket,x+Math.cos(a)*reach,y+h*.52,z+Math.sin(a)*reach,w*(i===0?.85:.58),h*(clipped?.53:.47),w*(i===0?.85:.58),r,hedgePalette);}
+   continue;
+  }
+  const top=vector(x+w*(r()-.5)*.13,y+h*.82,z+w*(r()-.5)*.13);
+  stem(bucket,g,top,Math.max(.055,h*.024));
+  for(let i=0;i<(young?4:6);i++){
+   const a=i*2.39996,reach=w*(.45+r()*.22),dy=h*(.57+r()*.23),tip=vector(x+Math.cos(a)*reach,y+dy,z+Math.sin(a)*reach);
+   stem(bucket,g.clone().lerp(top,.54+r()*.24),tip,Math.max(.018,h*.007));
+   if(!winter)shape(bucket,tip.x,tip.y+.03*h,tip.z,w*.54,h*.18,w*.53,r,leafPalette);
+  }
+  if(!winter)shape(bucket,top.x,y+h*.81,top.z,w*.59,h*.20,w*.59,r,leafPalette);
+ }
+ for(const [k,b] of cells){
+  if(b.stem.length){const m=new THREE.InstancedMesh(mobileStem,bark,b.stem.length);b.stem.forEach((v,i)=>m.setMatrixAt(i,v));m.name=name+' · sculptural trunks '+k;m.computeBoundingSphere();parent.add(m);}
+  if(b.crown.length){const m=new THREE.InstancedMesh(mobile?crownLow:crownHigh,crownMaterial,b.crown.length);b.crown.forEach(([v,c],i)=>{m.setMatrixAt(i,v);m.setColorAt(i,c);});m.name=name+' · sculptural crowns '+k;m.computeBoundingSphere();parent.add(m);}
+ }
+}
+
 export function addPlanting(parent,plants,name) {
+ if(cityPlanting)return addStyledPlanting(parent,plants,name,cityPlanting==='mobile');
  const branches=[],leaves=[];
  function branch(a,b,r){
   const delta=b.clone().sub(a);
