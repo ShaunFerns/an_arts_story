@@ -1,7 +1,7 @@
 name: Build city-world development preview
 on:
   push:
-    branches: [world-development, city-polish]
+    branches: [world-development, city-polish, grangegorman-quality]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,10 +19,14 @@ jobs:
           node tests/city.test.mjs
           node tests/collision.test.mjs
           node tests/semester.test.mjs
+      - uses: actions/cache@v4
+        with:
+          path: geo/city-data
+          key: city-osm-v1-3791832ef7e0b784185535e3a1cc5ae1b190c4be1bdd4e23dffaec5501c3ca6b
       - name: Fetch and validate expanded OSM snapshot
         id: citydata
         continue-on-error: true
-        run: python3 scripts/build-city-data.py
+        run: if ! test -f geo/city-data/manifest.json; then python3 scripts/build-city-data.py; fi
       - name: Prepare offline-servable preview
         run: |
           npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1
