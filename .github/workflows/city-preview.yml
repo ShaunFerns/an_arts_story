@@ -1,7 +1,7 @@
 name: Build city-world development preview
 on:
   push:
-    branches: [world-development]
+    branches: [world-development, city-polish]
   workflow_dispatch:
 permissions:
   contents: read
