@@ -12,6 +12,8 @@ try {
  await page.locator('#cityModeButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.transport),'cycle');
  await page.locator('#cityAutoButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.auto),true);
  await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>window.__artsGeo.city.auto),false);
+ await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isHidden());await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isVisible());
+ await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'first-person');await page.locator('#cityView').click();assert.equal(await page.evaluate(()=>window.__artsGeo.perspective),'third-person');
  const data=await page.evaluate(()=>window.__artsGeo.city);console.log('City diagnostics',JSON.stringify(data));
  assert(data.destinations.some(d=>d.name==='Linenhall'));assert(data.destinations.some(d=>d.name==='Bolton Street'));
  if(data.source==='Expanded OSM snapshot')assert(data.destinations.some(d=>d.name==='Aungier Street'&&d.available));
@@ -20,7 +22,8 @@ try {
   const i=data.destinations.findIndex(d=>d.name===name);
   const review=await page.evaluate(i=>window.__artsGeo.cityReviewCampus(i),i);
   assert(review&&review.distance<180,'No clear mapped approach near '+name);
-  console.log('City campus review',JSON.stringify(review));
+  console.log('City campus review',JSON.stringify(review),JSON.stringify(await page.evaluate(()=>window.__artsGeo.performance)));
+  assert.equal(await page.evaluate(()=>window.__artsGeo.city.failed),0,'Map chunk rendering failed');
   await page.screenshot({path:'/tmp/city-preview-'+name.toLowerCase().replaceAll(' ','-')+'.png',timeout:90000}).catch(e=>console.warn(e.message));
  }
  assert.deepEqual(errors,[]);
