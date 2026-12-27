@@ -4,7 +4,7 @@ import {createCityMaterials,facadeStyle,facadeGeometry,worldUV,hashString,random
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -22,6 +22,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  const tiles=new Map(),pending=new Map(),failed=new Map(), loaded=new Set();
  const mats=Object.fromEntries(Object.entries({street:0x626568,walk:0xadaba3,brick:0x9c7969,stone:0xb8b3a5,cream:0xc9beaa,roof:0x57595b,green:0x6e8c60,water:0x597c89,rail:0x6b6660,wall:0x9e998c,bridge:0x63666a}).map(([k,color])=>[k,new THREE.MeshStandardMaterial({color,roughness:.92})]));
  Object.assign(mats,detailMaterials||createCityMaterials());
+ if(mobile)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side});
  const root=new THREE.Group();root.name='Progressively loaded Dublin context';scene.add(root);
  // The existing 2.2 km terrain contains a locally lowered Broadstone area.
  // Never place a flat plane over it: add only the outer east and south strips.
@@ -34,6 +35,10 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  const geomLine=(a,b,w,thick,offset=0)=>{
   const dx=b[0]-a[0],dn=b[1]-a[1],ay=sample(a),by=sample(b),d=new THREE.Vector3(dx,by-ay,-dn);
   if(d.length()<.05)return null;
+  if(mobile&&thick<=.20&&offset<.3){
+   const l=Math.hypot(dx,dn)||1,ox=-dn/l*w/2,on=dx/l*w/2,ya=ay+thick+offset,yb=by+thick+offset;
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([a[0]+ox,ya,-a[1]-on,b[0]-ox,yb,-b[1]+on,b[0]+ox,yb,-b[1]-on,a[0]+ox,ya,-a[1]-on,a[0]-ox,ya,-a[1]+on,b[0]-ox,yb,-b[1]+on],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();return g;
+  }
   const g=new THREE.BoxGeometry(w,thick,d.length()+.04);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize()));
   g.translate((a[0]+b[0])/2,(ay+by)/2+thick/2+offset,-(a[1]+b[1])/2);return g;
@@ -47,7 +52,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  function build(k,features){
   const group=new THREE.Group();group.name='City chunk '+k; const batches=new Map(),obstacles=[],waters=[],bridges=[];
   const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
-  const roadDisc=(p,w,offset)=>{const g=new THREE.CircleGeometry(w/2,12);g.rotateX(-Math.PI/2);g.translate(p[0],sample(p)+offset,-p[1]);return worldUV(g);};
+  const roadDisc=(p,w,offset)=>{const g=new THREE.CircleGeometry(w/2,mobile?8:12);g.rotateX(-Math.PI/2);g.translate(p[0],sample(p)+offset,-p[1]);return worldUV(g);};
   const buildingPolygons=features.filter(f=>f.kind==='building').map(f=>f.coords);
   const roadLines=features.filter(f=>f.kind==='road');
   const clearDecoration=(x,n)=>!buildingPolygons.some(p=>inPolygon([x,n],p))&&!roadLines.some(f=>f.coords.slice(1).some((b,i)=>distanceToSegment([x,n],f.coords[i],b)<roadWidth(f.tags)/2+.35));
@@ -60,7 +65,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
    const source=f.sourceId||f.id;
    const old=legacyCovered(f,ids);
    // Preserve the photographed campus and special Smithfield objects.
-   if(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building')continue;
+   if(!mobile&&(old||ids.has(source)&&/cobblestone|smithfield/i.test(ids.get(source).name||'')&&f.kind==='building'))continue;
    if(f.kind==='building'){
     const style=facadeStyle(f),h=estimatedUrbanHeight(f);
     const fgeo=facadeGeometry(p,sample(centre(p))+.02,h,style);
@@ -69,7 +74,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
     add('slate',worldUV(poly(p,0,h+.035),.33));obstacles.push(f);
    }else if(f.kind==='land'){
     add('grass',worldUV(poly(p,0,.026),.27));
-    if(['park','garden'].includes(t.leisure)||t.natural==='wood'||t.landuse==='forest'){
+    if(!mobile&&(['park','garden'].includes(t.leisure)||t.natural==='wood'||t.landuse==='forest')){
      const rnd=randomFrom(hashString(source)),xs=p.map(q=>q[0]),ns=p.map(q=>q[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minN=Math.min(...ns),maxN=Math.max(...ns);
      const count=Math.min(14,Math.floor((maxX-minX)*(maxN-minN)/310)),placed=[];
      for(let i=0;i<count*3&&placed.length<count;i++){
@@ -106,14 +111,14 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
        if(urban&&!bridge){
         add('paving',worldUV(geomLine(a,b,w+2.55,.058,.001)));
         add('paving',roadDisc(a,w+2.55,.056));
-        for(const side of [-1,1]){const q=offset(a,b,side*(w/2+.11));add('curb',geomLine(...q,.19,.075,.002));}
+        if(!mobile)for(const side of [-1,1]){const q=offset(a,b,side*(w/2+.11));add('curb',geomLine(...q,.19,.075,.002));}
        }
        add('asphalt',worldUV(geomLine(a,b,w,.074,lift+.010)));
        if(urban&&!bridge)add('asphalt',roadDisc(a,w,.080));
        if(major&&t.oneway!=='yes'&&t.oneway!=='-1'&&len>13){
         for(let d=5;d<len-4;d+=8){const v=k=>[a[0]+(b[0]-a[0])*k/len,a[1]+(b[1]-a[1])*k/len];add('mark',geomLine(v(d),v(Math.min(d+2.6,len-3)),.105,.007,lift+.085));}
        }
-       if(major&&!bridge&&len>27){
+       if(!mobile&&major&&!bridge&&len>27){
         const q=offset(a,b,w/2+.9),x=(q[0][0]+q[1][0])/2,n=(q[0][1]+q[1][1])/2,y=sample([x,n]);
         if(clearDecoration(x,n)){
          add('lamp',cylinderAt(.052,.085,5.5,x,y+2.75,n));
@@ -129,29 +134,38 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=true;mesh.castShadow=name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name);group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);mesh.receiveShadow=!mobile;mesh.castShadow=!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
   tiles.set(k,{group,collider,features,waters,bridges});loaded.add(k);
  }
  function getOwners(k){return manifest?(manifest.owners[k]||[]):fallback.has(k)?[k]:[];}
+ const queue=[];let inFlight=0;
+ function pump(){
+  while(inFlight<(mobile?2:24)&&queue.length){
+   const {k,done}=queue.shift();inFlight++;
+   fetch(new URL(k+'.json',url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(f=>mobile?new Promise(resolve=>requestAnimationFrame(()=>{try{build(k,f);resolve();}catch(e){console.warn('City chunk build failed',e);failed.set(k,Date.now());resolve();}})):build(k,f)).catch(e=>{failed.set(k,Date.now());console.warn('City chunk unavailable',k,e);}).finally(()=>{pending.delete(k);inFlight--;done();pump();});
+  }
+ }
  function load(k){
   if(tiles.has(k)||pending.has(k)||Date.now()-(failed.get(k)||0)<15000)return;
   if(!manifest){build(k,fallback.get(k)||[]);return;}
-  const task=fetch(new URL(k+'.json',url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(f=>build(k,f)).catch(e=>{failed.set(k,Date.now());console.warn('City chunk unavailable',k,e);}).finally(()=>pending.delete(k));pending.set(k,task);
+  let done;const task=new Promise(resolve=>done=resolve);pending.set(k,task);queue.push({k,done});
  }
  let lastUpdate=0,lastKey='';
  function update(x,n){
   const current=key(x,n),now=performance.now();if(current===lastKey&&now-lastUpdate<220)return;lastKey=current;lastUpdate=now;
-  const wanted=new Set(featuresWithin(x,n,430).flatMap(getOwners));
-  for(const k of wanted)load(k);
-  const keep=new Set(featuresWithin(x,n,720).flatMap(getOwners));
+  const wanted=new Set(featuresWithin(x,n,mobile?215:430).flatMap(getOwners));
+  const distance=k=>{const [a,b]=k.split('_').map(Number);return Math.hypot((a+.5)*TILE-x,(b+.5)*TILE-n);};
+  for(const k of [...wanted].sort((a,b)=>distance(a)-distance(b)))load(k);
+  queue.sort((a,b)=>distance(a.k)-distance(b.k));pump();
+  const keep=new Set(featuresWithin(x,n,mobile?420:720).flatMap(getOwners));
   for(const [k,t] of tiles)if(!keep.has(k)){t.group.removeFromParent();t.group.traverse(o=>o.geometry?.dispose());tiles.delete(k);loaded.delete(k);}
  }
  function blocked(x,n){
   if(!insideBounds(x,n,manifest?.bounds||bounds)||(!manifest&&Math.hypot(x,n)>970))return true;
-  if(Math.hypot(x,n)>510&&getOwners(key(x,n)).some(k=>!loaded.has(k)))return true;
+  if((mobile||Math.hypot(x,n)>510)&&getOwners(key(x,n)).some(k=>!loaded.has(k)))return true;
   let wet=false,bridge=false;
   for(const k of featuresWithin(x,n,48).flatMap(getOwners)){
    const t=tiles.get(k);if(!t)continue;
@@ -184,5 +198,5 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return {path,to,from,i:0,offset:0};
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
- return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }
