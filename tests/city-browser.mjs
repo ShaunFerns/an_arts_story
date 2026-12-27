@@ -7,10 +7,13 @@ try {
  await page.goto('http://127.0.0.1:8765/geo/?city=1&test=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city,{},{timeout:120000});
  await page.waitForFunction(()=>window.__artsGeo.city.chunks>0,{},{timeout:45000});
- await page.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2',{},{timeout:45000});
+ await page.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2'&&window.__artsGeo.city.walkerAsset==='rigged-walker-v1',{},{timeout:45000});
  assert.equal(await page.locator('#cityModeButton').innerText(),'Dismount (B)');
  await page.locator('#cityModeButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.transport),'walk');
+ await page.waitForFunction(()=>window.__artsGeo.city.walkerVisible&&!window.__artsGeo.city.legacyPlayerVisible&&window.__artsGeo.city.walkerAnimation?.clip==='CampusIdle',{},{timeout:15000});
+ await page.screenshot({path:'/tmp/city-preview-walking-character.png',timeout:90000});
  await page.locator('#cityModeButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.transport),'cycle');
+ await page.waitForFunction(()=>!window.__artsGeo.city.walkerVisible&&!window.__artsGeo.city.legacyPlayerVisible,{},{timeout:15000});
  await page.locator('#cityAutoButton').click();assert.equal(await page.evaluate(()=>window.__artsGeo.city.auto),true);
  await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>window.__artsGeo.city.auto),false);
  await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isHidden());await page.locator('#cityMapToggle').click();assert(await page.locator('#cityMap').isVisible());
@@ -33,6 +36,10 @@ try {
    const after=await page.evaluate(()=>window.__artsGeo.city.pose);assert(Math.hypot(after[0]-before[0],after[1]-before[1])>.015,'Cyclist did not move');
    await page.keyboard.down('KeyS');await page.waitForFunction(()=>window.__artsGeo.city.speed===0,{},{timeout:20000});await page.keyboard.up('KeyS');
    console.log('Cycling acceleration and braking confirmed on clear mapped approach');
+   await page.locator('#cityModeButton').click();await page.waitForFunction(()=>window.__artsGeo.city.walkerVisible,{},{timeout:15000});
+   await page.keyboard.down('KeyW');await page.waitForFunction(()=>window.__artsGeo.city.walkerAnimation?.clip==='CampusWalk',{},{timeout:15000});await page.keyboard.up('KeyW');
+   await page.waitForFunction(()=>window.__artsGeo.city.walkerAnimation?.clip==='CampusIdle',{},{timeout:15000});await page.locator('#cityModeButton').click();
+   console.log('Standing, moving and idle commuter verified after dismount');
   }
  }
  assert.deepEqual(errors,[]);
@@ -45,7 +52,10 @@ try {
  const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
  await mobile.goto('http://127.0.0.1:8765/geo/?city=1&test=1',{waitUntil:'domcontentloaded'});
  await mobile.waitForFunction(()=>window.__artsGeo?.ready&&window.__artsGeo.city?.mobile&&window.__artsGeo.city.chunks>0&&window.__artsGeo.city.pending===0,{},{timeout:120000});
- await mobile.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2',{},{timeout:45000});
+ await mobile.waitForFunction(()=>window.__artsGeo.city.cyclistAsset==='rigged-v2'&&window.__artsGeo.city.walkerAsset==='rigged-walker-v1',{},{timeout:45000});
+ await mobile.locator('#cityModeButton').click();await mobile.locator('#cityView').click();await mobile.waitForFunction(()=>window.__artsGeo.city.walkerVisible&&!window.__artsGeo.city.legacyPlayerVisible,{},{timeout:15000});
+ await mobile.screenshot({path:'/tmp/city-preview-mobile-walking-character.png',timeout:90000});
+ await mobile.locator('#cityModeButton').click();await mobile.locator('#cityView').click();await mobile.waitForFunction(()=>!window.__artsGeo.city.walkerVisible&&!window.__artsGeo.city.legacyPlayerVisible,{},{timeout:15000});
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.perspective),'first-person');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.profile),'mobile');
  assert.equal(await mobile.evaluate(()=>window.__artsGeo.city.artDirection),'stylised');

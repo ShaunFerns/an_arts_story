@@ -8,6 +8,7 @@ export async function exportCampusScene(scene,city,hero,anchor){
  const root=new THREE.Group();root.name='Grangegorman | game environment';root.userData={anchor,units:'metres',bounds:B,source:'OpenStreetMap contributors (ODbL 1.0); original authored architectural assets',heightCaveat:'Visual estimates, not survey'};
  const mats=new Map(),stats={objects:0,triangles:0,instances:0,tiles:[],hero:[]};
  function material(m,vertexColors=false){
+  if(Array.isArray(m))return m.map(x=>material(x,vertexColors));
   const k=m.uuid+':'+vertexColors;if(mats.has(k))return mats.get(k);
   let c=m.isMeshLambertMaterial?new THREE.MeshStandardMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors||vertexColors,roughness:.88,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,depthWrite:m.depthWrite}):m.clone();
   if(vertexColors)c.vertexColors=true;
@@ -29,6 +30,7 @@ export async function exportCampusScene(scene,city,hero,anchor){
   }
   const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(p,3));if(nrm)geom.setAttribute('normal',new THREE.BufferAttribute(n,3));else geom.computeVertexNormals();
   if(uv)geom.setAttribute('uv',new THREE.BufferAttribute(u,2));if(colors)geom.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  if(Array.isArray(o.material)){for(let i=0;i<o.count;i++)for(const g0 of g.groups)geom.addGroup(i*src.count+g0.start,g0.count,g0.materialIndex);}
   if(g!==o.geometry)g.dispose();stats.instances+=o.count;return new THREE.Mesh(geom,material(o.material,!!colors));
  }
  function terrain(o){

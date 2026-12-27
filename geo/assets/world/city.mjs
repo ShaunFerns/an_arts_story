@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createWalker} from './rigged-walker.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,landmarkPanel,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
@@ -226,6 +227,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   const l=all.find(f=>rx.test(f.name)); if(l||fallbackPosition)destinations.push({name,position:l?.position||fallbackPosition,available:!!manifest||Math.hypot(...(l?.position||fallbackPosition))<950});
  }
  const {bike,animate:animateBike}=createBicycle();scene.add(bike);
+ const {walker,animate:animateWalker}=createWalker();scene.add(walker);
  const tram=new THREE.Group(),shell=new THREE.MeshStandardMaterial({color:0xb1b5b3,roughness:.65}),dark=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.6}),purple=new THREE.MeshStandardMaterial({color:0x80648a});
  const box=(w,h,d,x,y,z,m)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);tram.add(mesh);};
  box(2.45,2.7,9,0,1.65,0,shell);box(2.48,.24,9,0,.7,0,purple);box(2.2,1.15,.06,0,2.0,-4.53,dark);box(2.2,1.15,.06,0,2.0,4.53,dark);
@@ -242,5 +244,5 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return {path,to,from,i:0,offset:0};
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
- return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,walker,animateWalker,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }
