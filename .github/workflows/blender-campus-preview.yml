@@ -1,0 +1,38 @@
+name: Blender campus pilot verification
+on:
+  push:
+    branches: [blender-architectural-assets]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate GLB packages and LOD logic
+        run: node --test tests/blender-campus.test.mjs
+      - name: Prepare local Three.js and browser
+        run: |
+          npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1
+          mkdir -p vendor
+          cp node_modules/three/build/three.module.js vendor/
+          cp -R node_modules/three/examples/jsm vendor/addons
+          npx playwright install --with-deps chromium
+      - name: Test desktop, mobile and missing-asset recovery
+        run: |
+          python3 -m http.server 8765 > /tmp/blender-campus-server.log 2>&1 &
+          sleep 2
+          node tests/blender-campus-browser.mjs
+      - name: Attach visual diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-campus-diagnostics
+          path: |
+            /tmp/blender-campus-*.png
+            /tmp/blender-campus-server.log

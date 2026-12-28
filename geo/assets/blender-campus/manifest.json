@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "origin": "Rathdown House / original projected metres",
+  "coordinates": "glTF: X east, Y elevation, Z south",
+  "collision": "Use original game OSM/entrance-aware collision world; never use asset bounds as solid collision",
+  "assets": [
+    {
+      "name": "Academic Hub and Library",
+      "id": "way/1361416599",
+      "boundsBlender": [
+        [
+          -269.6528,
+          114.6157,
+          -0.07
+        ],
+        [
+          -203.337,
+          154.85,
+          24.44
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "academic-hub-and-library-lod0.glb",
+          "bytes": 1089016,
+          "drawPrimitives": 15,
+          "triangles": 9090,
+          "textures": 2,
+          "sha256": "9990d4f571d2da9e26e42ee4c13200e390874045894f2ca783fb66e1af1c3da9",
+          "sourceObjects": 249,
+          "sourceTriangles": 9090,
+          "gzipFile": "academic-hub-and-library-lod0.glb.gz",
+          "gzipBytes": 333332,
+          "gzipSha256": "62d5b3a4fc9be2167e872b3098b63e7a602b5db5e728e4b174a9076113a23c54"
+        },
+        "lod1": {
+          "file": "academic-hub-and-library-lod1.glb",
+          "bytes": 1041504,
+          "drawPrimitives": 14,
+          "triangles": 8550,
+          "textures": 2,
+          "sha256": "d7b5a74d7507f7ea8fcaff5ce0256c6376bd72e026616a11b5977beda14655f5",
+          "sourceObjects": 217,
+          "sourceTriangles": 8550,
+          "gzipFile": "academic-hub-and-library-lod1.glb.gz",
+          "gzipBytes": 327158,
+          "gzipSha256": "85a8b69573583899ef6ae86c8a1d4e64e76c96ce88e852f76377b01ddc2d072c"
+        }
+      }
+    },
+    {
+      "name": "Central Quad",
+      "id": "way/810540712",
+      "boundsBlender": [
+        [
+          -192.7329,
+          79.7908,
+          -0.07
+        ],
+        [
+          -95.5731,
+          203.0276,
+          26.44
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "central-quad-lod0.glb",
+          "bytes": 7713508,
+          "drawPrimitives": 15,
+          "triangles": 87211,
+          "textures": 2,
+          "sha256": "0bf8b18c5d6029087ee7d2cdf1f5551e6494cd1f81a91c783a2fab6fb2942759",
+          "sourceObjects": 75,
+          "sourceTriangles": 87211,
+          "gzipFile": "central-quad-lod0.glb.gz",
+          "gzipBytes": 957222,
+          "gzipSha256": "5f334efc09f774a47714aeca708860963bee5b4a6919b10a2a48aaa0b436af05"
+        },
+        "lod1": {
+          "file": "central-quad-lod1.glb",
+          "bytes": 4350688,
+          "drawPrimitives": 13,
+          "triangles": 47383,
+          "textures": 2,
+          "sha256": "702ddf2db479da8794b769f3df8eb0242d25a8d03c61e5e9c4634c82bc5e31c2",
+          "sourceObjects": 65,
+          "sourceTriangles": 69307,
+          "gzipFile": "central-quad-lod1.glb.gz",
+          "gzipBytes": 535702,
+          "gzipSha256": "f4e8414057717bd24befe4b9b9e5aa36b6c6e9b508a10f78bfdd3ba131acafd7"
+        }
+      }
+    },
+    {
+      "name": "East Quad",
+      "id": "way/810540713",
+      "boundsBlender": [
+        [
+          50.7277,
+          -157.4722,
+          -0.4058
+        ],
+        [
+          149.873,
+          -82.4384,
+          26.2574
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "east-quad-lod0.glb",
+          "bytes": 3471372,
+          "drawPrimitives": 67,
+          "triangles": 33463,
+          "textures": 73,
+          "sha256": "69b366ea415e2fa37322e6fb18bb3162cf8c7e714736117667ff834d046adccb",
+          "sourceObjects": 899,
+          "sourceTriangles": 33463,
+          "gzipFile": "east-quad-lod0.glb.gz",
+          "gzipBytes": 1255830,
+          "gzipSha256": "6d54ab993f5964bf0634814ce72a1331ca39dad9712c557ddf67dedcf7d2848d"
+        },
+        "lod1": {
+          "file": "east-quad-lod1.glb",
+          "bytes": 2913612,
+          "drawPrimitives": 57,
+          "triangles": 21751,
+          "textures": 71,
+          "sha256": "ef91bfe5b33403e0877d4b6f44eab888f374b7a9bd56ab17fc03c4a1b9c1bd20",
+          "sourceObjects": 380,
+          "sourceTriangles": 21751,
+          "gzipFile": "east-quad-lod1.glb.gz",
+          "gzipBytes": 1148631,
+          "gzipSha256": "e3b288e7330143a4b3aee30f6afaeb218edc902e4c59c57d7f31c313d210a47b"
+        }
+      }
+    }
+  ]
+}
