@@ -1600,29 +1600,29 @@
       "kind": "public",
       "boundsBlender": [
         [
-          -166.0,
-          -164.0794,
+          -263.325,
+          -164.582,
           0.0
         ],
         [
-          150.6584,
+          151.0972,
           146.0,
-          13.2849
+          13.7638
         ]
       ],
       "levels": {
         "lod1": {
           "file": "campus-landscape-v3.glb",
-          "bytes": 4788476,
-          "drawPrimitives": 9,
-          "triangles": 49996,
-          "textures": 5,
-          "sha256": "a28f4e863fa017443df08bc16fd4d49dcfaaca7bc2b22e75f9bd9860dc960b21",
-          "sourceObjects": 120,
-          "sourceTriangles": 49996,
+          "bytes": 2331092,
+          "drawPrimitives": 7,
+          "triangles": 22572,
+          "textures": 6,
+          "sha256": "4516701dac28ef4de400e0738b774e250bf26b3392aa2dc33de30ee7e50b9b5c",
+          "sourceObjects": 141,
+          "sourceTriangles": 22572,
           "gzipFile": "campus-landscape-v3.glb.gz",
-          "gzipBytes": 1951304,
-          "gzipSha256": "ee9d260f5d034490a87fdec6c9120c033703f5c70f46964c52297f6af6c786c2"
+          "gzipBytes": 1011109,
+          "gzipSha256": "ad9754b7d3173a5da96207b939f4577284df475216549d4629f77ff08f5773c7"
         }
       }
     }

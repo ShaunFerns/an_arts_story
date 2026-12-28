@@ -8,8 +8,8 @@ export function distanceToBounds(x,n,[[x0,n0],[x1,n1]]){
  return Math.hypot(Math.max(x0-x,0,x-x1),Math.max(n0-n,0,n-n1));
 }
 export function chooseCampusLevel(distance,current,mobile){
- const near=mobile?32:75,far=mobile?55:110;
- return {level:distance<(current==='lod0'?far:near)?'lod0':'lod1',visible:distance<(mobile?280:365),unload:distance>180};
+ const near=mobile?22:65,far=mobile?40:95;
+ return {level:distance<(current==='lod0'?far:near)?'lod0':'lod1',visible:distance<(mobile?245:345),unload:distance>180};
 }
 export async function decodeCampusGlb(raw,expectedBytes){
  let data=raw,magic=new Uint8Array(raw,0,Math.min(4,raw.byteLength));

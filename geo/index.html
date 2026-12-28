@@ -120,7 +120,7 @@ if(architectureRequest){
   scene.fog.near=mobileCity?120:185;scene.fog.far=mobileCity?310:390;
   $('stage').style.background='linear-gradient(180deg,#82a8ca 0%,#a8c5df 40%,#d1dfe9 78%,#d9e1e4 100%)';
   renderer.shadowMap.enabled=!mobileCity;sun.castShadow=!mobileCity;
-  sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.mapSize.set(quality==='high'||quality==='ultra'?1536:1024,quality==='high'||quality==='ultra'?1536:1024);
   Object.assign(sun.shadow.camera,{left:-54,right:54,top:54,bottom:-54,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();
 }
 renderer.shadowMap.autoUpdate=false;
@@ -2038,7 +2038,7 @@ const rathdownStart=startAtRathdown?clearPoint(rathdownDoor.interaction,
  }))):null;
 function placeAtStart(){
  if(cityMode&&eastQuadReview){
-  const spot=[[170,-82],[118,-64],[165,-89],[117,-69]].find(([x,n])=>!collision.query(x,n)&&!intersectsPlanter(x,n));
+  const spot=(architectureRequest?[[158,-69],[153,-66],[170,-82],[118,-64]]:[[170,-82],[118,-64],[165,-89],[117,-69]]).find(([x,n])=>!collision.query(x,n)&&!intersectsPlanter(x,n));
   if(spot){const [x,n]=spot;player.position.set(x,groundHeight(x,n)+.05,-n);yaw=Math.atan2(x-105,-109-n);pitch=-.10;return;}
  }
  if(startAtRathdown){
@@ -2699,8 +2699,10 @@ async function cityReviewCampus(index,alongStreet=false){
 }
 async function reviewArchitecturalPose(x,n,targetX,targetN){
  if(!params.has('test')||!blenderCampus||!city)return null;
- player.position.set(x,playerFloor(x,n)+.05,-n);yaw=Math.atan2(x-targetX,targetN-n);pitch=-.09;travel.speed=0;travel.steer=0;travel.auto=false;
- city.update(x,n);blenderCampus.update(x,n);await Promise.all([...city.pending.values()]);sceneRendered=false;
+ city.update(x,n);blenderCampus.update(x,n);await Promise.all([...city.pending.values()]);
+ const candidates=[[x,n]];for(let r=1;r<=26;r+=2)for(let a=0;a<16;a++){const t=a*Math.PI/8;candidates.push([x+r*Math.cos(t),n+r*Math.sin(t)]);}
+ const safe=candidates.find(([a,b])=>city.readyFor(a,b)&&!city.blocked(a,b)&&!collision.query(a,b)&&!intersectsPlanter(a,b));if(!safe)return null;
+ [x,n]=safe;player.position.set(x,playerFloor(x,n)+.05,-n);yaw=Math.atan2(x-targetX,targetN-n);pitch=-.09;travel.speed=0;travel.steer=0;travel.auto=false;sceneRendered=false;
  return {x,n,blocked:city.blocked(x,n)};
 }
 async function exportCampus(){

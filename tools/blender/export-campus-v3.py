@@ -92,9 +92,9 @@ def export_group(label,obs,level):
  assert st['triangles']>0
  return {'file':path.name,**st}
 manifest={'schema':1,'origin':'Rathdown House / original projected metres','coordinates':'glTF: X east, Y elevation, Z south','collision':'Use original game OSM/entrance-aware collision world; never use asset bounds as solid collision','assets':[]}
-if '--lod1-only' in args or '--public-only' in args:
+if '--lod1-only' in args or '--public-only' in args or '--landscape-only' in args:
  manifest=json.loads((out/'manifest.json').read_text())
-for a in ([] if '--public-only' in args else sorted(assets,key=lambda o:o.get('assetName'))):
+for a in ([] if ('--public-only' in args or '--landscape-only' in args) else sorted(assets,key=lambda o:o.get('assetName'))):
  name=a.get('assetName');osm=a.get('osmId');obs=[o for o in a.children_recursive if o.type=='MESH']
  print('ASSET',name,osm,len(obs),flush=True)
  entry=next((x for x in manifest['assets'] if x['id']==osm),None) or {'name':name,'id':osm,'boundsBlender':bounds(obs),'levels':{}}
@@ -111,7 +111,8 @@ if '--context' in args:
   manifest['context'].append({'name':c.name,'boundsBlender':bounds(obs),'level':export_group(name,obs,'lod0')})
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2))
 # Recovered real-world surfaces, separated by original spatial owner tile.
-if '--public-only' not in args:manifest['environment']=[]
+if '--landscape-only' in args:manifest['environment']=[e for e in manifest['environment'] if e['name']!='campus-landscape-v3']
+elif '--public-only' not in args:manifest['environment']=[]
 else:manifest['environment']=[e for e in manifest['environment'] if e['name'] not in ['east-quad-public-realm','campus-public-realm','campus-landscape-v3']]
 def env(label,kind,obs,**extra):
  if not obs:return
@@ -119,9 +120,10 @@ def env(label,kind,obs,**extra):
  manifest['environment'].append({'name':label,'kind':kind,'boundsBlender':bounds(obs),'levels':{'lod1':spec},**extra})
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2))
 for collection,label,kind in [('Terrain and campus grading','campus-terrain','terrain'),('Authored landmarks and landscaping','east-quad-public-realm','public'),('Recovered campus public realm','campus-public-realm','public'),('V3 | Central Quad landscape and campus planting','campus-landscape-v3','public')]:
+ if '--landscape-only' in args and label!='campus-landscape-v3':continue
  if '--public-only' in args and kind!='public':continue
  c=bpy.data.collections[collection];env(label,kind,[o for o in c.all_objects if o.type=='MESH'])
-for c in ([] if '--public-only' in args else sorted(bpy.data.collections,key=lambda c:c.name)):
+for c in ([] if ('--public-only' in args or '--landscape-only' in args) else sorted(bpy.data.collections,key=lambda c:c.name)):
  if not c.name.startswith('Map tile '):continue
  names={'asphalt','curb','cycle','grass','lamp','lampglass','leaf','leaf2','mark','paving','steel','trunk','wall'}
  obs=[o for o in c.all_objects if o.type=='MESH' and o.name.split('.')[0] in names and o.get('role')!='mapped-context']

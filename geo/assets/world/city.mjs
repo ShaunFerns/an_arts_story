@@ -243,7 +243,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  for(const [name,rx,fallbackPosition] of [['Linenhall',/linenhall/i,null],['Bolton Street',/bolton street/i,toLocal(53.35122,-6.26864)],['Aungier Street',/aungier street/i,toLocal(53.33885,-6.2673)]]){
   const l=all.find(f=>rx.test(f.name)); if(l||fallbackPosition)destinations.push({name,position:l?.position||fallbackPosition,available:!!manifest||Math.hypot(...(l?.position||fallbackPosition))<950});
  }
- if(architectural)destinations.push({name:'Central Quad',position:[-163,116],available:true},{name:'Academic Hub & Library',position:[-240,115],available:true},{name:'Greenway Hub',position:[-50,53],available:true});
+ if(architectural)destinations.push({name:'Central Quad',position:[-195,113],available:true},{name:'Academic Hub & Library',position:[-240,115],available:true},{name:'Greenway Hub',position:[-50,53],available:true});
  const {bike,animate:animateBike}=createBicycle();scene.add(bike);
  const {walker,animate:animateWalker}=createWalker();scene.add(walker);
  const tram=new THREE.Group(),shell=new THREE.MeshStandardMaterial({color:0xb1b5b3,roughness:.65}),dark=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.6}),purple=new THREE.MeshStandardMaterial({color:0x80648a});

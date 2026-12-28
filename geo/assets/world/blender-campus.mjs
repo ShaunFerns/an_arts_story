@@ -31,6 +31,17 @@ async function loadAsset(loader,entry,level,env,mobile){
  root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!mobile&&entry.kind!=='terrain';o.receiveShadow=!mobile;
   for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.isMeshStandardMaterial){
    m.envMap=env;m.envMapIntensity=.45;
+   for(const t of [m.map,m.normalMap])if(t){t.anisotropy=mobile?2:8;t.needsUpdate=true;}
+   // The recovered foliage material carries the real instance colours in
+   // COLOR_1: COLOR_0 is white padding from mesh joining. Restore the authored
+   // colours rather than rendering white leaves.
+   if(m.name==='Surface ffffff.001'){
+    const authored=o.geometry.getAttribute('color_1');
+    if(authored){o.geometry.setAttribute('color',authored);m.vertexColors=true;}else{m.vertexColors=false;m.color.setHex(0x526d35);}
+    m.roughness=.95;
+   }
+   if(m.name.includes('natural leaf spray')){m.alphaTest=.42;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.roughness=.96;m.envMapIntensity=.08;}
+   if(entry.kind==='terrain'||entry.kind==='tile'&&/Surface (52666e|8eaa76|ffffff 68da30|e4deca)/.test(m.name))o.castShadow=false;
    const glass=m.metalness>.25&&m.roughness<.42;
    if(glass){m.envMapIntensity=.82;m.roughness=Math.max(.16,m.roughness);}
    if(entry.kind==='public'||entry.kind==='tile'){m.polygonOffset=true;m.polygonOffsetFactor=entry.kind==='public'?-2:-1;m.polygonOffsetUnits=entry.kind==='public'?-2:-1;}
@@ -60,7 +71,7 @@ function maskTerrain(scene,bounds){
  }
 }
 export async function createBlenderCampusPreview(scene,renderer,{mobile=false,x=0,n=0}={}){
- const response=await fetch(new URL('?v=3',manifestUrl),{signal:AbortSignal.timeout(15000),cache:'no-cache'});
+ const response=await fetch(new URL('?v=3.1',manifestUrl),{signal:AbortSignal.timeout(15000),cache:'no-cache'});
  if(!response.ok)throw Error('Campus manifest unavailable');
  const manifest=await response.json();if(!validCampusManifest(manifest))throw Error('Unexpected Blender manifest');
  const group=new THREE.Group();group.name='Blender campus production environment';

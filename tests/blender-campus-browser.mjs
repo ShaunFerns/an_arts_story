@@ -16,8 +16,8 @@ try {
   await page.screenshot({path:'/tmp/blender-campus-'+device+'.png',timeout:120000});
   console.log(device,JSON.stringify(await page.evaluate(()=>({campus:window.__artsGeo.blenderCampus,performance:window.__artsGeo.performance}))));
   if(device==='desktop'){
-   for(const [name,x,n,tx,tn] of [['central-quad',-166,111,-150,153],['academic-hub',-247,95,-240,140],['rathdown',23,10,0,0]]){
-    const pose=await page.evaluate(async p=>window.__artsGeo.reviewArchitecturalPose(...p),[x,n,tx,tn]);console.log(name,pose);
+   for(const [name,x,n,tx,tn] of [['central-quad',-154,128,-150,153],['academic-hub',-247,95,-240,140],['rathdown',23,10,0,0]]){
+    const pose=await page.evaluate(async p=>window.__artsGeo.reviewArchitecturalPose(...p),[x,n,tx,tn]);console.log(name,pose);assert.ok(pose&&!pose.blocked,JSON.stringify(pose));
     await page.waitForFunction(()=>window.__artsGeo.blenderCampus.surfaceTiles.length>=2,{},{timeout:90000});await page.waitForTimeout(1500);
     await page.screenshot({path:'/tmp/blender-campus-'+name+'.png',timeout:120000});
    }
