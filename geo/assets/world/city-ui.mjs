@@ -1,3 +1,4 @@
+import {routeRemaining} from './city-route.mjs';
 export function createCityUI({city,travel,keys,zone,mobile=false,pose,changeView,board,home}){
  document.title='TU Dublin · City Explorer';
  const $=id=>document.getElementById(id);
@@ -71,21 +72,35 @@ export function createCityUI({city,travel,keys,zone,mobile=false,pose,changeView
  window.addEventListener('blur',releaseAll);window.addEventListener('pagehide',releaseAll);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
  let lastMap={x:Infinity,n:Infinity,yaw:Infinity,target:-1,chunks:-1};
+ let route=null,routeKey='',routePending=false,routeOrigin=null,routeRevision=0,lastPlan=0;
+ function routeFor(x,n,target){
+  const mode=travel.mode==='walk'?'walk':'cycle',key=travel.target+'-'+mode,now=performance.now();
+  const remaining=routeRemaining(route,[x,n]);
+  if(routePending&&key===routeKey)return remaining;
+  if(key!==routeKey||(!route&&now-lastPlan>18000)||(remaining?.offRoute>28&&now-lastPlan>4500)){
+   routeKey=key;routePending=true;routeOrigin=[x,n];lastPlan=now;route=null;const revision=++routeRevision;
+   city.planRoute([x,n],target.position,mode).then(r=>{if(revision===routeRevision){route=r;routePending=false;lastMap.x=Infinity;update();}}).catch(()=>{if(revision===routeRevision){routePending=false;lastMap.x=Infinity;update();}});
+  }
+  return routeRemaining(route,[x,n]);
+ }
  function update(){
   const {x,n,yaw}=pose(),stats=city.stats(),target=city.destinations[travel.target];
+  const remaining=target&&city.planRoute?routeFor(x,n,target):null;
   $('cityCoverage').textContent=stats.source==='Expanded OSM snapshot'?(stats.pending?'Loading surroundings…':stats.failed?'Some streets unavailable':'City map ready'):'Campus map only';
   $('citySpeed').textContent=(travel.mode==='tram'?'Luas':travel.mode==='cycle'?'Cycling':'Walking')+' · '+Math.round((travel.mode!=='walk'?travel.speed:(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?1.75:0))*3.6)+' km/h';
   $('cityModeButton').disabled=!!travel.ride;$('cityBoard').disabled=!!travel.ride||city.stops.length<2;$('cityTramStop').disabled=!!travel.ride||city.stops.length<2;$('cityNotice').textContent=travel.notice||(!city.stops.length?'Expanded rail data required.':'Board near a mapped stop.');
   $('cityModeButton').textContent=travel.mode==='cycle'?(mobile?'Walk':'Dismount (B)'):(mobile?'Cycle':'Mount bike (B)');
   $('cityAutoButton').disabled=travel.mode!=='cycle';$('cityAutoButton').setAttribute('aria-pressed',String(travel.auto));$('cityAutoButton').textContent=travel.auto?(mobile?'Stop cruise':'Stop auto-cycle (R)'):(mobile?'Cruise':'Auto-cycle (R)');
-  if(target){const dx=target.position[0]-x,dn=target.position[1]-n;const d=Math.hypot(dx,dn);const angle=(Math.atan2(dx,dn)*180/Math.PI+360)%360;$('cityDirection').textContent=d<25?'Near '+target.name:Math.round(d)+' m · bearing '+Math.round(angle)+'° (straight-line, not route)';}
+  if(target){const dx=target.position[0]-x,dn=target.position[1]-n;const d=Math.hypot(dx,dn);const angle=(Math.atan2(dx,dn)*180/Math.PI+360)%360;$('cityDirection').textContent=d<25?'Near '+target.name:remaining&&remaining.offRoute<=28?Math.round(remaining.metres)+' m along mapped '+(travel.mode==='walk'?'walking':'cycling')+' route':routePending?'Finding mapped route…':Math.round(d)+' m · bearing '+Math.round(angle)+'° '+(city.planRoute?'(route unavailable)':'(straight-line, not route)');}
   if($('cityMap').style.display==='none')return;
   if(Math.hypot(x-lastMap.x,n-lastMap.n)<3&&Math.abs(yaw-lastMap.yaw)<.06&&lastMap.target===travel.target&&lastMap.chunks===stats.chunks)return;
   lastMap={x,n,yaw,target:travel.target,chunks:stats.chunks};
   const c=$('cityMap'),ctx=c.getContext('2d'),scale=.36,px=e=>150+(e-x)*scale,py=v=>150-(v-n)*scale;ctx.fillStyle='#345657';ctx.fillRect(0,0,300,300);
   for(const f of [...zone,...city.features()]){if(!['road','building','water','tram'].includes(f.kind)||f.coords.length<2)continue;const p=f.coords;if(!p.some(q=>Math.abs(q[0]-x)<450&&Math.abs(q[1]-n)<450))continue;ctx.strokeStyle=f.kind==='road'?'#93a5a4':f.kind==='water'?'#6da4b6':f.kind==='tram'?'#cfaf75':'#46595d';ctx.lineWidth=f.kind==='road'?2:1;ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(px(q[0]),py(q[1])):ctx.moveTo(px(q[0]),py(q[1])));if(f.kind==='building'&&p.length>3){ctx.fillStyle='#506c65';ctx.fill();}ctx.stroke();}
-  if(target){const dx=target.position[0]-x,dn=target.position[1]-n,a=Math.max(1,Math.max(Math.abs(dx),Math.abs(dn))*scale/138);ctx.strokeStyle='#f6d582';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(150,150);ctx.lineTo(150+dx*scale/a,150-dn*scale/a);ctx.stroke();ctx.setLineDash([]);}
+  if(remaining&&remaining.points.length>1&&remaining.offRoute<=28){ctx.strokeStyle='#f5cb70';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();remaining.points.forEach((q,i)=>i?ctx.lineTo(px(q[0]),py(q[1])):ctx.moveTo(px(q[0]),py(q[1])));ctx.stroke();const q=remaining.points.at(-1);ctx.fillStyle='#f6d582';ctx.beginPath();ctx.arc(px(q[0]),py(q[1]),5,0,Math.PI*2);ctx.fill();}
+  else if(target){const dx=target.position[0]-x,dn=target.position[1]-n,a=Math.max(1,Math.max(Math.abs(dx),Math.abs(dn))*scale/138);ctx.strokeStyle='#f6d582';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(150,150);ctx.lineTo(150+dx*scale/a,150-dn*scale/a);ctx.stroke();ctx.setLineDash([]);}
   ctx.save();ctx.translate(150,150);ctx.rotate(-yaw);ctx.fillStyle='#f6d582';ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(-7,8);ctx.lineTo(7,8);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='white';ctx.font='12px system-ui';ctx.fillText('N ↑',264,19);
  }
- update();return {update,toggleMode};
+ update();return {update,toggleMode,routeStats:()=>({route:route?{metres:route.metres,points:route.points.length,fromSnap:route.fromSnap,toSnap:route.toSnap}:null,pending:routePending})};
 }
+

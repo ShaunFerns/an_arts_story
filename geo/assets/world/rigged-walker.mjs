@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // Same commuter identity, upright bind and tailored clothing; Blender's
 // original armature actions are evaluated from the actual ground movement.
@@ -15,18 +16,25 @@ export function createWalkingCommuter(gltf){
   a.setEffectiveWeight(1-blend);b.setEffectiveWeight(blend);
   // One stride cycle covers about 1.07 m of forward travel in the authored
   // animation. Scale cadence with actual movement rather than key presses.
-  b.setEffectiveTimeScale(moving?THREE.MathUtils.clamp(speed*walk.duration/1.07,.15,3):0);
+  const stride=THREE.MathUtils.lerp(1.07,1.52,THREE.MathUtils.clamp((speed-1.8)/1.7,0,1));
+  b.setEffectiveTimeScale(moving?THREE.MathUtils.clamp(speed*walk.duration/stride,.15,2.4):0);
   mixer.update(delta);
   model.updateMatrixWorld(true);
   return {blend,speed,clip:moving?'CampusWalk':'CampusIdle',bones,skins};
  }
  animate(0);return {model,animate};
 }
+let walkingAsset;
+export async function loadWalkingCommuter(){
+ walkingAsset??=new GLTFLoader().loadAsync(new URL('../campus-walking-character.glb?v=1',import.meta.url).href);
+ const src=await walkingAsset;return createWalkingCommuter({scene:cloneSkinned(src.scene),animations:src.animations});
+}
 export function createWalker(){
  const walker=new THREE.Group();walker.name='Upright Blender commuter';walker.visible=false;walker.userData.walkerAsset='loading';
  let controller=null;
- new GLTFLoader().loadAsync(new URL('../campus-walking-character.glb?v=1',import.meta.url).href).then(gltf=>{
-  controller=createWalkingCommuter(gltf);walker.add(controller.model);walker.userData.walkerAsset='rigged-walker-v1';walker.userData.animation=controller.animate(0);
+ loadWalkingCommuter().then(candidate=>{
+  controller=candidate;walker.add(controller.model);walker.userData.walkerAsset='rigged-walker-v1';walker.userData.animation=controller.animate(0);
  }).catch(e=>{walker.userData.walkerAsset='fallback';console.warn('Upright commuter unavailable',e);});
  return {walker,animate:(dt,speed)=>{if(controller)walker.userData.animation=controller.animate(dt,speed);}};
 }
+

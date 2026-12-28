@@ -1,4 +1,11 @@
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
+let cyclingAsset;
+export async function loadRiggedCyclist(){
+ cyclingAsset??=new GLTFLoader().loadAsync(new URL('../campus-cyclist.glb?v=2',import.meta.url).href);
+ const src=await cyclingAsset;return createRiggedCyclist({scene:cloneSkinned(src.scene),animations:src.animations});
+}
 /** A skinned Blender commuter driven by the existing game's real speed and steer.
  * Clip channels are partitioned so steering never resets the pedalling pose.
  * Model uses metres, Y up, -Z forward, wheel contact at y=0.
@@ -40,3 +47,4 @@ export function createRiggedCyclist(gltf){
  animate(0,0);
  return {model,animate,get state(){return {phase,spin,steerAngle,lean}}};
 }
+

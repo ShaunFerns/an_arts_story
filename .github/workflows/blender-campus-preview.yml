@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate GLB packages and LOD logic
-        run: node --test tests/blender-campus.test.mjs
+        run: node --test tests/blender-campus.test.mjs tests/campus-life.test.mjs
       - name: Prepare local Three.js and browser
         run: |
           npm install --no-audit --no-fund --no-save three@0.160.0 playwright@1.56.1

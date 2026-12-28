@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {findCampusRoute} from './city-route.mjs';
 import {createWalker} from './rigged-walker.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,landmarkPanel,worldUV,hashString,randomFrom,createBicycle} from './city-detail.mjs';
@@ -243,7 +244,25 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  for(const [name,rx,fallbackPosition] of [['Linenhall',/linenhall/i,null],['Bolton Street',/bolton street/i,toLocal(53.35122,-6.26864)],['Aungier Street',/aungier street/i,toLocal(53.33885,-6.2673)]]){
   const l=all.find(f=>rx.test(f.name)); if(l||fallbackPosition)destinations.push({name,position:l?.position||fallbackPosition,available:!!manifest||Math.hypot(...(l?.position||fallbackPosition))<950});
  }
- if(architectural)destinations.push({name:'Central Quad',position:[-195,113],available:true},{name:'Academic Hub & Library',position:[-240,115],available:true},{name:'Greenway Hub',position:[-50,53],available:true});
+ if(architectural)destinations.push({name:'Broadstone / Luas',position:manifest?.stops.find(s=>/broadstone/i.test(s.name))?.position||[294,-55],available:true},{name:'Central Quad',position:[-195,113],available:true},{name:'Academic Hub & Library',position:[-240,115],available:true},{name:'Greenway Hub',position:[-50,53],available:true});
+ // Fetch just the corridor between campus destinations for a mapped route.
+ // This does not build or retain graphical city chunks.
+ const routeCache=new Map();
+ async function planRoute(from,to,mode){
+  const features=[...core.features,...[...tiles.values()].flatMap(t=>t.features)];
+  if(manifest){
+   const owners=new Set();
+   const span=Math.hypot(to[0]-from[0],to[1]-from[1]),steps=Math.max(1,Math.ceil(span/150));
+   for(let i=0;i<=steps;i++){const t=i/steps,x=from[0]+(to[0]-from[0])*t,n=from[1]+(to[1]-from[1])*t;for(const k of featuresWithin(x,n,230))for(const owner of getOwners(k))owners.add(owner);}
+   // Bounded background requests; use currently loaded city data immediately.
+   const missing=[...owners].filter(k=>!tiles.has(k));let i=0;
+   await Promise.all(Array.from({length:Math.min(4,missing.length)},async()=>{while(i<missing.length){const k=missing[i++];try{
+    if(!routeCache.has(k)){routeCache.set(k,fetch(new URL(k+'.json',url),{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(f=>f.filter(f=>f.kind==='road')).catch(()=>{routeCache.delete(k);return [];}));if(routeCache.size>100)routeCache.delete(routeCache.keys().next().value);}
+    features.push(...await routeCache.get(k));
+   }catch{}}}));
+  }
+  return findCampusRoute(features,from,to,mode);
+ }
  const {bike,animate:animateBike}=createBicycle();scene.add(bike);
  const {walker,animate:animateWalker}=createWalker();scene.add(walker);
  const tram=new THREE.Group(),shell=new THREE.MeshStandardMaterial({color:0xb1b5b3,roughness:.65}),dark=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.6}),purple=new THREE.MeshStandardMaterial({color:0x80648a});
@@ -263,5 +282,5 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
  function setArchitecturalSurfaceTiles(next){architecturalSurfaces=next;for(const [k,t] of tiles)for(const m of t.group.children)if(m.isMesh&&['asphalt','curb','cycle','grass','lamp','lampglass','leaf','leaf2','mark','paving','steel','trunk','wall'].includes(m.name))m.visible=!next.get(k)?.includes(m.name);}
- return {setArchitecturalSurfaceTiles,manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,walker,animateWalker,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ return {setArchitecturalSurfaceTiles,manifest,tram,stops,railJourney,readyFor,destinations,planRoute:architectural?planRoute:null,update,blocked,bike,tiles,pending,failed,loaded,walker,animateWalker,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }

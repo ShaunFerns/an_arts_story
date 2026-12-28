@@ -11,8 +11,10 @@ try {
   await page.waitForFunction(()=>window.__artsGeo?.ready,{},{timeout:180000});
   const stats=await page.evaluate(()=>window.__artsGeo.blenderCampus);
   console.log(device,'startup',JSON.stringify(stats));assert.equal(stats?.assets.length,18,JSON.stringify(stats));assert.deepEqual(stats.failed,[]);
-  assert.equal(stats.environment.length,4);assert(stats.environment.includes('campus-terrain'));
+  assert.equal(stats.environment.length,4);assert.equal(stats.release,'4.0');assert(stats.environment.includes('campus-terrain'));
   await page.waitForFunction(()=>window.__artsGeo.blenderCampus.assets.some(x=>x.name==='East Quad'&&x.visible)&&window.__artsGeo.blenderCampus.surfaceTiles.length>=2,{},{timeout:100000});
+  await page.waitForFunction(()=>window.__artsGeo.activity?.walkers>=2&&window.__artsGeo.activity?.movedMetres>0,{},{timeout:120000});
+  const population=await page.evaluate(()=>window.__artsGeo.activity);console.log(device,'activity',JSON.stringify(population));assert(population.parkedCycles>=15);assert.equal(population.failures,0);
   await page.screenshot({path:'/tmp/blender-campus-'+device+'.png',timeout:120000});
   console.log(device,JSON.stringify(await page.evaluate(()=>({campus:window.__artsGeo.blenderCampus,performance:window.__artsGeo.performance}))));
   if(device==='desktop'){

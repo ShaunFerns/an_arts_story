@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createRiggedCyclist} from './rigged-cyclist.mjs';
+import {createRiggedCyclist,loadRiggedCyclist} from './rigged-cyclist.mjs';
 
 // Original, repeatable street-scale materials. The mapped footprint never
 // changes; window rhythms and finishes are illustrative, not survey data.
@@ -201,8 +201,8 @@ export function createBicycle(){
  let phase=0,spin=0,rigged=null;
  bike.userData.cyclistAsset='loading';
  // Load the Blender skin asynchronously. Retain the proven primitive fallback if loading fails.
- new GLTFLoader().loadAsync(new URL('../campus-cyclist.glb?v=2',import.meta.url).href).then(gltf=>{
-  const candidate=createRiggedCyclist(gltf);bike.add(candidate.model);rigged=candidate;body.visible=false;bike.userData.cyclistAsset='rigged-v2';
+ loadRiggedCyclist().then(candidate=>{
+  bike.add(candidate.model);rigged=candidate;body.visible=false;bike.userData.cyclistAsset='rigged-v2';
  }).catch(e=>{bike.userData.cyclistAsset='fallback';console.warn('Rigged cyclist unavailable; retaining legacy bicycle',e);});
  function animate(dt,speed,steer=0,pedalling=true,firstPerson=false){
   if(rigged){rigged.animate(dt,speed,steer,pedalling,firstPerson);return;}
@@ -215,3 +215,4 @@ export function createBicycle(){
  }
  animate(0,0);bike.visible=false;return {bike,animate};
 }
+

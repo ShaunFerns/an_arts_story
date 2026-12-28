@@ -22,29 +22,29 @@
       "levels": {
         "lod0": {
           "file": "academic-hub-and-library-lod0.glb",
-          "bytes": 1412632,
+          "bytes": 1073092,
           "drawPrimitives": 15,
           "triangles": 9090,
-          "textures": 9,
-          "sha256": "8f29e2aebfdb662d5e67addbd7a52a9d4061e8ce2b4b88e3cc01517f99722909",
+          "textures": 11,
+          "sha256": "b03fe25d7353445404e0ba07ce61bdc8f4ffba8f5524822a8839d2b158952e12",
           "sourceObjects": 249,
           "sourceTriangles": 9090,
           "gzipFile": "academic-hub-and-library-lod0.glb.gz",
-          "gzipBytes": 480868,
-          "gzipSha256": "42d51063637c49efac92c99d3056792feb4d596870d9bf7a3c8ab4b391c8e5de"
+          "gzipBytes": 142694,
+          "gzipSha256": "7acac53165eb4284af03401c5d439a28ae57d13cc84482198a77bbc4dfe9b56f"
         },
         "lod1": {
           "file": "academic-hub-and-library-lod1.glb",
-          "bytes": 1354136,
+          "bytes": 1014576,
           "drawPrimitives": 14,
           "triangles": 8550,
-          "textures": 9,
-          "sha256": "5813a376788807d5efbe0484d619e4d9ae5bfba5dd87767b8760c96bb3effb78",
+          "textures": 11,
+          "sha256": "93b09642897bfcbcde5d501e9a6baae18acbbc3bbac2f0a884a2dc44c5d366a9",
           "sourceObjects": 217,
           "sourceTriangles": 8550,
           "gzipFile": "academic-hub-and-library-lod1.glb.gz",
-          "gzipBytes": 470567,
-          "gzipSha256": "805f86e9f5d8704e7f7817eba22a73ce5d2af8c5b22e188ffcfe072a12cf3f08"
+          "gzipBytes": 133423,
+          "gzipSha256": "5d4c11ed7e25db9b5457c75ed0f56b3ec5d49bb0b7693a8e7de57307a090b5ee"
         }
       }
     },
@@ -66,29 +66,29 @@
       "levels": {
         "lod0": {
           "file": "academic-hub-north-wing-lod0.glb",
-          "bytes": 1044816,
+          "bytes": 751532,
           "drawPrimitives": 7,
           "triangles": 5894,
-          "textures": 4,
-          "sha256": "47cc2134d3dbec1fe2903df6b93ca45ebbb491aa03f0478a292e777fb5e6c945",
+          "textures": 6,
+          "sha256": "29f7a091e02bbee2d0c9be07612afb734cec07bc3961827b903885f330087a37",
           "sourceObjects": 24,
           "sourceTriangles": 5894,
           "gzipFile": "academic-hub-north-wing-lod0.glb.gz",
-          "gzipBytes": 390916,
-          "gzipSha256": "ebc52713afbe33fa478e60500edf686b3b7b0a727738c360d3d4066142fe8a55"
+          "gzipBytes": 96154,
+          "gzipSha256": "13cf1e03a05aac7ddac92fcb7897239160e156ec173d43ceb7423dae0850a422"
         },
         "lod1": {
           "file": "academic-hub-north-wing-lod1.glb",
-          "bytes": 983248,
+          "bytes": 689964,
           "drawPrimitives": 6,
           "triangles": 5414,
-          "textures": 4,
-          "sha256": "76d33177fa8600c6c0c94bf3ba3749b2bf6d1ff0132570762a2335c06795499e",
+          "textures": 6,
+          "sha256": "fbc4acc3bb89bc9a20bfd3c891c264fc6a5648d4a960e29e023330803d1fff3b",
           "sourceObjects": 21,
           "sourceTriangles": 5414,
           "gzipFile": "academic-hub-north-wing-lod1.glb.gz",
-          "gzipBytes": 383682,
-          "gzipSha256": "9447f7203c64c7f224a437549e5ec707165c89c3e60517cbaf0f9a6b96b25f35"
+          "gzipBytes": 88812,
+          "gzipSha256": "4e268e07a4bb3af0b5b5be510499e767b3caf27489881486ec000dc54f9a2367"
         }
       }
     },
@@ -110,29 +110,29 @@
       "levels": {
         "lod0": {
           "file": "all-saints-church-lod0.glb",
-          "bytes": 623136,
+          "bytes": 769944,
           "drawPrimitives": 4,
           "triangles": 6068,
-          "textures": 0,
-          "sha256": "0a948f30957fc9aa596d8ae0a23708dd044b38dfc2a67ad664df5324bbc2a81f",
+          "textures": 4,
+          "sha256": "fc793dba276603e5f937fbb58c85ac8ebc31df76c9dd5c4fb9294778e7693757",
           "sourceObjects": 8,
           "sourceTriangles": 6068,
           "gzipFile": "all-saints-church-lod0.glb.gz",
-          "gzipBytes": 80215,
-          "gzipSha256": "854bc029fd7f5aa90e69df44d2eaa3a16f2619ef2e399d5d463e56630962e378"
+          "gzipBytes": 104150,
+          "gzipSha256": "ada7a14adc9d7e2f978abd93cfe9848662483ca3112bf8e69669e8d9c4ec5550"
         },
         "lod1": {
           "file": "all-saints-church-lod1.glb",
-          "bytes": 623136,
+          "bytes": 769944,
           "drawPrimitives": 4,
           "triangles": 6068,
-          "textures": 0,
-          "sha256": "dc858d28ffa4b59f2d6eb934b570b78d0fd95deb6de986baa84d381cc604194f",
+          "textures": 4,
+          "sha256": "d4a4f1b2c13e2d039a4352d8620d235e71e1334baec163cb3c9569286c93d1fd",
           "sourceObjects": 8,
           "sourceTriangles": 6068,
           "gzipFile": "all-saints-church-lod1.glb.gz",
-          "gzipBytes": 80214,
-          "gzipSha256": "1e96b2d8fbb83d898f2edd06d7c131740c0643a0effafc8daf0357e94c17b880"
+          "gzipBytes": 104150,
+          "gzipSha256": "2cf93b2e46ed91921bbb1d7ce0f79823b8a30eb435fe05e32318fb913c8d81fb"
         }
       }
     },
@@ -154,29 +154,29 @@
       "levels": {
         "lod0": {
           "file": "bradogue-lod0.glb",
-          "bytes": 1017900,
+          "bytes": 1226952,
           "drawPrimitives": 12,
           "triangles": 9638,
-          "textures": 1,
-          "sha256": "d598e8982ba5039d582ca4a2cb20684ba69b6bd12b65fbf6aa3a6a828ac49c64",
+          "textures": 8,
+          "sha256": "cb3c9807cbb005736f6f3fcb41f3c24eef1968a5c5c213e667e9c522be2db8d2",
           "sourceObjects": 18,
           "sourceTriangles": 9638,
           "gzipFile": "bradogue-lod0.glb.gz",
-          "gzipBytes": 153536,
-          "gzipSha256": "9d23c6859f179e4b9494d17d16ec30fbfb8e4142b5d54f8ae1e3ca27f33e494a"
+          "gzipBytes": 162728,
+          "gzipSha256": "5890801930c3e273cc0f9668333889785813157f1e1f57cabb09baebdf741725"
         },
         "lod1": {
           "file": "bradogue-lod1.glb",
-          "bytes": 1011344,
+          "bytes": 1218808,
           "drawPrimitives": 11,
           "triangles": 9578,
-          "textures": 1,
-          "sha256": "aac3bc4f8999399983c0bb1946fffc57500b6cb46176aa4b87ab377c09410cc4",
+          "textures": 8,
+          "sha256": "1a2254a3d575fc20bbec5913e34e440b0f762c23b64a63c25c45a7f2e933d7ad",
           "sourceObjects": 17,
           "sourceTriangles": 9578,
           "gzipFile": "bradogue-lod1.glb.gz",
-          "gzipBytes": 152827,
-          "gzipSha256": "72e291bfef063a6d019558471af2f077d7e29700c5a2d95ac38c25120d51c7c1"
+          "gzipBytes": 161511,
+          "gzipSha256": "525aee4eb1827bfc45f2c4b2c5732768a78abf5e043f4ccd0cb4d98561396dd4"
         }
       }
     },
@@ -198,29 +198,29 @@
       "levels": {
         "lod0": {
           "file": "broadstone-station-lod0.glb",
-          "bytes": 1016044,
+          "bytes": 1235188,
           "drawPrimitives": 7,
           "triangles": 9736,
-          "textures": 1,
-          "sha256": "4e6c17cadd603bd2c9cebc866655de257d5d5c4b1389416e731cf408245be6a3",
+          "textures": 8,
+          "sha256": "023db3e4dff3a3a8a4638c8d1a9ac332c3ea1264f58d5fbbabbbfcbd13151a22",
           "sourceObjects": 15,
           "sourceTriangles": 9736,
           "gzipFile": "broadstone-station-lod0.glb.gz",
-          "gzipBytes": 146264,
-          "gzipSha256": "2e0f503e52ef2d32a59f33e472d254650f08c9180ccf7bc61ddaf05913d16212"
+          "gzipBytes": 162323,
+          "gzipSha256": "e240db7ae3f0f46685cbb4eaad6c23c51dcc766d28495fc79bd55fb0f21e0550"
         },
         "lod1": {
           "file": "broadstone-station-lod1.glb",
-          "bytes": 1016044,
+          "bytes": 1235188,
           "drawPrimitives": 7,
           "triangles": 9736,
-          "textures": 1,
-          "sha256": "660f19cb211fd56319a88ccef78f4565318f0485636e5318760e42ddc0ab69de",
+          "textures": 8,
+          "sha256": "7e938a77f42ba4d7a8feffe2b9e9a1ec9ca4138456ec0d8bbb19e9278f05bb5b",
           "sourceObjects": 15,
           "sourceTriangles": 9736,
           "gzipFile": "broadstone-station-lod1.glb.gz",
-          "gzipBytes": 146265,
-          "gzipSha256": "756515e7fa701deecfceea7ec4324677ecd2baf617a56c6ffc8ac35ff197a7e6"
+          "gzipBytes": 162324,
+          "gzipSha256": "2614288b41af4d12b0e809990a9f3fce71efb5b6b19b015cc246e0b956e163f3"
         }
       }
     },
@@ -242,29 +242,29 @@
       "levels": {
         "lod0": {
           "file": "central-quad-lod0.glb",
-          "bytes": 9707528,
+          "bytes": 9493004,
           "drawPrimitives": 15,
           "triangles": 87211,
-          "textures": 8,
-          "sha256": "7121df5eb02b88c6b5c39f1a5d102e865c64e60468092a70a24e26d26b75ed21",
+          "textures": 11,
+          "sha256": "44e09cdf1970f45a0811dde570ba64fb89139209860f3065eeb536609db9aba8",
           "sourceObjects": 75,
           "sourceTriangles": 87211,
           "gzipFile": "central-quad-lod0.glb.gz",
-          "gzipBytes": 1295976,
-          "gzipSha256": "72a8c7713d83f69470981a08b911417b05266512173fed7bcd01ce27647a9651"
+          "gzipBytes": 1169232,
+          "gzipSha256": "3988db232d9e68ca5d2776fdede53c69900214a0f90aeb5233303f36a34590e0"
         },
         "lod1": {
           "file": "central-quad-lod1.glb",
-          "bytes": 5563924,
+          "bytes": 5349312,
           "drawPrimitives": 13,
           "triangles": 47383,
-          "textures": 8,
-          "sha256": "4e6651a39b9d766ff3af8f1dd9dda40e637de65c6a9f81e73233fda60b242b3c",
+          "textures": 9,
+          "sha256": "691f447d75f8fab9ea397bac7d9a6a7bb7676ca3634f98b0d06b3a52f596dfc9",
           "sourceObjects": 65,
           "sourceTriangles": 69307,
           "gzipFile": "central-quad-lod1.glb.gz",
-          "gzipBytes": 850828,
-          "gzipSha256": "7dbca5483e2b7d4c58ee382874dddd1e20577e21335ecf116e284de7023a00a7"
+          "gzipBytes": 636038,
+          "gzipSha256": "cd1e3ea3d9c38979f88a616066f6964e28da78dd2580c7ebc29ca11921f9505d"
         }
       }
     },
@@ -286,29 +286,29 @@
       "levels": {
         "lod0": {
           "file": "clocktower-lod0.glb",
-          "bytes": 1913936,
+          "bytes": 2347264,
           "drawPrimitives": 47,
           "triangles": 18944,
-          "textures": 2,
-          "sha256": "dc476d65669e990501a71483e2d3b9ad99c27907ec39e168c90869adbdb38fdf",
+          "textures": 8,
+          "sha256": "9000130be12c46227cf58dee5c001eed408b2eca2a590c4dd1c5fc9b64a7094f",
           "sourceObjects": 112,
           "sourceTriangles": 18944,
           "gzipFile": "clocktower-lod0.glb.gz",
-          "gzipBytes": 306702,
-          "gzipSha256": "0d695d6181cfbc1090dea39e47239cf844ace1f173c9a0051303a3c5029d79b8"
+          "gzipBytes": 324396,
+          "gzipSha256": "2a5694c915fe81e02b4957360ab7033740f43517af1d8fcb8a201ab5a2e2552e"
         },
         "lod1": {
           "file": "clocktower-lod1.glb",
-          "bytes": 1903724,
+          "bytes": 2334672,
           "drawPrimitives": 47,
           "triangles": 18832,
-          "textures": 2,
-          "sha256": "65d5ce1d46d0ad13bdc591571383c2238e02c643c61216881566d20393617ee0",
+          "textures": 8,
+          "sha256": "c0c467d8a853499053911d296c01e168e445e1703bbea7f608065e1280d7e218",
           "sourceObjects": 56,
           "sourceTriangles": 18832,
           "gzipFile": "clocktower-lod1.glb.gz",
-          "gzipBytes": 302666,
-          "gzipSha256": "c9cef645c10150f8f4e3a31494ac0df244f721b3cda932ab35a385a2dfae8e98"
+          "gzipBytes": 320911,
+          "gzipSha256": "5e94a35017cdeaf065068966d6212660a43afb2f7e81ff000446880d3784a14c"
         }
       }
     },
@@ -330,29 +330,29 @@
       "levels": {
         "lod0": {
           "file": "east-quad-lod0.glb",
-          "bytes": 4325376,
+          "bytes": 3191308,
           "drawPrimitives": 67,
           "triangles": 33463,
-          "textures": 74,
-          "sha256": "f3a282a41a7106253cb8d07856cc176b3c8c97ba80b0635f888c9c7ea64bf16d",
+          "textures": 73,
+          "sha256": "1e312bf5ecb39b07d219228c3ee6c622f1515c898d81a201d67196a92c80fd4d",
           "sourceObjects": 899,
           "sourceTriangles": 33463,
           "gzipFile": "east-quad-lod0.glb.gz",
-          "gzipBytes": 1522910,
-          "gzipSha256": "ff8d3f884344748fb42448955c6f2d9ecc45028419fbe6e9a0fdbcd7341ed45a"
+          "gzipBytes": 409593,
+          "gzipSha256": "76098b9143b28bfdafe9195bc0f79b103874d9e345fd96f1adecd4fdb34844b3"
         },
         "lod1": {
           "file": "east-quad-lod1.glb",
-          "bytes": 3516160,
+          "bytes": 2510720,
           "drawPrimitives": 57,
           "triangles": 21751,
-          "textures": 71,
-          "sha256": "b60914e0c3063af521d3ed08d7ed5aa79ac8648f0f33b9b50edaec0390a6990a",
+          "textures": 70,
+          "sha256": "8c28c62f64a3b4d153d5eb7f46365a0dab5b01f95661fe277e2ca84e97d336af",
           "sourceObjects": 380,
           "sourceTriangles": 21751,
           "gzipFile": "east-quad-lod1.glb.gz",
-          "gzipBytes": 1289051,
-          "gzipSha256": "772b75b3316f12e2bd59e3631f55cc5ffdb40bcd3dce01a9bee0dfdf1e6af28a"
+          "gzipBytes": 302819,
+          "gzipSha256": "8f92151b15dc16a73a468446db9b4a25674cedfffcac8475fb123df64e773f8f"
         }
       }
     },
@@ -374,29 +374,29 @@
       "levels": {
         "lod0": {
           "file": "glassmanogue-lod0.glb",
-          "bytes": 817004,
+          "bytes": 966364,
           "drawPrimitives": 14,
           "triangles": 7608,
-          "textures": 2,
-          "sha256": "f6f1af26dd21ebb3b141b7c029c9639178bc486dbd2431f75bd31ecc91fa8cf3",
+          "textures": 9,
+          "sha256": "4ac558f4cc194454dff481f54261eab0a5e1fecbc285a91af37f524d8bec6f03",
           "sourceObjects": 37,
           "sourceTriangles": 7608,
           "gzipFile": "glassmanogue-lod0.glb.gz",
-          "gzipBytes": 136479,
-          "gzipSha256": "9c41417a23ab57efd27eeba8232a8c3b8f7bff363ab1e2e16281d645a1472d23"
+          "gzipBytes": 129040,
+          "gzipSha256": "a3561700e996afa4bc4f331a562798ed495f39864fdec602c344b4c7173c48bd"
         },
         "lod1": {
           "file": "glassmanogue-lod1.glb",
-          "bytes": 817004,
+          "bytes": 966364,
           "drawPrimitives": 14,
           "triangles": 7608,
-          "textures": 2,
-          "sha256": "5a56f3ddba4b155a2a5e5c73223333b618992a64be6a9eb369ef4ea26da15d09",
+          "textures": 9,
+          "sha256": "67d68b9be9cb6ecb587119482c422fa39816744604d7b8e3e96e14e6628b07d7",
           "sourceObjects": 37,
           "sourceTriangles": 7608,
           "gzipFile": "glassmanogue-lod1.glb.gz",
-          "gzipBytes": 136479,
-          "gzipSha256": "da4132d0ea5442ed0982fe3035e9b392c9fae787e67e9d4b90e0745a241445a3"
+          "gzipBytes": 129043,
+          "gzipSha256": "0513f77602ebb18e1f815422b46fc084856179a08adbabe466641930b1d46d83"
         }
       }
     },
@@ -418,29 +418,29 @@
       "levels": {
         "lod0": {
           "file": "goirtin-hub-lod0.glb",
-          "bytes": 219848,
+          "bytes": 98044,
           "drawPrimitives": 4,
           "triangles": 736,
           "textures": 2,
-          "sha256": "ef1ed1b59492a9c4663332975320d36e3327f78167855c4c175d155eb0cd252c",
+          "sha256": "481492dd7c6c70f6df802f979af4c1c01548e2e43d2513399a9d0239ba514b39",
           "sourceObjects": 12,
           "sourceTriangles": 736,
           "gzipFile": "goirtin-hub-lod0.glb.gz",
-          "gzipBytes": 136353,
-          "gzipSha256": "39fd2c169cf53dc3f6a3ac3f6a8770c89a5693ec63c20fd0c28d948c2579fba0"
+          "gzipBytes": 13628,
+          "gzipSha256": "4d9877cc5c92021485bef49629e09883c71eb707b8c331d486d025e97a372ccf"
         },
         "lod1": {
           "file": "goirtin-hub-lod1.glb",
-          "bytes": 219848,
+          "bytes": 98044,
           "drawPrimitives": 4,
           "triangles": 736,
           "textures": 2,
-          "sha256": "930763f04821f210b47916e2f3adad856db699055eff5dd325ee533736b81043",
+          "sha256": "4c5863aa1c80f85de0153753d4b69fbb55625ef29dcd5983217a9a0fbe3d37c3",
           "sourceObjects": 12,
           "sourceTriangles": 736,
           "gzipFile": "goirtin-hub-lod1.glb.gz",
-          "gzipBytes": 136353,
-          "gzipSha256": "ec761e149943e7114b14f7c97dc0e48ff1b9ba74f1e69adb9b0336660efbf990"
+          "gzipBytes": 13628,
+          "gzipSha256": "0866e81276c08b9d380b24261cf744d4630e71e3f5da54742887167da1ff0257"
         }
       }
     },
@@ -462,29 +462,29 @@
       "levels": {
         "lod0": {
           "file": "greenway-hub-lod0.glb",
-          "bytes": 1021188,
+          "bytes": 886368,
           "drawPrimitives": 7,
           "triangles": 6964,
           "textures": 3,
-          "sha256": "b04f4fd81a4c8186c2470d29ea63e2cc57d05c65278a2ac6cf1a5883ab63bd8d",
+          "sha256": "62cd56bf21d66ef9d63236c8bf8a33b6c17621420aa2f3c91566248c644449e9",
           "sourceObjects": 15,
           "sourceTriangles": 6964,
           "gzipFile": "greenway-hub-lod0.glb.gz",
-          "gzipBytes": 235078,
-          "gzipSha256": "59308e6b4241cfeb1860b12f2941088d2a62dc700f2b1b9586ce2d191cd8c3a5"
+          "gzipBytes": 100921,
+          "gzipSha256": "260c65bdf626bc6bae32cc72f2873f6e0c485bcfbbfdbefb97516f4d48baa84a"
         },
         "lod1": {
           "file": "greenway-hub-lod1.glb",
-          "bytes": 681408,
+          "bytes": 546588,
           "drawPrimitives": 6,
           "triangles": 4276,
           "textures": 3,
-          "sha256": "634e3bb220ab5819c2622d9c6a3ab3621cb335f1d3ef422c0bb96e04f1b449bd",
+          "sha256": "9486b0f532c8893a73ad3e0d16dcd64e301340d4a9f340664db64b4f50c1959a",
           "sourceObjects": 13,
           "sourceTriangles": 4276,
           "gzipFile": "greenway-hub-lod1.glb.gz",
-          "gzipBytes": 200231,
-          "gzipSha256": "6a65ddb39011d40e5e4718cb3823eaca9d1d6a8e3bffd619e6f130d04b57e99b"
+          "gzipBytes": 65927,
+          "gzipSha256": "ffd6029d2762406ca2d50f9cb66ee5949b0c5119b9338f33a5b6beefdbc5041b"
         }
       }
     },
@@ -514,8 +514,8 @@
           "sourceObjects": 6,
           "sourceTriangles": 44522,
           "gzipFile": "historic-bandstand-lod0.glb.gz",
-          "gzipBytes": 1605563,
-          "gzipSha256": "91644d09b431d0f7bac4ecd9c2aa34d45f0e5d5ed8f5ec8a4d47f29442395dac"
+          "gzipBytes": 1605853,
+          "gzipSha256": "34d12637400a15fc29dc1761140343ad49e5644ace322f1a8db76fdfb539cc8e"
         },
         "lod1": {
           "file": "historic-bandstand-lod1.glb",
@@ -527,8 +527,8 @@
           "sourceObjects": 6,
           "sourceTriangles": 44522,
           "gzipFile": "historic-bandstand-lod1.glb.gz",
-          "gzipBytes": 1605566,
-          "gzipSha256": "4d92e31f8d4f4542a8c4a1a3ae6bd0a32c43a9f49a73b8bc4365748a2e0bf09d"
+          "gzipBytes": 1605847,
+          "gzipSha256": "e22e69b9266a1379aaa4c14399faea748061067ae7056f3dac26e6c6454508ce"
         }
       }
     },
@@ -550,29 +550,29 @@
       "levels": {
         "lod0": {
           "file": "lower-house-sports-and-student-facility-lod0.glb",
-          "bytes": 3497164,
+          "bytes": 4257308,
           "drawPrimitives": 11,
           "triangles": 32651,
-          "textures": 2,
-          "sha256": "c7ccd54ee1f2e005f2bdd18d8053adf2398c6a465ea32c60ed8ea723fa290440",
+          "textures": 9,
+          "sha256": "1df0bd4e10c181c61cb377449e2ec9a1fe74f8e43bd8edf498d3bc583c8353ec",
           "sourceObjects": 50,
           "sourceTriangles": 32651,
           "gzipFile": "lower-house-sports-and-student-facility-lod0.glb.gz",
-          "gzipBytes": 410179,
-          "gzipSha256": "d1f421be571af08bc2dcedc26917c71cad1d4af30e6c1e2c34cef0f4425e175e"
+          "gzipBytes": 493853,
+          "gzipSha256": "c04020d500513cb638d1decf9e346a9b4bc68adee148c1dbca0073fdddcbe049"
         },
         "lod1": {
           "file": "lower-house-sports-and-student-facility-lod1.glb",
-          "bytes": 3497164,
+          "bytes": 4257308,
           "drawPrimitives": 11,
           "triangles": 32651,
-          "textures": 2,
-          "sha256": "9fa29bc26958d4ccaac1d1169dfbe021fd75e8d9752f7f6ef3bdb518f8cb955c",
+          "textures": 9,
+          "sha256": "60868476119a41baeaa78d606bae61014537dd4d2cdc83ec5047583ad4820dbd",
           "sourceObjects": 50,
           "sourceTriangles": 32651,
           "gzipFile": "lower-house-sports-and-student-facility-lod1.glb.gz",
-          "gzipBytes": 410180,
-          "gzipSha256": "b3f7d13ca6c13068e272dd632289a997e7ec61e4e357fc5f8a9894d7cac7d612"
+          "gzipBytes": 493851,
+          "gzipSha256": "1c6ea581bfba27746cb84d554899c8f68e044a7c09ae8d7582f5b397abe2cd77"
         }
       }
     },
@@ -594,29 +594,29 @@
       "levels": {
         "lod0": {
           "file": "north-house-lod0.glb",
-          "bytes": 2391184,
+          "bytes": 2927172,
           "drawPrimitives": 6,
           "triangles": 23170,
-          "textures": 1,
-          "sha256": "b90e7b6b809379ccd75fdf8e91f88010a7e8b7e5b6a3b177197d3e01bdecc951",
+          "textures": 8,
+          "sha256": "b11f829e6724eff97523ed5c99802028b099cfb5abb3b7510e94f7fd757b13ef",
           "sourceObjects": 27,
           "sourceTriangles": 23170,
           "gzipFile": "north-house-lod0.glb.gz",
-          "gzipBytes": 312162,
-          "gzipSha256": "a4084e1729e2e12c10480b27451af714374edf728177247a72febd859f0471cc"
+          "gzipBytes": 358246,
+          "gzipSha256": "441a638ad1cc21123a864272d13335a5f302177da8f2cda27aa4bc4c23435bdb"
         },
         "lod1": {
           "file": "north-house-lod1.glb",
-          "bytes": 2391184,
+          "bytes": 2927172,
           "drawPrimitives": 6,
           "triangles": 23170,
-          "textures": 1,
-          "sha256": "426de21318fb5ee549ac2fb243caaf26f3df95f4767c21bb31bdebdf4a2cbb10",
+          "textures": 8,
+          "sha256": "c510cd86e66251b75a968966c83001d7c1dbde74e4cda670b05c86afd899c3c3",
           "sourceObjects": 27,
           "sourceTriangles": 23170,
           "gzipFile": "north-house-lod1.glb.gz",
-          "gzipBytes": 312161,
-          "gzipSha256": "88b87f39e76eaa5dfec5d80a0cc88b3561b6489cbce211f7d38a0d63f551854e"
+          "gzipBytes": 358242,
+          "gzipSha256": "3b62954f72f33a608036b6b5617805b74e2ee82bd91bb6835c2b578f98932a1b"
         }
       }
     },
@@ -638,29 +638,29 @@
       "levels": {
         "lod0": {
           "file": "orchard-house-lod0.glb",
-          "bytes": 621148,
+          "bytes": 738220,
           "drawPrimitives": 7,
           "triangles": 5830,
-          "textures": 1,
-          "sha256": "e1afb9d82842b06c99f5ff751e4e0585e454eb56cf1d99eed400944a09e636ad",
+          "textures": 8,
+          "sha256": "472521ff1e84e2d1a3573978a231fe88881cf81375c7c6215ae1a2e2e12fb48f",
           "sourceObjects": 13,
           "sourceTriangles": 5830,
           "gzipFile": "orchard-house-lod0.glb.gz",
-          "gzipBytes": 101906,
-          "gzipSha256": "7b6cd411d07c9aef747a365fb0beddc280f2fe4e92781e425d7a382d6f1b9f56"
+          "gzipBytes": 88598,
+          "gzipSha256": "03780a8654627e0d83e7b79e18a80b8b7b9dd987de8d49d8c15966c84d81af6e"
         },
         "lod1": {
           "file": "orchard-house-lod1.glb",
-          "bytes": 621148,
+          "bytes": 738220,
           "drawPrimitives": 7,
           "triangles": 5830,
-          "textures": 1,
-          "sha256": "1dd79799d4a2d1db35de3291b37321ba6364359a7b5595e5b2a8b3aa5a357c24",
+          "textures": 8,
+          "sha256": "97af7dce98ac08ea80180305f24ffc73df383fe4ecae7b327d907b69d58cce5e",
           "sourceObjects": 13,
           "sourceTriangles": 5830,
           "gzipFile": "orchard-house-lod1.glb.gz",
-          "gzipBytes": 101910,
-          "gzipSha256": "678fc9bb604ba7bac71c0ce56b96593ad7cc4457fe548ca959cb1e1042913efb"
+          "gzipBytes": 88595,
+          "gzipSha256": "03db488339d5b32f50816719a3ec234ab979cfd0c9c70f7d11a10fa5526d0f12"
         }
       }
     },
@@ -682,29 +682,29 @@
       "levels": {
         "lod0": {
           "file": "printmaking-workshop-lod0.glb",
-          "bytes": 311024,
+          "bytes": 191140,
           "drawPrimitives": 12,
           "triangles": 1641,
           "textures": 5,
-          "sha256": "5dd569543861d4ab9a56fb6a788af8aeb766fcce294ee765fc28b15319dddf80",
+          "sha256": "1c3aed873138a393f8183f5ff321a14bc606063b8c80f09edf78fbf78ef68597",
           "sourceObjects": 82,
           "sourceTriangles": 1641,
           "gzipFile": "printmaking-workshop-lod0.glb.gz",
-          "gzipBytes": 152732,
-          "gzipSha256": "c32d689c5348cf26c94d17efeb458cd9d9170896ed1a090a0db955255cf6f6e0"
+          "gzipBytes": 32969,
+          "gzipSha256": "0eec6abc664fc2f26fd6e071a8a49cde8b72cc22d1f3df2e1dac0443748292f2"
         },
         "lod1": {
           "file": "printmaking-workshop-lod1.glb",
-          "bytes": 293612,
+          "bytes": 173732,
           "drawPrimitives": 12,
           "triangles": 1473,
           "textures": 5,
-          "sha256": "1b66938ade202c6b9e6409c9b77c959ac45d926cfc15dd9f674a7f3d3bf5c620",
+          "sha256": "0d77f3a02147e254ce3d78ae0232bc6daabcd16e44da716efaa1e0a984aaa831",
           "sourceObjects": 68,
           "sourceTriangles": 1473,
           "gzipFile": "printmaking-workshop-lod1.glb.gz",
-          "gzipBytes": 150416,
-          "gzipSha256": "db53affcd3ae8a15c72141c4335018a8da131953312872f16a3acbffd4f73914"
+          "gzipBytes": 30661,
+          "gzipSha256": "6182c4fd7e5d1dae24d2ee0e4a4807db36c6a067b2ca0ce9445de6a2afb8d2e7"
         }
       }
     },
@@ -726,29 +726,29 @@
       "levels": {
         "lod0": {
           "file": "rathdown-house-lod0.glb",
-          "bytes": 3467092,
+          "bytes": 4203528,
           "drawPrimitives": 26,
           "triangles": 33505,
-          "textures": 8,
-          "sha256": "80e6d1da6555a986f093d09b7709d64e22fd32fc5b83082f33ac22488b81c1ba",
+          "textures": 14,
+          "sha256": "2ed09a3aba1df988d9b5cd324092603d86d74aa0a06403628b468dd50489d356",
           "sourceObjects": 168,
           "sourceTriangles": 33505,
           "gzipFile": "rathdown-house-lod0.glb.gz",
-          "gzipBytes": 541456,
-          "gzipSha256": "b86b9aff83963f192e23494a46f1ee5e3de48dfe3eb91e5829e62cc65cbdcfc7"
+          "gzipBytes": 551239,
+          "gzipSha256": "79205d1ce7bea4b5ee76f7853eb647b37ae6a3c410c9a2711444a92932da2829"
         },
         "lod1": {
           "file": "rathdown-house-lod1.glb",
-          "bytes": 3434356,
+          "bytes": 4163248,
           "drawPrimitives": 25,
           "triangles": 33169,
-          "textures": 8,
-          "sha256": "738c0ba01fc5a650a336e3c15e95097ab8b5d3b081556ace26660ae188b76754",
+          "textures": 14,
+          "sha256": "138df45947aaf1825c92cbc7323a2eb2f8a6c1beaf5d3cc85657f51045823f78",
           "sourceObjects": 156,
           "sourceTriangles": 33169,
           "gzipFile": "rathdown-house-lod1.glb.gz",
-          "gzipBytes": 538370,
-          "gzipSha256": "eab431798649557e65bd7088b39735c78b6c4d664362c11029e8093c105ac74b"
+          "gzipBytes": 546200,
+          "gzipSha256": "ed7560f56c96eef181e9186aae31c40d1020bb75bce7505aca3c904730273dea"
         }
       }
     },
@@ -770,29 +770,29 @@
       "levels": {
         "lod0": {
           "file": "st-laurence-lod0.glb",
-          "bytes": 311556,
+          "bytes": 352204,
           "drawPrimitives": 7,
           "triangles": 3420,
-          "textures": 1,
-          "sha256": "3a810d7a2ac5b511ce11179759f9207a77dbcf1f30ba237712526296b0ac6153",
+          "textures": 4,
+          "sha256": "5a7e726c694d931cbef7d48290d7c1b3a213670e4a8c63bb57e4b296c6f1bec6",
           "sourceObjects": 171,
           "sourceTriangles": 3420,
           "gzipFile": "st-laurence-lod0.glb.gz",
-          "gzipBytes": 89871,
-          "gzipSha256": "0128730cf11b7a86b5d07da926bf65a1eb18dec3d4fc16d02f2e863545fe1caa"
+          "gzipBytes": 78001,
+          "gzipSha256": "cd7ca19947634f3e6227337cab29d6f62502ffff0c7f2721aa75ab20561d7720"
         },
         "lod1": {
           "file": "st-laurence-lod1.glb",
-          "bytes": 258652,
+          "bytes": 287140,
           "drawPrimitives": 7,
           "triangles": 2712,
-          "textures": 1,
-          "sha256": "6dd0dd20ee0af948a83f0f39fc57fd8f0dc1a10859cf72661635fc158d429a17",
+          "textures": 4,
+          "sha256": "43ec8e15619fd60f23cfabfdcea5e68ba8ba84823f1f95a7c8ebca5dd9c776dc",
           "sourceObjects": 112,
           "sourceTriangles": 2712,
           "gzipFile": "st-laurence-lod1.glb.gz",
-          "gzipBytes": 81658,
-          "gzipSha256": "1292af10764b9edc904ae287f443cb37a3666a2f25d1f106c87054b68ca2f878"
+          "gzipBytes": 69557,
+          "gzipSha256": "157604e6bb20c1c32acdf66d4ce54344620ebda338d0c99240b2e0a832b88a8a"
         }
       }
     }
@@ -816,16 +816,109 @@
       "levels": {
         "lod1": {
           "file": "campus-terrain.glb",
-          "bytes": 1637148,
+          "bytes": 1423612,
           "drawPrimitives": 4,
           "triangles": 42192,
-          "textures": 7,
-          "sha256": "4d486b828dc651cb9e6352a0717a6561bde57f564ec781b2d6d8923d3ca8568d",
+          "textures": 8,
+          "sha256": "cff929ab093d0a51bd150eb3af42915af11ac17d92dc0235eee8dc10a1933947",
           "sourceObjects": 2,
           "sourceTriangles": 42192,
           "gzipFile": "campus-terrain.glb.gz",
-          "gzipBytes": 572072,
-          "gzipSha256": "9c885c923189e900ae264348c1dbd724890b4322300bb210ba5046724d97e0f3"
+          "gzipBytes": 363491,
+          "gzipSha256": "42c89a836e1d190ca5442d5621db5eb4c5bb2809fbf1475684f50c90e7e319ff"
+        }
+      }
+    },
+    {
+      "name": "east-quad-public-realm",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          24.7216,
+          -186.5,
+          -3.8941
+        ],
+        [
+          351.9493,
+          -61.8,
+          14.8437
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "east-quad-public-realm.glb",
+          "bytes": 23720372,
+          "drawPrimitives": 29,
+          "triangles": 141941,
+          "textures": 10,
+          "sha256": "592215c447e37a1123f5c476870dfe6cae4cf2b2697186d8b6296a64ba64383f",
+          "sourceObjects": 119,
+          "sourceTriangles": 276214,
+          "gzipFile": "east-quad-public-realm.glb.gz",
+          "gzipBytes": 4452364,
+          "gzipSha256": "8663c8e257f93ff0fcc49858856eeb8ae5fbf20a65608b98973d9a71115c0b54"
+        }
+      }
+    },
+    {
+      "name": "campus-public-realm",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          -63.1,
+          -252.4191,
+          -0.5728
+        ],
+        [
+          75.0871,
+          10.0674,
+          13.9613
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "campus-public-realm.glb",
+          "bytes": 28740304,
+          "drawPrimitives": 18,
+          "triangles": 172007,
+          "textures": 15,
+          "sha256": "b320cc6a1bb53a3c6dad083aeb941c4c2b3739fd20abc6c477df80d3af177dfc",
+          "sourceObjects": 108,
+          "sourceTriangles": 182329,
+          "gzipFile": "campus-public-realm.glb.gz",
+          "gzipBytes": 5252571,
+          "gzipSha256": "e170fa59929db92418a6c3d327c24d6c66a2f948dfb0a58b01274a480da959fa"
+        }
+      }
+    },
+    {
+      "name": "campus-landscape-v4",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          -263.325,
+          -164.582,
+          -0.403
+        ],
+        [
+          153.4171,
+          146.0,
+          15.7472
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "campus-landscape-v4.glb",
+          "bytes": 4878808,
+          "drawPrimitives": 17,
+          "triangles": 53060,
+          "textures": 15,
+          "sha256": "2da0ef286d225bb18885978ef3957e7d516a1364bc4d45516f99506ce2ffdc16",
+          "sourceObjects": 212,
+          "sourceTriangles": 53060,
+          "gzipFile": "campus-landscape-v4.glb.gz",
+          "gzipBytes": 1509416,
+          "gzipSha256": "7c2ce9a4f8d0c4000f4f4ce4c9ab8d6b3cb25bc7a2de8316da3dac811a135430"
         }
       }
     },
@@ -847,16 +940,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m1-m1.glb",
-          "bytes": 864448,
+          "bytes": 496604,
           "drawPrimitives": 8,
           "triangles": 3862,
-          "textures": 6,
-          "sha256": "c1461d6106e702631934fb8dba0e6cd2b0471eeac96df946b288af0438cf9f85",
+          "textures": 8,
+          "sha256": "52ac5cdabe7cc299421222bbf9446cd2dd135c07da17fa8059be8d126f11b8a2",
           "sourceObjects": 8,
           "sourceTriangles": 3862,
           "gzipFile": "surface-m1-m1.glb.gz",
-          "gzipBytes": 476042,
-          "gzipSha256": "0f89aa089f2e8e3b70f667c408b4d00c32b76273730616dc0d08f52df0626da4"
+          "gzipBytes": 102437,
+          "gzipSha256": "3536a70317b2f21c1a5079333cb307c88254f633239f1bc48c1a04071beb356f"
         }
       },
       "tile": "-1_-1",
@@ -889,16 +982,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m1-m2.glb",
-          "bytes": 803600,
+          "bytes": 435764,
           "drawPrimitives": 12,
           "triangles": 3346,
-          "textures": 6,
-          "sha256": "a4b51d414b092a866f45eae77cae767f18b9c7f268e17ecc7075d3ab36005fb5",
+          "textures": 8,
+          "sha256": "1b632d6c4f940928d246034e93ad73b7ac63b2bad3f19c740523d8427c219dca",
           "sourceObjects": 12,
           "sourceTriangles": 3346,
           "gzipFile": "surface-m1-m2.glb.gz",
-          "gzipBytes": 466001,
-          "gzipSha256": "84c62240bfca6df9cd8e1944e4653a8b6fe0fdbdf0d78746302760f9c6cd9ee8"
+          "gzipBytes": 95224,
+          "gzipSha256": "04a6a26e0e00b45d6a0451a1a6dd6a02481d9289d2c8cc9acdeb0de8e22ae4a5"
         }
       },
       "tile": "-1_-2",
@@ -935,16 +1028,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m1-0.glb",
-          "bytes": 986520,
-          "drawPrimitives": 8,
+          "bytes": 620032,
+          "drawPrimitives": 9,
           "triangles": 4831,
-          "textures": 6,
-          "sha256": "ca527530cc7862a332ac2e0554d599081d8be2fac6413d0dfb574e4c628f5bd6",
+          "textures": 10,
+          "sha256": "6c3438e3dd66c76553aea3a44675bfc946cb045e2312dc8be15c2f819d35bce5",
           "sourceObjects": 8,
           "sourceTriangles": 4831,
           "gzipFile": "surface-m1-0.glb.gz",
-          "gzipBytes": 484773,
-          "gzipSha256": "badf98bd819fe9586ab8dc0b1c00b01a7ac10b4061eac2771ceb6c8605c2024c"
+          "gzipBytes": 123360,
+          "gzipSha256": "aef83203b6b2fecbae712a4a7606b4262909be77faacf0acde8ef5996da508af"
         }
       },
       "tile": "-1_0",
@@ -977,16 +1070,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m1-1.glb",
-          "bytes": 645592,
+          "bytes": 360564,
           "drawPrimitives": 10,
           "triangles": 2768,
-          "textures": 5,
-          "sha256": "f7a37f2845d8b84bbf7d223f14c2d52886485f0aeb11eb3080f57e84923b388c",
+          "textures": 6,
+          "sha256": "e313d8ecd55cbb001a35a0b113db2cc68c076e3f223e659d72c22d8956a2d7c1",
           "sourceObjects": 10,
           "sourceTriangles": 2768,
           "gzipFile": "surface-m1-1.glb.gz",
-          "gzipBytes": 356438,
-          "gzipSha256": "7479d89fec5ba63b0fa62ec1514e8c4e487ce66e5d7e7261d4acf997b018882b"
+          "gzipBytes": 68417,
+          "gzipSha256": "b9d139cf9daa1469fa79ff5092042cdafd3df88d001e15da695be211f472271a"
         }
       },
       "tile": "-1_1",
@@ -1021,16 +1114,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m2-m1.glb",
-          "bytes": 926948,
+          "bytes": 559112,
           "drawPrimitives": 11,
           "triangles": 4333,
-          "textures": 6,
-          "sha256": "523b09c0d749c22371ae63d20de628579d8a81b5191faa577ac756958289ff5b",
+          "textures": 8,
+          "sha256": "6aa1f51683398c3ff55cf9678eff3bca587250b04634856a3a556fa89075c4e3",
           "sourceObjects": 11,
           "sourceTriangles": 4333,
           "gzipFile": "surface-m2-m1.glb.gz",
-          "gzipBytes": 489433,
-          "gzipSha256": "2dc10f4b69c619c3f21958baad4257003e0eea859c1a1eb46a8e338f65d42fa2"
+          "gzipBytes": 117425,
+          "gzipSha256": "37980e90a95d88809441bceab7acb8ce4991716949c725e610e0e75918aaab69"
         }
       },
       "tile": "-2_-1",
@@ -1066,16 +1159,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m2-m2.glb",
-          "bytes": 1178316,
+          "bytes": 810468,
           "drawPrimitives": 11,
           "triangles": 6328,
-          "textures": 6,
-          "sha256": "6684d390bd2475050d35efded12b4426f954fd63f45ff5188ab77b563c85ddec",
+          "textures": 8,
+          "sha256": "89be21038648241c8abbb290c2efb9fdff3055d5df2ae0a4bebc09963a3c17bf",
           "sourceObjects": 11,
           "sourceTriangles": 6328,
           "gzipFile": "surface-m2-m2.glb.gz",
-          "gzipBytes": 514784,
-          "gzipSha256": "551e948bba6ba1e70c91abbf1bedaf6c1bad27721db7123025b2d2a0a8a0b74e"
+          "gzipBytes": 144731,
+          "gzipSha256": "c055849eae2c3b889bcccd0be788152c3de54ec3d6d238a21598a3c2a15cad82"
         }
       },
       "tile": "-2_-2",
@@ -1111,16 +1204,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m2-0.glb",
-          "bytes": 472664,
+          "bytes": 190252,
           "drawPrimitives": 5,
           "triangles": 1457,
-          "textures": 4,
-          "sha256": "0299b1a7971ce194cc8ada2eb3ecbde62e18d7c9a13b692d95be63b50d2f348d",
+          "textures": 6,
+          "sha256": "b7de25c533d512b4610b9eb7a3692673f83f21eb68aa9a7df10161aade1cd174",
           "sourceObjects": 5,
           "sourceTriangles": 1457,
           "gzipFile": "surface-m2-0.glb.gz",
-          "gzipBytes": 327346,
-          "gzipSha256": "bba25d5ffca4ace1ed5162795fd42b73d517426cf6189dd99daa00c1ab6c18e3"
+          "gzipBytes": 42412,
+          "gzipSha256": "35bea4720e12ef94e8ec67b07ab3c1231c19766e0cd115d8285f802d4011891b"
         }
       },
       "tile": "-2_0",
@@ -1150,16 +1243,16 @@
       "levels": {
         "lod1": {
           "file": "surface-m2-1.glb",
-          "bytes": 814192,
+          "bytes": 446348,
           "drawPrimitives": 11,
           "triangles": 3438,
-          "textures": 6,
-          "sha256": "4e716d517b7c96ab57c53f9495108ed0533bf2e5d01174270cbcb2fc1bd3d1a7",
+          "textures": 8,
+          "sha256": "76fb4a0148189f5cb784497221274a33fe282c981eb976fdeb08a9126e8d769b",
           "sourceObjects": 11,
           "sourceTriangles": 3438,
           "gzipFile": "surface-m2-1.glb.gz",
-          "gzipBytes": 457345,
-          "gzipSha256": "69ff7dbbc472579d539743c8e119af3e385816057adbaad7be7f4c028a66f3b6"
+          "gzipBytes": 83957,
+          "gzipSha256": "39254c47f0830b7ee2812decde234ca7132d0c84afd083617ca2b6a0e9558586"
         }
       },
       "tile": "-2_1",
@@ -1195,16 +1288,16 @@
       "levels": {
         "lod1": {
           "file": "surface-0-m1.glb",
-          "bytes": 654664,
+          "bytes": 286812,
           "drawPrimitives": 9,
           "triangles": 2189,
-          "textures": 6,
-          "sha256": "fd1695bc9989872e0649f2f47af36454c8f578ff1f9368af1ed09bc52f59b42b",
+          "textures": 8,
+          "sha256": "c30a2c0de41cda72bc144c8eaab3edbe0b529fa8fe0e6994dd0cf0c69921288d",
           "sourceObjects": 9,
           "sourceTriangles": 2189,
           "gzipFile": "surface-0-m1.glb.gz",
-          "gzipBytes": 436156,
-          "gzipSha256": "95c7848d262829aaf2c54d2745a347bf0afd0a7fe045211b3f920ded21f28902"
+          "gzipBytes": 63845,
+          "gzipSha256": "68b301fbcb8356ae14fc7cb140d07d1badef2a454b4a03cf4c557f74c8633216"
         }
       },
       "tile": "0_-1",
@@ -1238,16 +1331,16 @@
       "levels": {
         "lod1": {
           "file": "surface-0-m2.glb",
-          "bytes": 723172,
+          "bytes": 355324,
           "drawPrimitives": 8,
           "triangles": 2741,
-          "textures": 6,
-          "sha256": "79fec193dfcab5bab4c3b86c87c3bf0cd46f9937d6a21cdd8bb6cd4b95666849",
+          "textures": 8,
+          "sha256": "96ec34197fe23edca10711b7e0a8a6cfe2b0ea0cfb267878365c1313f56c0eab",
           "sourceObjects": 8,
           "sourceTriangles": 2741,
           "gzipFile": "surface-0-m2.glb.gz",
-          "gzipBytes": 443888,
-          "gzipSha256": "2504e93847d18d36fe378daca3cdffc4085503175598a8dd2bf74f5b74fdf9c8"
+          "gzipBytes": 73180,
+          "gzipSha256": "7f2afe7eb5e36f36ad8959e34eb87b3a66b824a18f23788f94b89c18b171d669"
         }
       },
       "tile": "0_-2",
@@ -1280,16 +1373,16 @@
       "levels": {
         "lod1": {
           "file": "surface-0-0.glb",
-          "bytes": 789976,
+          "bytes": 422136,
           "drawPrimitives": 10,
           "triangles": 3254,
-          "textures": 6,
-          "sha256": "4ff899fdf6209c16d91a27132ae8e1de8349776a09bac9b5f85ef71215c6c7e7",
+          "textures": 8,
+          "sha256": "d0b3d5633858bcafa5ad009ca1f64c449a45573d664c590cfb5b80febf41cf85",
           "sourceObjects": 10,
           "sourceTriangles": 3254,
           "gzipFile": "surface-0-0.glb.gz",
-          "gzipBytes": 463012,
-          "gzipSha256": "cbdc7f68a01da01f6ced8edd82b69538a56ba38ef7b52fa5d28ec9b46c5bcf3f"
+          "gzipBytes": 92090,
+          "gzipSha256": "f1e184458eded238e4260096f9a06bac6b503e5504fa28379f690fe29a1033bc"
         }
       },
       "tile": "0_0",
@@ -1324,16 +1417,16 @@
       "levels": {
         "lod1": {
           "file": "surface-0-1.glb",
-          "bytes": 1121676,
+          "bytes": 753804,
           "drawPrimitives": 12,
           "triangles": 5870,
-          "textures": 6,
-          "sha256": "f564e8f26aca0ebd5ca38a72c7d8bf0d9fce3a33669b7c447c8900bab0a09863",
+          "textures": 8,
+          "sha256": "a7e3375869f0af0c5cd692bb253ce9305790012e25808cebae325e1acee04046",
           "sourceObjects": 12,
           "sourceTriangles": 5870,
           "gzipFile": "surface-0-1.glb.gz",
-          "gzipBytes": 505393,
-          "gzipSha256": "c6065462466b2c6f88af80b4b73f28bebe9a3f1ba5009f2ab4ae1c9b0c3e5668"
+          "gzipBytes": 135861,
+          "gzipSha256": "fe43dd3fe84457208b0be8dd4a364445254edf7854f287080e43ca85cb6b155d"
         }
       },
       "tile": "0_1",
@@ -1370,16 +1463,16 @@
       "levels": {
         "lod1": {
           "file": "surface-1-m1.glb",
-          "bytes": 1811136,
+          "bytes": 1443284,
           "drawPrimitives": 13,
           "triangles": 11333,
-          "textures": 6,
-          "sha256": "8dfec919950d1098a361cf45c10c938234c131e6fc4b2608af4b9e97a0e93e6d",
+          "textures": 8,
+          "sha256": "bcb05296ef510aeaafa8b53dc6d3abe8ea05b56b462f611acfbd47955e56ae29",
           "sourceObjects": 13,
           "sourceTriangles": 11333,
           "gzipFile": "surface-1-m1.glb.gz",
-          "gzipBytes": 651771,
-          "gzipSha256": "db2f1fcdb1c65bd75b73c730ab03eb665627250bf52b577e20158ec39ddec243"
+          "gzipBytes": 282975,
+          "gzipSha256": "23bd17ab9727ebc3509ee2f0730ffaf4a04c04fc2660334af6839e5e117b1d4f"
         }
       },
       "tile": "1_-1",
@@ -1417,16 +1510,16 @@
       "levels": {
         "lod1": {
           "file": "surface-1-m2.glb",
-          "bytes": 1210816,
+          "bytes": 842968,
           "drawPrimitives": 11,
           "triangles": 6586,
-          "textures": 6,
-          "sha256": "82008cd0331f513ea48bee111ac8ec8d54b81d7037aaa75bc4a15499f8081cc3",
+          "textures": 8,
+          "sha256": "394cbaa0d5253c3f115207fbb4803baabaf0b42974e37e94690b074474c4792b",
           "sourceObjects": 11,
           "sourceTriangles": 6586,
           "gzipFile": "surface-1-m2.glb.gz",
-          "gzipBytes": 526054,
-          "gzipSha256": "1a2b8f24773554baf936ca92b9c4c1c729b0e88942707f2647c6661c0566fa95"
+          "gzipBytes": 154979,
+          "gzipSha256": "dc82f30c09fbc3a8c069c0850f332eb53f66566f5cce8cc77cbbac7db114ba72"
         }
       },
       "tile": "1_-2",
@@ -1462,16 +1555,16 @@
       "levels": {
         "lod1": {
           "file": "surface-1-0.glb",
-          "bytes": 767548,
+          "bytes": 482536,
           "drawPrimitives": 10,
           "triangles": 3736,
-          "textures": 5,
-          "sha256": "a4c0ccc1adf7d6b86f7e6536658ca34c90f33db16762950471a7f20185457d17",
+          "textures": 6,
+          "sha256": "fa077cd0e167c238eb32baa0229037ff80c682c02795291e2b8a945c29f62952",
           "sourceObjects": 10,
           "sourceTriangles": 3736,
           "gzipFile": "surface-1-0.glb.gz",
-          "gzipBytes": 387449,
-          "gzipSha256": "5bf22a66b1f2734fbedb4e92eddf7bfdc5e629cdcf178d23f3a791959b9207f2"
+          "gzipBytes": 98464,
+          "gzipSha256": "e1fb20e36075f6dbee97de4d12b98a7da1b2f73ec84ab2cd59e182c045c35845"
         }
       },
       "tile": "1_0",
@@ -1506,16 +1599,16 @@
       "levels": {
         "lod1": {
           "file": "surface-1-1.glb",
-          "bytes": 1021192,
+          "bytes": 653352,
           "drawPrimitives": 11,
           "triangles": 5081,
-          "textures": 6,
-          "sha256": "48d2501a9916ba59833d99026cc48884b1b51979fd2bc7489f9f91469b68fde8",
+          "textures": 8,
+          "sha256": "ce31c1bec594a99292a1f2d3f542d79981eb22eb1d8cd59b2152f94fbb8f53c8",
           "sourceObjects": 11,
           "sourceTriangles": 5081,
           "gzipFile": "surface-1-1.glb.gz",
-          "gzipBytes": 503617,
-          "gzipSha256": "1bba5ace2d7002db8bed7c0da6a6052c70797c77757e0f1882dadc577d411b54"
+          "gzipBytes": 134831,
+          "gzipSha256": "f248d68acbe4ce4fa764de3181e26fe6de35ddd1326e9fd0ccc56a3321354b2d"
         }
       },
       "tile": "1_1",
@@ -1532,99 +1625,224 @@
         "trunk",
         "wall"
       ]
+    }
+  ],
+  "release": "4.0",
+  "textures": [
+    {
+      "file": "textures/0a2ac7bdeeec01aaeb43a481.png",
+      "bytes": 312934,
+      "sha256": "0a2ac7bdeeec01aaeb43a481b0632971a350944051105e94a75c7d56ef1f3750"
     },
     {
-      "name": "east-quad-public-realm",
-      "kind": "public",
-      "boundsBlender": [
-        [
-          24.7216,
-          -186.5,
-          -3.8941
-        ],
-        [
-          351.9493,
-          -61.8,
-          14.8437
-        ]
-      ],
-      "levels": {
-        "lod1": {
-          "file": "east-quad-public-realm.glb",
-          "bytes": 24672912,
-          "drawPrimitives": 29,
-          "triangles": 141941,
-          "textures": 10,
-          "sha256": "4ebce81863f0ce7673c8337fc7b6bc3f28ef465a56a17151eacdf2e2e8fa2e00",
-          "sourceObjects": 119,
-          "sourceTriangles": 276214,
-          "gzipFile": "east-quad-public-realm.glb.gz",
-          "gzipBytes": 5393035,
-          "gzipSha256": "921e80ec529707fd2dfc6c02ac87bf46008a1e089f6ec7813a613724e0be6c8b"
-        }
-      }
+      "file": "textures/0ed1060212dcc1083bb9df40.jpg",
+      "bytes": 40367,
+      "sha256": "0ed1060212dcc1083bb9df407f136d81041554bbb07d413721e95365164950ea"
     },
     {
-      "name": "campus-public-realm",
-      "kind": "public",
-      "boundsBlender": [
-        [
-          -63.1,
-          -252.4191,
-          -0.5728
-        ],
-        [
-          75.0871,
-          10.0674,
-          13.9613
-        ]
-      ],
-      "levels": {
-        "lod1": {
-          "file": "campus-public-realm.glb",
-          "bytes": 29093552,
-          "drawPrimitives": 18,
-          "triangles": 172007,
-          "textures": 8,
-          "sha256": "a92b8e3be5f5b34356463351118e5edb56c13a50eed2ab6ac81ba2a073a8cca4",
-          "sourceObjects": 108,
-          "sourceTriangles": 182329,
-          "gzipFile": "campus-public-realm.glb.gz",
-          "gzipBytes": 5580689,
-          "gzipSha256": "3e760a72c6927a45a45ab93bd0a8aa1992614df32bb3c87c9e24c2c8cd4b59dc"
-        }
-      }
+      "file": "textures/108b0af90b186d3f23d16e21.png",
+      "bytes": 29360,
+      "sha256": "108b0af90b186d3f23d16e21e1c1ef87934f5fbc7587a4ef4d4e666da68ce2ed"
     },
     {
-      "name": "campus-landscape-v3",
-      "kind": "public",
-      "boundsBlender": [
-        [
-          -263.325,
-          -164.582,
-          0.0
-        ],
-        [
-          151.0972,
-          146.0,
-          13.7638
-        ]
-      ],
-      "levels": {
-        "lod1": {
-          "file": "campus-landscape-v3.glb",
-          "bytes": 2331124,
-          "drawPrimitives": 7,
-          "triangles": 22572,
-          "textures": 6,
-          "sha256": "317beebf98785f4d7793040d37356b4ce5f0bdd89ea89a28227dd00d4e286116",
-          "sourceObjects": 141,
-          "sourceTriangles": 22572,
-          "gzipFile": "campus-landscape-v3.glb.gz",
-          "gzipBytes": 1011134,
-          "gzipSha256": "8dd3c48566b7a5ebaec1c980330f0d4c5dec6d2ee9873f61173bd782d0d69d57"
-        }
-      }
+      "file": "textures/176cb1ab2cb5be4814a9cb88.png",
+      "bytes": 11208,
+      "sha256": "176cb1ab2cb5be4814a9cb8880a65998cc361e4552d96bfdf1b7d06b470d8d41"
+    },
+    {
+      "file": "textures/1c7e2ffbb357fbcac08ee7b2.png",
+      "bytes": 8500,
+      "sha256": "1c7e2ffbb357fbcac08ee7b28fbc8450b36cc11eba0fc32cc97b5334ed2e01c3"
+    },
+    {
+      "file": "textures/238560607692c9ba10dca3c2.png",
+      "bytes": 85394,
+      "sha256": "238560607692c9ba10dca3c2a8571498c35469c8917d974588965008fe6180bd"
+    },
+    {
+      "file": "textures/2685c9353422dab0a94a1f59.png",
+      "bytes": 315605,
+      "sha256": "2685c9353422dab0a94a1f59ab36fa11dde650536723727be4d19ee4e5de449c"
+    },
+    {
+      "file": "textures/290c89c7723158226d18c141.jpg",
+      "bytes": 37031,
+      "sha256": "290c89c7723158226d18c141f710c7a3a44b522a758e6816fc576e41fc3d0e77"
+    },
+    {
+      "file": "textures/291283eff6e178771f0f2da9.png",
+      "bytes": 1532,
+      "sha256": "291283eff6e178771f0f2da97da4687d72eefa663ba60846ae7d4dfe9bb6132c"
+    },
+    {
+      "file": "textures/29dfb9f380f565cc3f1a0cb3.png",
+      "bytes": 9572,
+      "sha256": "29dfb9f380f565cc3f1a0cb310b00eeff9eccd9f2937b03d67aa636747501624"
+    },
+    {
+      "file": "textures/3667e8da8ca475d529bc5653.png",
+      "bytes": 209200,
+      "sha256": "3667e8da8ca475d529bc5653af29b1c7b2472487c384d19b960c74f97248c7f2"
+    },
+    {
+      "file": "textures/37dbe100d970d9d6479ced8d.png",
+      "bytes": 165216,
+      "sha256": "37dbe100d970d9d6479ced8d8e5e6d130b8845d71cf0eef4d0106f358a4b1b97"
+    },
+    {
+      "file": "textures/48265f23b21ade0459354dc4.png",
+      "bytes": 343916,
+      "sha256": "48265f23b21ade0459354dc48333a1f64fcd511be06e82bb900df0ec319e3cf4"
+    },
+    {
+      "file": "textures/4a319a313e79c860013b9bdb.jpg",
+      "bytes": 44005,
+      "sha256": "4a319a313e79c860013b9bdb3afde0af481f5969faec5003882e0d9b8f49a948"
+    },
+    {
+      "file": "textures/5823e8a10e050d20acff4c12.png",
+      "bytes": 402020,
+      "sha256": "5823e8a10e050d20acff4c12d652506ca34c9fed258b428a4d1d8de00453c8f3"
+    },
+    {
+      "file": "textures/5e6350da7177810ce3ba42d7.png",
+      "bytes": 53725,
+      "sha256": "5e6350da7177810ce3ba42d7c3a9d4b0273530381e67f94b71a5011250e0d821"
+    },
+    {
+      "file": "textures/6b745c958e8bf7446e82f960.png",
+      "bytes": 194120,
+      "sha256": "6b745c958e8bf7446e82f9601128f75285f9d6323458914cfe61826b3fb995ad"
+    },
+    {
+      "file": "textures/6cc2c38731d5df460bf4ad31.png",
+      "bytes": 322362,
+      "sha256": "6cc2c38731d5df460bf4ad3168e4bd1e652fba345f2d4e56d5513f5da047dc3b"
+    },
+    {
+      "file": "textures/6f776d42401daca464c66df2.jpg",
+      "bytes": 40261,
+      "sha256": "6f776d42401daca464c66df2ed509c92c174fe64516bd40615bbea3d829c61cf"
+    },
+    {
+      "file": "textures/708a1cd710469d7f4fc20cb4.png",
+      "bytes": 240,
+      "sha256": "708a1cd710469d7f4fc20cb48b077c9e116e1a34b282d6c45845c2b7c49c87b1"
+    },
+    {
+      "file": "textures/7f7d62eb5a6646ed52994f79.jpg",
+      "bytes": 101902,
+      "sha256": "7f7d62eb5a6646ed52994f795466727b8217de75940047598a0a1cb65c63f8af"
+    },
+    {
+      "file": "textures/8223addf2ef4300454f40d4f.jpg",
+      "bytes": 46827,
+      "sha256": "8223addf2ef4300454f40d4fb906d474c791b0da669e5d162c5c25b2476c7dda"
+    },
+    {
+      "file": "textures/8ace7976482bf16c0d7fa4d3.png",
+      "bytes": 20464,
+      "sha256": "8ace7976482bf16c0d7fa4d3814c2a6b2b3b70812e8df89123102f7ea673fc18"
+    },
+    {
+      "file": "textures/8d383c4aa4a584b947ee52b8.png",
+      "bytes": 9912,
+      "sha256": "8d383c4aa4a584b947ee52b87bf809ca08d8fd8e4ef625ae9ce49ac79e7ad645"
+    },
+    {
+      "file": "textures/90f2b9fa035c85c939ddddbf.png",
+      "bytes": 13256,
+      "sha256": "90f2b9fa035c85c939ddddbf3865c909d264dfaa5883097f91c74f28ef3d2ba5"
+    },
+    {
+      "file": "textures/927e5e3c4e23a09fe6fae405.jpg",
+      "bytes": 30632,
+      "sha256": "927e5e3c4e23a09fe6fae40540528428ed8d8cadd14d67dcf2a17430e829440f"
+    },
+    {
+      "file": "textures/9497bd32f16a9cb9841ab594.png",
+      "bytes": 331505,
+      "sha256": "9497bd32f16a9cb9841ab5947e0c75debe452e0068b2e45d38338122e921cb3e"
+    },
+    {
+      "file": "textures/9825f9f424a27d5ccb6b96cd.png",
+      "bytes": 11320,
+      "sha256": "9825f9f424a27d5ccb6b96cd526455f3b862010bd7411c2972efdc19abe98139"
+    },
+    {
+      "file": "textures/9956320460256d62f759402b.png",
+      "bytes": 220,
+      "sha256": "9956320460256d62f759402b379c02cc161f0bf9b47002ba7b354c0da3acedf5"
+    },
+    {
+      "file": "textures/a8a7973e27cd529424ae0937.png",
+      "bytes": 202248,
+      "sha256": "a8a7973e27cd529424ae09375b539bed3ea88c472fe086603fec159449ed554b"
+    },
+    {
+      "file": "textures/aa16536e8881eca7f5b496d5.png",
+      "bytes": 12976,
+      "sha256": "aa16536e8881eca7f5b496d5418959d412c1f59f8a1a3dea07deee0caf2b0ded"
+    },
+    {
+      "file": "textures/c3b5052525c6ebaa7d65801a.png",
+      "bytes": 46208,
+      "sha256": "c3b5052525c6ebaa7d65801a01cd3dcd4ff44ae00fbd30c041f6bc9f85c9d1f9"
+    },
+    {
+      "file": "textures/c525e867c251e95f69ae9fe3.png",
+      "bytes": 11744,
+      "sha256": "c525e867c251e95f69ae9fe3879a0cf3f16bc07cb97c6e0c7fb4556f552f1579"
+    },
+    {
+      "file": "textures/cb1f70c78082d5a175a311be.jpg",
+      "bytes": 35443,
+      "sha256": "cb1f70c78082d5a175a311bef1adbd646e564759c3228e9df80a5d85c07060c6"
+    },
+    {
+      "file": "textures/d3389652271ae66701f77bad.jpg",
+      "bytes": 51807,
+      "sha256": "d3389652271ae66701f77bad10a2b1dd2a4655dfdbd75285ccc36b11264422ab"
+    },
+    {
+      "file": "textures/d6b58dd86413fbca4c0bdae5.png",
+      "bytes": 10156,
+      "sha256": "d6b58dd86413fbca4c0bdae500a2b2be8d935734172b7d5e5c3fafacaea26590"
+    },
+    {
+      "file": "textures/d7a6f23748482279b6668e8d.jpg",
+      "bytes": 44535,
+      "sha256": "d7a6f23748482279b6668e8d66f39884260c2b9573b2ffcbf17c911335cf06f7"
+    },
+    {
+      "file": "textures/d9d9160705579ff88474a569.jpg",
+      "bytes": 36490,
+      "sha256": "d9d9160705579ff88474a56970217dc2a630da182eae81d29506086eafa4ffc0"
+    },
+    {
+      "file": "textures/e38734e1ba336a7474c26428.png",
+      "bytes": 211142,
+      "sha256": "e38734e1ba336a7474c264282f76d732d8c31286c3cec039e97c0b980aa15e96"
+    },
+    {
+      "file": "textures/eebc7220a730650a2b5a5ab7.jpg",
+      "bytes": 43043,
+      "sha256": "eebc7220a730650a2b5a5ab7163b6e73bd80801612457b1b24118ada61b22a1c"
+    },
+    {
+      "file": "textures/f3dea62dfc62962615e65531.png",
+      "bytes": 278448,
+      "sha256": "f3dea62dfc62962615e65531eedda3ea8c6d82a43f36cdae4ff71b1193c04c0b"
+    },
+    {
+      "file": "textures/f84dfd942d63caf4d87db54e.png",
+      "bytes": 2564,
+      "sha256": "f84dfd942d63caf4d87db54ec6b1b3df0122e59229031cbf6f08628eaef47b7c"
+    },
+    {
+      "file": "textures/fd60e8f9d987062334347610.png",
+      "bytes": 510407,
+      "sha256": "fd60e8f9d987062334347610f551ed4033f69951dd0e5637889f688f1eb040f3"
     }
   ]
 }

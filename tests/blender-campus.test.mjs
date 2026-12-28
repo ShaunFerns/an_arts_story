@@ -23,4 +23,8 @@ test('all compressed assets decode and match manifest digest',async()=>{
   assert.equal(createHash('sha256').update(Buffer.from(bytes)).digest('hex'),level.sha256);
  }
 });
+test('shared images are present, content-addressed and verified',async()=>{
+ assert.ok(manifest.textures?.length>10);
+ for(const t of manifest.textures){const raw=await readFile(new URL(t.file,base));assert.equal(raw.byteLength,t.bytes);assert.equal(createHash('sha256').update(raw).digest('hex'),t.sha256);}
+});
 test('corrupt binary rejected',async()=>assert.rejects(decodeCampusGlb(new ArrayBuffer(24),24)));
