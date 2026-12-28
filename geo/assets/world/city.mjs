@@ -263,8 +263,8 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   }
   return findCampusRoute(features,from,to,mode);
  }
- const {bike,animate:animateBike}=createBicycle();scene.add(bike);
- const {walker,animate:animateWalker}=createWalker();scene.add(walker);
+ const {bike,animate:animateBike}=createBicycle(architectural);scene.add(bike);
+ const {walker,animate:animateWalker}=createWalker(architectural);scene.add(walker);
  const tram=new THREE.Group(),shell=new THREE.MeshStandardMaterial({color:0xb1b5b3,roughness:.65}),dark=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.6}),purple=new THREE.MeshStandardMaterial({color:0x80648a});
  const box=(w,h,d,x,y,z,m)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);tram.add(mesh);};
  box(2.45,2.7,9,0,1.65,0,shell);box(2.48,.24,9,0,.7,0,purple);box(2.2,1.15,.06,0,2.0,-4.53,dark);box(2.2,1.15,.06,0,2.0,4.53,dark);

@@ -157,7 +157,7 @@ export function landmarkPanel(f,base){
  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
  const mat=new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide});return {label,geometry:g,material:mat};
 }
-export function createBicycle(){
+export function createBicycle(styled=false){
  const bike=new THREE.Group(),body=new THREE.Group();bike.add(body);
  const sh=document.createElement('canvas');sh.width=sh.height=64;const sx=sh.getContext('2d'),sg=sx.createRadialGradient(32,32,3,32,32,31);sg.addColorStop(0,'rgba(24,43,44,.48)');sg.addColorStop(1,'rgba(24,43,44,0)');sx.fillStyle=sg;sx.fillRect(0,0,64,64);const st=new THREE.CanvasTexture(sh);
  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.05,2),new THREE.MeshBasicMaterial({map:st,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.045;bike.add(shadow);
@@ -201,7 +201,7 @@ export function createBicycle(){
  let phase=0,spin=0,rigged=null;
  bike.userData.cyclistAsset='loading';
  // Load the Blender skin asynchronously. Retain the proven primitive fallback if loading fails.
- loadRiggedCyclist().then(candidate=>{
+ loadRiggedCyclist(-1,styled).then(candidate=>{
   bike.add(candidate.model);rigged=candidate;body.visible=false;bike.userData.cyclistAsset='rigged-v2';
  }).catch(e=>{bike.userData.cyclistAsset='fallback';console.warn('Rigged cyclist unavailable; retaining legacy bicycle',e);});
  function animate(dt,speed,steer=0,pedalling=true,firstPerson=false){

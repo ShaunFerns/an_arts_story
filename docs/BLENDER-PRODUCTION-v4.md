@@ -18,3 +18,5 @@ Test: https://shaunferns.github.io/an_arts_story/geo/?city=1&start=east-quad&ble
 4. Save the Blender master separately. The runtime package is not its replacement.
 
 References: https://www.mfsgroup.com/project/tu-dublin-academic-hub-grangegorman/ ; https://fcbstudios.com/projects/central-quad-for-tu-dublin/ ; https://www.ste.ie/east-quad-grangegorman-ahr-architects ; https://www.openstreetmap.org/copyright
+
+Final screenshot-led review: apply scripts/final-material-pass-v4.py to the master, then scripts/final-package-pass-v4.py to the production directory (output directory and generated source images directory arguments). This deliberately neutralises the paving and historic masonry palette and reduces lawn normal-map strength. Browser commuter variants preserve the original Blender woven fabric detail, normalize its tint for readable oak, slate and muted jacket colours, and vary walking helmets and stature without altering the base asset.

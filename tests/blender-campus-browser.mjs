@@ -13,10 +13,23 @@ try {
   console.log(device,'startup',JSON.stringify(stats));assert.equal(stats?.assets.length,18,JSON.stringify(stats));assert.deepEqual(stats.failed,[]);
   assert.equal(stats.environment.length,4);assert.equal(stats.release,'4.0');assert(stats.environment.includes('campus-terrain'));
   await page.waitForFunction(()=>window.__artsGeo.blenderCampus.assets.some(x=>x.name==='East Quad'&&x.visible)&&window.__artsGeo.blenderCampus.surfaceTiles.length>=2,{},{timeout:100000});
-  await page.waitForFunction(()=>window.__artsGeo.activity?.walkers>=2&&window.__artsGeo.activity?.movedMetres>0,{},{timeout:120000});
+  await page.waitForFunction(()=>window.__artsGeo.activity?.walkers>=3&&window.__artsGeo.activity?.cyclists>=1&&window.__artsGeo.activity?.movedMetres>0&&window.__artsGeo.activity?.variantColours>=3,{},{timeout:120000});
   const population=await page.evaluate(()=>window.__artsGeo.activity);console.log(device,'activity',JSON.stringify(population));assert(population.parkedCycles>=15);assert.equal(population.failures,0);
+  await page.waitForFunction(()=>window.__artsGeo.campusRoute?.route?.points>=2,{},{timeout:20000});
   await page.screenshot({path:'/tmp/blender-campus-'+device+'.png',timeout:120000});
   console.log(device,JSON.stringify(await page.evaluate(()=>({campus:window.__artsGeo.blenderCampus,performance:window.__artsGeo.performance}))));
+  if(device==='mobile'){
+   // Synthetic sustained pointer press exercises the same pointer handlers as a
+   // phone rather than relying on a one-off click.
+   const pedal=page.locator('[data-key="KeyW"]');
+   await pedal.dispatchEvent('pointerdown',{pointerId:17,pointerType:'touch',isPrimary:true,bubbles:true});
+   await page.waitForFunction(()=>window.__artsGeo.city.speed>.15,{},{timeout:30000});
+   await pedal.dispatchEvent('pointerup',{pointerId:17,pointerType:'touch',isPrimary:true,bubbles:true});
+   await page.locator('#cityModeButton').click();
+   await page.waitForFunction(()=>window.__artsGeo.city.transport==='walk'&&window.__artsGeo.city.walkerAsset==='rigged-walker-v1',{},{timeout:30000});
+   await page.locator('#cityModeButton').click();
+   await page.waitForFunction(()=>window.__artsGeo.city.transport==='cycle',{},{timeout:30000});
+  }
   if(device==='desktop'){
    for(const [name,x,n,tx,tn] of [['central-quad',-154,128,-150,153],['academic-hub',-247,95,-240,140],['rathdown',23,10,0,0]]){
     const pose=await page.evaluate(async p=>window.__artsGeo.reviewArchitecturalPose(...p),[x,n,tx,tn]);console.log(name,pose);assert.ok(pose&&!pose.blocked,JSON.stringify(pose));

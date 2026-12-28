@@ -9,18 +9,11 @@ function shadowMap(){
  const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,1,32,32,31);
  g.addColorStop(0,'rgba(24,30,27,.45)');g.addColorStop(.55,'rgba(24,30,27,.23)');g.addColorStop(1,'rgba(24,30,27,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);
 }
-function vary(model,i){
- model.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=true;o.frustumCulled=true;if(o.isSkinnedMesh)o.computeBoundingSphere();
-  const old=Array.isArray(o.material)?o.material:[o.material];
-  const mats=old.map(m=>{
-   if(!m)return m;
-   // Only clothing and bag materials are varied: skin, face, helmet and bike
-   // hardware preserve the original Blender authoring and rig.
-   if(!/jacket|shirt|hoodie|coat|torso|cloth|top|sleeve|pack|bag|jean|trouser/i.test(m.name))return m;
-   const a=m.clone();a.color.setHex(palette[(i+(m.name.toLowerCase().includes('bag')?3:0))%palette.length]);return a;
-  });
-  o.material=Array.isArray(o.material)?mats:mats[0];
- });
+function vary(model,i,mode){
+ // Cloned rigs already have their distinct neutral-fabric palette; age/height
+ // variation is deliberately modest and uniform so feet stay on the ground.
+ if(mode==='walk')model.scale.multiplyScalar(.94+(i%6)*.024);
+ model.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=true;o.frustumCulled=true;if(o.isSkinnedMesh)o.computeBoundingSphere();});
 }
 // Parked bicycles: four instanced material batches, spoke wheels, triangular
 // frame and saddle, at existing recovered bicycle racks (not on walkways).
@@ -54,14 +47,14 @@ export function createCampusActivity(scene,city,core,groundHeight,clear,{mobile=
  const parking=parkedBikes(root,groundHeight),actors=[];
  const cap=mobile?6:11,cycles=mobile?1:2;
  function actor(c,i,mode){
-  vary(c.model,i);const g=new THREE.Group();g.name='Campus '+mode+' '+i;g.add(c.model);g.visible=false;root.add(g);
+  vary(c.model,i,mode);const g=new THREE.Group();g.name='Campus '+mode+' '+i;g.add(c.model);g.visible=false;root.add(g);
   const shade=new THREE.Mesh(new THREE.PlaneGeometry(mode==='cycle'?.85:.78,mode==='cycle'?1.85:.75),shadowMat);shade.rotation.x=-Math.PI/2;shade.position.y=.018;g.add(shade);
   actors.push({mode,controller:c,g,path:null,dir:i%2?1:-1,distance:0,speed:mode==='cycle'?3.4+(i%2)*.5:1.04+(i%5)*.11,index:i,elapsed:0,turn:0,retry:0});
  }
  let failure=0;
  // Serialize clone creation; no new model fetches per NPC.
- (async()=>{for(let i=0;i<cap;i++)try{actor(await loadWalkingCommuter(),i,'walk');}catch(e){failure++;break;}
-  for(let i=0;i<cycles;i++)try{actor(await loadRiggedCyclist(),i+cap,'cycle');}catch(e){failure++;break;}
+ (async()=>{for(let i=0;i<cap;i++)try{actor(await loadWalkingCommuter(i),i,'walk');}catch(e){failure++;break;}
+  for(let i=0;i<cycles;i++)try{actor(await loadRiggedCyclist(i+cap),i+cap,'cycle');}catch(e){failure++;break;}
  })();
  let last=[Infinity,Infinity],timer=1,paths=[],bikePaths=[],moved=0,visible=0,liveCycles=0;
  const allowed=(x,n)=>city.readyFor(x,n)&&!city.blocked(x,n)&&clear(x,n);
@@ -102,5 +95,5 @@ export function createCampusActivity(scene,city,core,groundHeight,clear,{mobile=
    a.controller.animate(dt,a.speed,a.mode==='cycle'?Math.max(-1,Math.min(1,-diff)):0,true);moved+=Math.abs(previous-a.distance);visible++;if(a.mode==='cycle')liveCycles++;
   }
  }
- return {root,update,stats:()=>({walkers:actors.filter(a=>a.mode==='walk'&&a.g.visible).length,cyclists:actors.filter(a=>a.mode==='cycle'&&a.g.visible).length,parkedCycles:parking,movedMetres:Math.round(moved*10)/10,active:visible,paths:paths.length,cyclePaths:bikePaths.length,loaded:actors.length,failures:failure})};
+ return {root,update,stats:()=>{const colours=new Set();for(const a of actors.filter(a=>a.mode==='walk'))a.controller.model.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.name&&/Pine green shell/i.test(m.name))colours.add(m.color.getHex());});return {variantColours:colours.size,walkers:actors.filter(a=>a.mode==='walk'&&a.g.visible).length,cyclists:actors.filter(a=>a.mode==='cycle'&&a.g.visible).length,parkedCycles:parking,movedMetres:Math.round(moved*10)/10,active:visible,paths:paths.length,cyclePaths:bikePaths.length,loaded:actors.length,failures:failure};}};
 }

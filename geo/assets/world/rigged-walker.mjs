@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {styleCommuter} from './commuter-materials.mjs';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // Same commuter identity, upright bind and tailored clothing; Blender's
@@ -25,14 +26,14 @@ export function createWalkingCommuter(gltf){
  animate(0);return {model,animate};
 }
 let walkingAsset;
-export async function loadWalkingCommuter(){
+export async function loadWalkingCommuter(index=-1,styled=true){
  walkingAsset??=new GLTFLoader().loadAsync(new URL('../campus-walking-character.glb?v=1',import.meta.url).href);
- const src=await walkingAsset;return createWalkingCommuter({scene:cloneSkinned(src.scene),animations:src.animations});
+ const src=await walkingAsset;return createWalkingCommuter({scene:styled?styleCommuter(cloneSkinned(src.scene),index,true):cloneSkinned(src.scene),animations:src.animations});
 }
-export function createWalker(){
+export function createWalker(styled=false){
  const walker=new THREE.Group();walker.name='Upright Blender commuter';walker.visible=false;walker.userData.walkerAsset='loading';
  let controller=null;
- loadWalkingCommuter().then(candidate=>{
+ loadWalkingCommuter(-1,styled).then(candidate=>{
   controller=candidate;walker.add(controller.model);walker.userData.walkerAsset='rigged-walker-v1';walker.userData.animation=controller.animate(0);
  }).catch(e=>{walker.userData.walkerAsset='fallback';console.warn('Upright commuter unavailable',e);});
  return {walker,animate:(dt,speed)=>{if(controller)walker.userData.animation=controller.animate(dt,speed);}};
