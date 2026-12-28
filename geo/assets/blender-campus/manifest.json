@@ -1613,16 +1613,16 @@
       "levels": {
         "lod1": {
           "file": "campus-landscape-v3.glb",
-          "bytes": 2331092,
+          "bytes": 2331124,
           "drawPrimitives": 7,
           "triangles": 22572,
           "textures": 6,
-          "sha256": "4516701dac28ef4de400e0738b774e250bf26b3392aa2dc33de30ee7e50b9b5c",
+          "sha256": "317beebf98785f4d7793040d37356b4ce5f0bdd89ea89a28227dd00d4e286116",
           "sourceObjects": 141,
           "sourceTriangles": 22572,
           "gzipFile": "campus-landscape-v3.glb.gz",
-          "gzipBytes": 1011109,
-          "gzipSha256": "ad9754b7d3173a5da96207b939f4577284df475216549d4629f77ff08f5773c7"
+          "gzipBytes": 1011134,
+          "gzipSha256": "8dd3c48566b7a5ebaec1c980330f0d4c5dec6d2ee9873f61173bd782d0d69d57"
         }
       }
     }

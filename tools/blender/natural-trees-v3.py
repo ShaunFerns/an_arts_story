@@ -34,7 +34,7 @@ for j in range(10):
    rgba[outline,3]=1
    vein=outline&(abs(Y)<.0017)&(abs(X)<rr*.83);rgba[vein,:3]=base*1.23
 im=bpy.data.images.new('V3 | natural broadleaf spray RGBA',width=n,height=n,alpha=True);im.colorspace_settings.name='sRGB';im.pixels.foreach_set(rgba.ravel());im.update();im.pack()
-mat=bpy.data.materials.new('V3 | natural leaf spray');mat.use_nodes=True;nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');t=nt.nodes.new('ShaderNodeTexImage');t.image=im;nt.links.new(t.outputs['Color'],bs.inputs['Base Color']);nt.links.new(t.outputs['Alpha'],bs.inputs['Alpha']);bs.inputs['Roughness'].default_value=.94;mat.diffuse_color=(.17,.30,.083,1);mat.use_backface_culling=False;mat.surface_render_method='DITHERED'
+mat=bpy.data.materials.new('V3 | natural leaf spray');mat.use_nodes=True;nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');t=nt.nodes.new('ShaderNodeTexImage');t.image=im;uvnode=nt.nodes.new('ShaderNodeUVMap');uvnode.uv_map='UVMap';nt.links.new(uvnode.outputs[0],t.inputs[0]);nt.links.new(t.outputs['Color'],bs.inputs['Base Color']);nt.links.new(t.outputs['Alpha'],bs.inputs['Alpha']);bs.inputs['Roughness'].default_value=.94;mat.diffuse_color=(.17,.30,.083,1);mat.use_backface_culling=False;mat.surface_render_method='DITHERED'
 col=bpy.data.collections['V3 | Central Quad landscape and campus planting']
 old=[o for o in col.objects if 'canopy' in o.name or 'foliage at recovered mature tree' in o.name]
 # Reconstruct foliage around the exact existing crown positions using

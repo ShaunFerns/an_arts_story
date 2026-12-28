@@ -40,7 +40,7 @@ async function loadAsset(loader,entry,level,env,mobile){
     if(authored){o.geometry.setAttribute('color',authored);m.vertexColors=true;}else{m.vertexColors=false;m.color.setHex(0x526d35);}
     m.roughness=.95;
    }
-   if(m.name.includes('natural leaf spray')){m.alphaTest=.42;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.roughness=.96;m.envMapIntensity=.08;}
+   if(m.name.includes('natural leaf spray')){if(m.map){m.map.channel=1;m.map.needsUpdate=true;}m.alphaTest=.42;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.roughness=.96;m.envMapIntensity=.08;}
    if(entry.kind==='terrain'||entry.kind==='tile'&&/Surface (52666e|8eaa76|ffffff 68da30|e4deca)/.test(m.name))o.castShadow=false;
    const glass=m.metalness>.25&&m.roughness<.42;
    if(glass){m.envMapIntensity=.82;m.roughness=Math.max(.16,m.roughness);}
@@ -71,7 +71,7 @@ function maskTerrain(scene,bounds){
  }
 }
 export async function createBlenderCampusPreview(scene,renderer,{mobile=false,x=0,n=0}={}){
- const response=await fetch(new URL('?v=3.1',manifestUrl),{signal:AbortSignal.timeout(15000),cache:'no-cache'});
+ const response=await fetch(new URL('?v=3.2',manifestUrl),{signal:AbortSignal.timeout(15000),cache:'no-cache'});
  if(!response.ok)throw Error('Campus manifest unavailable');
  const manifest=await response.json();if(!validCampusManifest(manifest))throw Error('Unexpected Blender manifest');
  const group=new THREE.Group();group.name='Blender campus production environment';

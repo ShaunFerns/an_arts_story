@@ -2038,7 +2038,7 @@ const rathdownStart=startAtRathdown?clearPoint(rathdownDoor.interaction,
  }))):null;
 function placeAtStart(){
  if(cityMode&&eastQuadReview){
-  const spot=(architectureRequest?[[158,-69],[153,-66],[170,-82],[118,-64]]:[[170,-82],[118,-64],[165,-89],[117,-69]]).find(([x,n])=>!collision.query(x,n)&&!intersectsPlanter(x,n));
+  const spot=(architectureRequest?[[170,-82],[165,-89],[118,-64],[117,-69]]:[[170,-82],[118,-64],[165,-89],[117,-69]]).find(([x,n])=>!collision.query(x,n)&&!intersectsPlanter(x,n));
   if(spot){const [x,n]=spot;player.position.set(x,groundHeight(x,n)+.05,-n);yaw=Math.atan2(x-105,-109-n);pitch=-.10;return;}
  }
  if(startAtRathdown){
