@@ -22,29 +22,205 @@
       "levels": {
         "lod0": {
           "file": "academic-hub-and-library-lod0.glb",
-          "bytes": 1089016,
+          "bytes": 1412632,
           "drawPrimitives": 15,
           "triangles": 9090,
-          "textures": 2,
-          "sha256": "9990d4f571d2da9e26e42ee4c13200e390874045894f2ca783fb66e1af1c3da9",
+          "textures": 9,
+          "sha256": "8f29e2aebfdb662d5e67addbd7a52a9d4061e8ce2b4b88e3cc01517f99722909",
           "sourceObjects": 249,
           "sourceTriangles": 9090,
           "gzipFile": "academic-hub-and-library-lod0.glb.gz",
-          "gzipBytes": 333332,
-          "gzipSha256": "62d5b3a4fc9be2167e872b3098b63e7a602b5db5e728e4b174a9076113a23c54"
+          "gzipBytes": 480868,
+          "gzipSha256": "42d51063637c49efac92c99d3056792feb4d596870d9bf7a3c8ab4b391c8e5de"
         },
         "lod1": {
           "file": "academic-hub-and-library-lod1.glb",
-          "bytes": 1041504,
+          "bytes": 1354136,
           "drawPrimitives": 14,
           "triangles": 8550,
-          "textures": 2,
-          "sha256": "d7b5a74d7507f7ea8fcaff5ce0256c6376bd72e026616a11b5977beda14655f5",
+          "textures": 9,
+          "sha256": "5813a376788807d5efbe0484d619e4d9ae5bfba5dd87767b8760c96bb3effb78",
           "sourceObjects": 217,
           "sourceTriangles": 8550,
           "gzipFile": "academic-hub-and-library-lod1.glb.gz",
-          "gzipBytes": 327158,
-          "gzipSha256": "85a8b69573583899ef6ae86c8a1d4e64e76c96ce88e852f76377b01ddc2d072c"
+          "gzipBytes": 470567,
+          "gzipSha256": "805f86e9f5d8704e7f7817eba22a73ce5d2af8c5b22e188ffcfe072a12cf3f08"
+        }
+      }
+    },
+    {
+      "name": "Academic Hub north wing",
+      "id": "way/1457282385",
+      "boundsBlender": [
+        [
+          -256.2634,
+          179.5024,
+          0.02
+        ],
+        [
+          -211.9148,
+          213.5915,
+          16.74
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "academic-hub-north-wing-lod0.glb",
+          "bytes": 1044816,
+          "drawPrimitives": 7,
+          "triangles": 5894,
+          "textures": 4,
+          "sha256": "47cc2134d3dbec1fe2903df6b93ca45ebbb491aa03f0478a292e777fb5e6c945",
+          "sourceObjects": 24,
+          "sourceTriangles": 5894,
+          "gzipFile": "academic-hub-north-wing-lod0.glb.gz",
+          "gzipBytes": 390916,
+          "gzipSha256": "ebc52713afbe33fa478e60500edf686b3b7b0a727738c360d3d4066142fe8a55"
+        },
+        "lod1": {
+          "file": "academic-hub-north-wing-lod1.glb",
+          "bytes": 983248,
+          "drawPrimitives": 6,
+          "triangles": 5414,
+          "textures": 4,
+          "sha256": "76d33177fa8600c6c0c94bf3ba3749b2bf6d1ff0132570762a2335c06795499e",
+          "sourceObjects": 21,
+          "sourceTriangles": 5414,
+          "gzipFile": "academic-hub-north-wing-lod1.glb.gz",
+          "gzipBytes": 383682,
+          "gzipSha256": "9447f7203c64c7f224a437549e5ec707165c89c3e60517cbaf0f9a6b96b25f35"
+        }
+      }
+    },
+    {
+      "name": "All Saints Church",
+      "id": "way/307799379",
+      "boundsBlender": [
+        [
+          -41.8094,
+          -159.2254,
+          0.02
+        ],
+        [
+          -22.6914,
+          -135.7019,
+          8.055
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "all-saints-church-lod0.glb",
+          "bytes": 623136,
+          "drawPrimitives": 4,
+          "triangles": 6068,
+          "textures": 0,
+          "sha256": "0a948f30957fc9aa596d8ae0a23708dd044b38dfc2a67ad664df5324bbc2a81f",
+          "sourceObjects": 8,
+          "sourceTriangles": 6068,
+          "gzipFile": "all-saints-church-lod0.glb.gz",
+          "gzipBytes": 80215,
+          "gzipSha256": "854bc029fd7f5aa90e69df44d2eaa3a16f2619ef2e399d5d463e56630962e378"
+        },
+        "lod1": {
+          "file": "all-saints-church-lod1.glb",
+          "bytes": 623136,
+          "drawPrimitives": 4,
+          "triangles": 6068,
+          "textures": 0,
+          "sha256": "dc858d28ffa4b59f2d6eb934b570b78d0fd95deb6de986baa84d381cc604194f",
+          "sourceObjects": 8,
+          "sourceTriangles": 6068,
+          "gzipFile": "all-saints-church-lod1.glb.gz",
+          "gzipBytes": 80214,
+          "gzipSha256": "1e96b2d8fbb83d898f2edd06d7c131740c0643a0effafc8daf0357e94c17b880"
+        }
+      }
+    },
+    {
+      "name": "Bradogue",
+      "id": "way/516821745",
+      "boundsBlender": [
+        [
+          -1.9147,
+          -73.6149,
+          -0.175
+        ],
+        [
+          28.5154,
+          -48.6712,
+          12.492
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "bradogue-lod0.glb",
+          "bytes": 1017900,
+          "drawPrimitives": 12,
+          "triangles": 9638,
+          "textures": 1,
+          "sha256": "d598e8982ba5039d582ca4a2cb20684ba69b6bd12b65fbf6aa3a6a828ac49c64",
+          "sourceObjects": 18,
+          "sourceTriangles": 9638,
+          "gzipFile": "bradogue-lod0.glb.gz",
+          "gzipBytes": 153536,
+          "gzipSha256": "9d23c6859f179e4b9494d17d16ec30fbfb8e4142b5d54f8ae1e3ca27f33e494a"
+        },
+        "lod1": {
+          "file": "bradogue-lod1.glb",
+          "bytes": 1011344,
+          "drawPrimitives": 11,
+          "triangles": 9578,
+          "textures": 1,
+          "sha256": "aac3bc4f8999399983c0bb1946fffc57500b6cb46176aa4b87ab377c09410cc4",
+          "sourceObjects": 17,
+          "sourceTriangles": 9578,
+          "gzipFile": "bradogue-lod1.glb.gz",
+          "gzipBytes": 152827,
+          "gzipSha256": "72e291bfef063a6d019558471af2f077d7e29700c5a2d95ac38c25120d51c7c1"
+        }
+      }
+    },
+    {
+      "name": "Broadstone Station",
+      "id": "way/281880562",
+      "boundsBlender": [
+        [
+          331.4286,
+          -81.6717,
+          -3.8963
+        ],
+        [
+          376.7187,
+          -46.9918,
+          11.4257
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "broadstone-station-lod0.glb",
+          "bytes": 1016044,
+          "drawPrimitives": 7,
+          "triangles": 9736,
+          "textures": 1,
+          "sha256": "4e6c17cadd603bd2c9cebc866655de257d5d5c4b1389416e731cf408245be6a3",
+          "sourceObjects": 15,
+          "sourceTriangles": 9736,
+          "gzipFile": "broadstone-station-lod0.glb.gz",
+          "gzipBytes": 146264,
+          "gzipSha256": "2e0f503e52ef2d32a59f33e472d254650f08c9180ccf7bc61ddaf05913d16212"
+        },
+        "lod1": {
+          "file": "broadstone-station-lod1.glb",
+          "bytes": 1016044,
+          "drawPrimitives": 7,
+          "triangles": 9736,
+          "textures": 1,
+          "sha256": "660f19cb211fd56319a88ccef78f4565318f0485636e5318760e42ddc0ab69de",
+          "sourceObjects": 15,
+          "sourceTriangles": 9736,
+          "gzipFile": "broadstone-station-lod1.glb.gz",
+          "gzipBytes": 146265,
+          "gzipSha256": "756515e7fa701deecfceea7ec4324677ecd2baf617a56c6ffc8ac35ff197a7e6"
         }
       }
     },
@@ -66,29 +242,73 @@
       "levels": {
         "lod0": {
           "file": "central-quad-lod0.glb",
-          "bytes": 7713508,
+          "bytes": 9707528,
           "drawPrimitives": 15,
           "triangles": 87211,
-          "textures": 2,
-          "sha256": "0bf8b18c5d6029087ee7d2cdf1f5551e6494cd1f81a91c783a2fab6fb2942759",
+          "textures": 8,
+          "sha256": "7121df5eb02b88c6b5c39f1a5d102e865c64e60468092a70a24e26d26b75ed21",
           "sourceObjects": 75,
           "sourceTriangles": 87211,
           "gzipFile": "central-quad-lod0.glb.gz",
-          "gzipBytes": 957222,
-          "gzipSha256": "5f334efc09f774a47714aeca708860963bee5b4a6919b10a2a48aaa0b436af05"
+          "gzipBytes": 1295976,
+          "gzipSha256": "72a8c7713d83f69470981a08b911417b05266512173fed7bcd01ce27647a9651"
         },
         "lod1": {
           "file": "central-quad-lod1.glb",
-          "bytes": 4350688,
+          "bytes": 5563924,
           "drawPrimitives": 13,
           "triangles": 47383,
-          "textures": 2,
-          "sha256": "702ddf2db479da8794b769f3df8eb0242d25a8d03c61e5e9c4634c82bc5e31c2",
+          "textures": 8,
+          "sha256": "4e6651a39b9d766ff3af8f1dd9dda40e637de65c6a9f81e73233fda60b242b3c",
           "sourceObjects": 65,
           "sourceTriangles": 69307,
           "gzipFile": "central-quad-lod1.glb.gz",
-          "gzipBytes": 535702,
-          "gzipSha256": "f4e8414057717bd24befe4b9b9e5aa36b6c6e9b508a10f78bfdd3ba131acafd7"
+          "gzipBytes": 850828,
+          "gzipSha256": "7dbca5483e2b7d4c58ee382874dddd1e20577e21335ecf116e284de7023a00a7"
+        }
+      }
+    },
+    {
+      "name": "Clocktower",
+      "id": "way/516824969",
+      "boundsBlender": [
+        [
+          70.8273,
+          -61.2,
+          -0.7303
+        ],
+        [
+          158.0,
+          25.9685,
+          21.0648
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "clocktower-lod0.glb",
+          "bytes": 1913936,
+          "drawPrimitives": 47,
+          "triangles": 18944,
+          "textures": 2,
+          "sha256": "dc476d65669e990501a71483e2d3b9ad99c27907ec39e168c90869adbdb38fdf",
+          "sourceObjects": 112,
+          "sourceTriangles": 18944,
+          "gzipFile": "clocktower-lod0.glb.gz",
+          "gzipBytes": 306702,
+          "gzipSha256": "0d695d6181cfbc1090dea39e47239cf844ace1f173c9a0051303a3c5029d79b8"
+        },
+        "lod1": {
+          "file": "clocktower-lod1.glb",
+          "bytes": 1903724,
+          "drawPrimitives": 47,
+          "triangles": 18832,
+          "textures": 2,
+          "sha256": "65d5ce1d46d0ad13bdc591571383c2238e02c643c61216881566d20393617ee0",
+          "sourceObjects": 56,
+          "sourceTriangles": 18832,
+          "gzipFile": "clocktower-lod1.glb.gz",
+          "gzipBytes": 302666,
+          "gzipSha256": "c9cef645c10150f8f4e3a31494ac0df244f721b3cda932ab35a385a2dfae8e98"
         }
       }
     },
@@ -110,29 +330,1299 @@
       "levels": {
         "lod0": {
           "file": "east-quad-lod0.glb",
-          "bytes": 3471372,
+          "bytes": 4325376,
           "drawPrimitives": 67,
           "triangles": 33463,
-          "textures": 73,
-          "sha256": "69b366ea415e2fa37322e6fb18bb3162cf8c7e714736117667ff834d046adccb",
+          "textures": 74,
+          "sha256": "f3a282a41a7106253cb8d07856cc176b3c8c97ba80b0635f888c9c7ea64bf16d",
           "sourceObjects": 899,
           "sourceTriangles": 33463,
           "gzipFile": "east-quad-lod0.glb.gz",
-          "gzipBytes": 1255830,
-          "gzipSha256": "6d54ab993f5964bf0634814ce72a1331ca39dad9712c557ddf67dedcf7d2848d"
+          "gzipBytes": 1522910,
+          "gzipSha256": "ff8d3f884344748fb42448955c6f2d9ecc45028419fbe6e9a0fdbcd7341ed45a"
         },
         "lod1": {
           "file": "east-quad-lod1.glb",
-          "bytes": 2913612,
+          "bytes": 3516160,
           "drawPrimitives": 57,
           "triangles": 21751,
           "textures": 71,
-          "sha256": "ef91bfe5b33403e0877d4b6f44eab888f374b7a9bd56ab17fc03c4a1b9c1bd20",
+          "sha256": "b60914e0c3063af521d3ed08d7ed5aa79ac8648f0f33b9b50edaec0390a6990a",
           "sourceObjects": 380,
           "sourceTriangles": 21751,
           "gzipFile": "east-quad-lod1.glb.gz",
-          "gzipBytes": 1148631,
-          "gzipSha256": "e3b288e7330143a4b3aee30f6afaeb218edc902e4c59c57d7f31c313d210a47b"
+          "gzipBytes": 1289051,
+          "gzipSha256": "772b75b3316f12e2bd59e3631f55cc5ffdb40bcd3dce01a9bee0dfdf1e6af28a"
+        }
+      }
+    },
+    {
+      "name": "Glassmanogue",
+      "id": "way/516821746",
+      "boundsBlender": [
+        [
+          -46.2149,
+          -55.6169,
+          -0.07
+        ],
+        [
+          -18.5846,
+          -34.5848,
+          12.292
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "glassmanogue-lod0.glb",
+          "bytes": 817004,
+          "drawPrimitives": 14,
+          "triangles": 7608,
+          "textures": 2,
+          "sha256": "f6f1af26dd21ebb3b141b7c029c9639178bc486dbd2431f75bd31ecc91fa8cf3",
+          "sourceObjects": 37,
+          "sourceTriangles": 7608,
+          "gzipFile": "glassmanogue-lod0.glb.gz",
+          "gzipBytes": 136479,
+          "gzipSha256": "9c41417a23ab57efd27eeba8232a8c3b8f7bff363ab1e2e16281d645a1472d23"
+        },
+        "lod1": {
+          "file": "glassmanogue-lod1.glb",
+          "bytes": 817004,
+          "drawPrimitives": 14,
+          "triangles": 7608,
+          "textures": 2,
+          "sha256": "5a56f3ddba4b155a2a5e5c73223333b618992a64be6a9eb369ef4ea26da15d09",
+          "sourceObjects": 37,
+          "sourceTriangles": 7608,
+          "gzipFile": "glassmanogue-lod1.glb.gz",
+          "gzipBytes": 136479,
+          "gzipSha256": "da4132d0ea5442ed0982fe3035e9b392c9fae787e67e9d4b90e0745a241445a3"
+        }
+      }
+    },
+    {
+      "name": "Goirtin Hub",
+      "id": "way/1264554180",
+      "boundsBlender": [
+        [
+          -12.4,
+          -255.6893,
+          0.02
+        ],
+        [
+          9.4,
+          -235.9636,
+          8.02
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "goirtin-hub-lod0.glb",
+          "bytes": 219848,
+          "drawPrimitives": 4,
+          "triangles": 736,
+          "textures": 2,
+          "sha256": "ef1ed1b59492a9c4663332975320d36e3327f78167855c4c175d155eb0cd252c",
+          "sourceObjects": 12,
+          "sourceTriangles": 736,
+          "gzipFile": "goirtin-hub-lod0.glb.gz",
+          "gzipBytes": 136353,
+          "gzipSha256": "39fd2c169cf53dc3f6a3ac3f6a8770c89a5693ec63c20fd0c28d948c2579fba0"
+        },
+        "lod1": {
+          "file": "goirtin-hub-lod1.glb",
+          "bytes": 219848,
+          "drawPrimitives": 4,
+          "triangles": 736,
+          "textures": 2,
+          "sha256": "930763f04821f210b47916e2f3adad856db699055eff5dd325ee533736b81043",
+          "sourceObjects": 12,
+          "sourceTriangles": 736,
+          "gzipFile": "goirtin-hub-lod1.glb.gz",
+          "gzipBytes": 136353,
+          "gzipSha256": "ec761e149943e7114b14f7c97dc0e48ff1b9ba74f1e69adb9b0336660efbf990"
+        }
+      }
+    },
+    {
+      "name": "Greenway Hub",
+      "id": "way/516821744",
+      "boundsBlender": [
+        [
+          -79.0,
+          72.3,
+          -0.0135
+        ],
+        [
+          -44.1848,
+          123.8287,
+          16.02
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "greenway-hub-lod0.glb",
+          "bytes": 1021188,
+          "drawPrimitives": 7,
+          "triangles": 6964,
+          "textures": 3,
+          "sha256": "b04f4fd81a4c8186c2470d29ea63e2cc57d05c65278a2ac6cf1a5883ab63bd8d",
+          "sourceObjects": 15,
+          "sourceTriangles": 6964,
+          "gzipFile": "greenway-hub-lod0.glb.gz",
+          "gzipBytes": 235078,
+          "gzipSha256": "59308e6b4241cfeb1860b12f2941088d2a62dc700f2b1b9586ce2d191cd8c3a5"
+        },
+        "lod1": {
+          "file": "greenway-hub-lod1.glb",
+          "bytes": 681408,
+          "drawPrimitives": 6,
+          "triangles": 4276,
+          "textures": 3,
+          "sha256": "634e3bb220ab5819c2622d9c6a3ab3621cb335f1d3ef422c0bb96e04f1b449bd",
+          "sourceObjects": 13,
+          "sourceTriangles": 4276,
+          "gzipFile": "greenway-hub-lod1.glb.gz",
+          "gzipBytes": 200231,
+          "gzipSha256": "6a65ddb39011d40e5e4718cb3823eaca9d1d6a8e3bffd619e6f130d04b57e99b"
+        }
+      }
+    },
+    {
+      "name": "Historic Bandstand",
+      "id": "way/1274238294",
+      "boundsBlender": [
+        [
+          -89.7717,
+          88.6366,
+          0.0
+        ],
+        [
+          -76.8465,
+          101.6721,
+          5.8643
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "historic-bandstand-lod0.glb",
+          "bytes": 4803996,
+          "drawPrimitives": 6,
+          "triangles": 44522,
+          "textures": 0,
+          "sha256": "25bbc6ae7d717907df11f6031bff28c7add9c2f5f150f7ac2c4c481a5f716ce6",
+          "sourceObjects": 6,
+          "sourceTriangles": 44522,
+          "gzipFile": "historic-bandstand-lod0.glb.gz",
+          "gzipBytes": 1605563,
+          "gzipSha256": "91644d09b431d0f7bac4ecd9c2aa34d45f0e5d5ed8f5ec8a4d47f29442395dac"
+        },
+        "lod1": {
+          "file": "historic-bandstand-lod1.glb",
+          "bytes": 4803996,
+          "drawPrimitives": 6,
+          "triangles": 44522,
+          "textures": 0,
+          "sha256": "812b40e86ddfd3424646969ea7fa2fc8e9c648d1caa9a77d350983aeb59e3788",
+          "sourceObjects": 6,
+          "sourceTriangles": 44522,
+          "gzipFile": "historic-bandstand-lod1.glb.gz",
+          "gzipBytes": 1605566,
+          "gzipSha256": "4d92e31f8d4f4542a8c4a1a3ae6bd0a32c43a9f49a73b8bc4365748a2e0bf09d"
+        }
+      }
+    },
+    {
+      "name": "Lower House - Sports and Student Facility",
+      "id": "way/307799384",
+      "boundsBlender": [
+        [
+          25.6634,
+          -301.6368,
+          -0.07
+        ],
+        [
+          141.0365,
+          -255.1637,
+          14.042
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "lower-house-sports-and-student-facility-lod0.glb",
+          "bytes": 3497164,
+          "drawPrimitives": 11,
+          "triangles": 32651,
+          "textures": 2,
+          "sha256": "c7ccd54ee1f2e005f2bdd18d8053adf2398c6a465ea32c60ed8ea723fa290440",
+          "sourceObjects": 50,
+          "sourceTriangles": 32651,
+          "gzipFile": "lower-house-sports-and-student-facility-lod0.glb.gz",
+          "gzipBytes": 410179,
+          "gzipSha256": "d1f421be571af08bc2dcedc26917c71cad1d4af30e6c1e2c34cef0f4425e175e"
+        },
+        "lod1": {
+          "file": "lower-house-sports-and-student-facility-lod1.glb",
+          "bytes": 3497164,
+          "drawPrimitives": 11,
+          "triangles": 32651,
+          "textures": 2,
+          "sha256": "9fa29bc26958d4ccaac1d1169dfbe021fd75e8d9752f7f6ef3bdb518f8cb955c",
+          "sourceObjects": 50,
+          "sourceTriangles": 32651,
+          "gzipFile": "lower-house-sports-and-student-facility-lod1.glb.gz",
+          "gzipBytes": 410180,
+          "gzipSha256": "b3f7d13ca6c13068e272dd632289a997e7ec61e4e357fc5f8a9894d7cac7d612"
+        }
+      }
+    },
+    {
+      "name": "North House",
+      "id": "way/396704720",
+      "boundsBlender": [
+        [
+          -302.1389,
+          149.6611,
+          0.02
+        ],
+        [
+          -211.0612,
+          181.9388,
+          14.942
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "north-house-lod0.glb",
+          "bytes": 2391184,
+          "drawPrimitives": 6,
+          "triangles": 23170,
+          "textures": 1,
+          "sha256": "b90e7b6b809379ccd75fdf8e91f88010a7e8b7e5b6a3b177197d3e01bdecc951",
+          "sourceObjects": 27,
+          "sourceTriangles": 23170,
+          "gzipFile": "north-house-lod0.glb.gz",
+          "gzipBytes": 312162,
+          "gzipSha256": "a4084e1729e2e12c10480b27451af714374edf728177247a72febd859f0471cc"
+        },
+        "lod1": {
+          "file": "north-house-lod1.glb",
+          "bytes": 2391184,
+          "drawPrimitives": 6,
+          "triangles": 23170,
+          "textures": 1,
+          "sha256": "426de21318fb5ee549ac2fb243caaf26f3df95f4767c21bb31bdebdf4a2cbb10",
+          "sourceObjects": 27,
+          "sourceTriangles": 23170,
+          "gzipFile": "north-house-lod1.glb.gz",
+          "gzipBytes": 312161,
+          "gzipSha256": "88b87f39e76eaa5dfec5d80a0cc88b3561b6489cbce211f7d38a0d63f551854e"
+        }
+      }
+    },
+    {
+      "name": "Orchard House",
+      "id": "way/396704721",
+      "boundsBlender": [
+        [
+          49.5785,
+          18.5774,
+          0.02
+        ],
+        [
+          73.3226,
+          57.022,
+          7.792
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "orchard-house-lod0.glb",
+          "bytes": 621148,
+          "drawPrimitives": 7,
+          "triangles": 5830,
+          "textures": 1,
+          "sha256": "e1afb9d82842b06c99f5ff751e4e0585e454eb56cf1d99eed400944a09e636ad",
+          "sourceObjects": 13,
+          "sourceTriangles": 5830,
+          "gzipFile": "orchard-house-lod0.glb.gz",
+          "gzipBytes": 101906,
+          "gzipSha256": "7b6cd411d07c9aef747a365fb0beddc280f2fe4e92781e425d7a382d6f1b9f56"
+        },
+        "lod1": {
+          "file": "orchard-house-lod1.glb",
+          "bytes": 621148,
+          "drawPrimitives": 7,
+          "triangles": 5830,
+          "textures": 1,
+          "sha256": "1dd79799d4a2d1db35de3291b37321ba6364359a7b5595e5b2a8b3aa5a357c24",
+          "sourceObjects": 13,
+          "sourceTriangles": 5830,
+          "gzipFile": "orchard-house-lod1.glb.gz",
+          "gzipBytes": 101910,
+          "gzipSha256": "678fc9bb604ba7bac71c0ce56b96593ad7cc4457fe548ca959cb1e1042913efb"
+        }
+      }
+    },
+    {
+      "name": "Printmaking Workshop",
+      "id": "way/1254931060",
+      "boundsBlender": [
+        [
+          137.8149,
+          -81.9,
+          -0.6927
+        ],
+        [
+          166.7,
+          -46.955,
+          4.7614
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "printmaking-workshop-lod0.glb",
+          "bytes": 311024,
+          "drawPrimitives": 12,
+          "triangles": 1641,
+          "textures": 5,
+          "sha256": "5dd569543861d4ab9a56fb6a788af8aeb766fcce294ee765fc28b15319dddf80",
+          "sourceObjects": 82,
+          "sourceTriangles": 1641,
+          "gzipFile": "printmaking-workshop-lod0.glb.gz",
+          "gzipBytes": 152732,
+          "gzipSha256": "c32d689c5348cf26c94d17efeb458cd9d9170896ed1a090a0db955255cf6f6e0"
+        },
+        "lod1": {
+          "file": "printmaking-workshop-lod1.glb",
+          "bytes": 293612,
+          "drawPrimitives": 12,
+          "triangles": 1473,
+          "textures": 5,
+          "sha256": "1b66938ade202c6b9e6409c9b77c959ac45d926cfc15dd9f674a7f3d3bf5c620",
+          "sourceObjects": 68,
+          "sourceTriangles": 1473,
+          "gzipFile": "printmaking-workshop-lod1.glb.gz",
+          "gzipBytes": 150416,
+          "gzipSha256": "db53affcd3ae8a15c72141c4335018a8da131953312872f16a3acbffd4f73914"
+        }
+      }
+    },
+    {
+      "name": "Rathdown House",
+      "id": "way/310375422",
+      "boundsBlender": [
+        [
+          -48.9131,
+          -27.7147,
+          0.59
+        ],
+        [
+          37.8119,
+          31.4146,
+          11.885
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "rathdown-house-lod0.glb",
+          "bytes": 3467092,
+          "drawPrimitives": 26,
+          "triangles": 33505,
+          "textures": 8,
+          "sha256": "80e6d1da6555a986f093d09b7709d64e22fd32fc5b83082f33ac22488b81c1ba",
+          "sourceObjects": 168,
+          "sourceTriangles": 33505,
+          "gzipFile": "rathdown-house-lod0.glb.gz",
+          "gzipBytes": 541456,
+          "gzipSha256": "b86b9aff83963f192e23494a46f1ee5e3de48dfe3eb91e5829e62cc65cbdcfc7"
+        },
+        "lod1": {
+          "file": "rathdown-house-lod1.glb",
+          "bytes": 3434356,
+          "drawPrimitives": 25,
+          "triangles": 33169,
+          "textures": 8,
+          "sha256": "738c0ba01fc5a650a336e3c15e95097ab8b5d3b081556ace26660ae188b76754",
+          "sourceObjects": 156,
+          "sourceTriangles": 33169,
+          "gzipFile": "rathdown-house-lod1.glb.gz",
+          "gzipBytes": 538370,
+          "gzipSha256": "eab431798649557e65bd7088b39735c78b6c4d664362c11029e8093c105ac74b"
+        }
+      }
+    },
+    {
+      "name": "St Laurence",
+      "id": "way/310375420",
+      "boundsBlender": [
+        [
+          -21.5787,
+          -71.0937,
+          0.027
+        ],
+        [
+          2.5015,
+          -43.5014,
+          14.36
+        ]
+      ],
+      "levels": {
+        "lod0": {
+          "file": "st-laurence-lod0.glb",
+          "bytes": 311556,
+          "drawPrimitives": 7,
+          "triangles": 3420,
+          "textures": 1,
+          "sha256": "3a810d7a2ac5b511ce11179759f9207a77dbcf1f30ba237712526296b0ac6153",
+          "sourceObjects": 171,
+          "sourceTriangles": 3420,
+          "gzipFile": "st-laurence-lod0.glb.gz",
+          "gzipBytes": 89871,
+          "gzipSha256": "0128730cf11b7a86b5d07da926bf65a1eb18dec3d4fc16d02f2e863545fe1caa"
+        },
+        "lod1": {
+          "file": "st-laurence-lod1.glb",
+          "bytes": 258652,
+          "drawPrimitives": 7,
+          "triangles": 2712,
+          "textures": 1,
+          "sha256": "6dd0dd20ee0af948a83f0f39fc57fd8f0dc1a10859cf72661635fc158d429a17",
+          "sourceObjects": 112,
+          "sourceTriangles": 2712,
+          "gzipFile": "st-laurence-lod1.glb.gz",
+          "gzipBytes": 81658,
+          "gzipSha256": "1292af10764b9edc904ae287f443cb37a3666a2f25d1f106c87054b68ca2f878"
+        }
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "campus-terrain",
+      "kind": "terrain",
+      "boundsBlender": [
+        [
+          -510.0,
+          -510.0,
+          -4.0
+        ],
+        [
+          510.0,
+          510.0,
+          0.66
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "campus-terrain.glb",
+          "bytes": 1637148,
+          "drawPrimitives": 4,
+          "triangles": 42192,
+          "textures": 7,
+          "sha256": "4d486b828dc651cb9e6352a0717a6561bde57f564ec781b2d6d8923d3ca8568d",
+          "sourceObjects": 2,
+          "sourceTriangles": 42192,
+          "gzipFile": "campus-terrain.glb.gz",
+          "gzipBytes": 572072,
+          "gzipSha256": "9c885c923189e900ae264348c1dbd724890b4322300bb210ba5046724d97e0f3"
+        }
+      }
+    },
+    {
+      "name": "surface-m1-m1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -293.27,
+          -265.9746,
+          -0.0
+        ],
+        [
+          36.34,
+          36.848,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m1-m1.glb",
+          "bytes": 864448,
+          "drawPrimitives": 8,
+          "triangles": 3862,
+          "textures": 6,
+          "sha256": "c1461d6106e702631934fb8dba0e6cd2b0471eeac96df946b288af0438cf9f85",
+          "sourceObjects": 8,
+          "sourceTriangles": 3862,
+          "gzipFile": "surface-m1-m1.glb.gz",
+          "gzipBytes": 476042,
+          "gzipSha256": "0f89aa089f2e8e3b70f667c408b4d00c32b76273730616dc0d08f52df0626da4"
+        }
+      },
+      "tile": "-1_-1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "leaf",
+        "leaf2",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m1-m2",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -264.0903,
+          -517.475,
+          -0.0
+        ],
+        [
+          6.8884,
+          -235.92,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m1-m2.glb",
+          "bytes": 803600,
+          "drawPrimitives": 12,
+          "triangles": 3346,
+          "textures": 6,
+          "sha256": "a4b51d414b092a866f45eae77cae767f18b9c7f268e17ecc7075d3ab36005fb5",
+          "sourceObjects": 12,
+          "sourceTriangles": 3346,
+          "gzipFile": "surface-m1-m2.glb.gz",
+          "gzipBytes": 466001,
+          "gzipSha256": "84c62240bfca6df9cd8e1944e4653a8b6fe0fdbdf0d78746302760f9c6cd9ee8"
+        }
+      },
+      "tile": "-1_-2",
+      "replace": [
+        "asphalt",
+        "curb",
+        "cycle",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m1-0",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -264.87,
+          -34.7921,
+          -0.0
+        ],
+        [
+          62.34,
+          261.9879,
+          9.129
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m1-0.glb",
+          "bytes": 986520,
+          "drawPrimitives": 8,
+          "triangles": 4831,
+          "textures": 6,
+          "sha256": "ca527530cc7862a332ac2e0554d599081d8be2fac6413d0dfb574e4c628f5bd6",
+          "sourceObjects": 8,
+          "sourceTriangles": 4831,
+          "gzipFile": "surface-m1-0.glb.gz",
+          "gzipBytes": 484773,
+          "gzipSha256": "badf98bd819fe9586ab8dc0b1c00b01a7ac10b4061eac2771ceb6c8605c2024c"
+        }
+      },
+      "tile": "-1_0",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "leaf",
+        "leaf2",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m1-1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -257.9484,
+          244.6517,
+          -0.0
+        ],
+        [
+          1.3304,
+          521.801,
+          6.21
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m1-1.glb",
+          "bytes": 645592,
+          "drawPrimitives": 10,
+          "triangles": 2768,
+          "textures": 5,
+          "sha256": "f7a37f2845d8b84bbf7d223f14c2d52886485f0aeb11eb3080f57e84923b388c",
+          "sourceObjects": 10,
+          "sourceTriangles": 2768,
+          "gzipFile": "surface-m1-1.glb.gz",
+          "gzipBytes": 356438,
+          "gzipSha256": "7479d89fec5ba63b0fa62ec1514e8c4e487ce66e5d7e7261d4acf997b018882b"
+        }
+      },
+      "tile": "-1_1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m2-m1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -523.255,
+          -258.255,
+          -0.0
+        ],
+        [
+          -218.6715,
+          39.94,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m2-m1.glb",
+          "bytes": 926948,
+          "drawPrimitives": 11,
+          "triangles": 4333,
+          "textures": 6,
+          "sha256": "523b09c0d749c22371ae63d20de628579d8a81b5191faa577ac756958289ff5b",
+          "sourceObjects": 11,
+          "sourceTriangles": 4333,
+          "gzipFile": "surface-m2-m1.glb.gz",
+          "gzipBytes": 489433,
+          "gzipSha256": "2dc10f4b69c619c3f21958baad4257003e0eea859c1a1eb46a8e338f65d42fa2"
+        }
+      },
+      "tile": "-2_-1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m2-m2",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -549.195,
+          -538.3666,
+          -0.0
+        ],
+        [
+          -240.885,
+          -231.815,
+          6.21
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m2-m2.glb",
+          "bytes": 1178316,
+          "drawPrimitives": 11,
+          "triangles": 6328,
+          "textures": 6,
+          "sha256": "6684d390bd2475050d35efded12b4426f954fd63f45ff5188ab77b563c85ddec",
+          "sourceObjects": 11,
+          "sourceTriangles": 6328,
+          "gzipFile": "surface-m2-m2.glb.gz",
+          "gzipBytes": 514784,
+          "gzipSha256": "551e948bba6ba1e70c91abbf1bedaf6c1bad27721db7123025b2d2a0a8a0b74e"
+        }
+      },
+      "tile": "-2_-2",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m2-0",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -533.61,
+          -41.45,
+          -0.0
+        ],
+        [
+          -227.41,
+          263.3302,
+          2.0
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m2-0.glb",
+          "bytes": 472664,
+          "drawPrimitives": 5,
+          "triangles": 1457,
+          "textures": 4,
+          "sha256": "0299b1a7971ce194cc8ada2eb3ecbde62e18d7c9a13b692d95be63b50d2f348d",
+          "sourceObjects": 5,
+          "sourceTriangles": 1457,
+          "gzipFile": "surface-m2-0.glb.gz",
+          "gzipBytes": 327346,
+          "gzipSha256": "bba25d5ffca4ace1ed5162795fd42b73d517426cf6189dd99daa00c1ab6c18e3"
+        }
+      },
+      "tile": "-2_0",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "paving",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-m2-1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -525.265,
+          246.5379,
+          -0.0
+        ],
+        [
+          -216.392,
+          524.1132,
+          6.21
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-m2-1.glb",
+          "bytes": 814192,
+          "drawPrimitives": 11,
+          "triangles": 3438,
+          "textures": 6,
+          "sha256": "4e716d517b7c96ab57c53f9495108ed0533bf2e5d01174270cbcb2fc1bd3d1a7",
+          "sourceObjects": 11,
+          "sourceTriangles": 3438,
+          "gzipFile": "surface-m2-1.glb.gz",
+          "gzipBytes": 457345,
+          "gzipSha256": "69ff7dbbc472579d539743c8e119af3e385816057adbaad7be7f4c028a66f3b6"
+        }
+      },
+      "tile": "-2_1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-0-m1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -10.35,
+          -275.6136,
+          -2.6243
+        ],
+        [
+          276.32,
+          7.984,
+          8.7106
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-0-m1.glb",
+          "bytes": 654664,
+          "drawPrimitives": 9,
+          "triangles": 2189,
+          "textures": 6,
+          "sha256": "fd1695bc9989872e0649f2f47af36454c8f578ff1f9368af1ed09bc52f59b42b",
+          "sourceObjects": 9,
+          "sourceTriangles": 2189,
+          "gzipFile": "surface-0-m1.glb.gz",
+          "gzipBytes": 436156,
+          "gzipSha256": "95c7848d262829aaf2c54d2745a347bf0afd0a7fe045211b3f920ded21f28902"
+        }
+      },
+      "tile": "0_-1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "leaf",
+        "leaf2",
+        "paving",
+        "steel",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-0-m2",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -8.805,
+          -504.548,
+          -0.7877
+        ],
+        [
+          264.3562,
+          -205.1068,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-0-m2.glb",
+          "bytes": 723172,
+          "drawPrimitives": 8,
+          "triangles": 2741,
+          "textures": 6,
+          "sha256": "79fec193dfcab5bab4c3b86c87c3bf0cd46f9937d6a21cdd8bb6cd4b95666849",
+          "sourceObjects": 8,
+          "sourceTriangles": 2741,
+          "gzipFile": "surface-0-m2.glb.gz",
+          "gzipBytes": 443888,
+          "gzipSha256": "2504e93847d18d36fe378daca3cdffc4085503175598a8dd2bf74f5b74fdf9c8"
+        }
+      },
+      "tile": "0_-2",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "leaf",
+        "leaf2",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-0-0",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -30.831,
+          -7.2186,
+          -1.2786
+        ],
+        [
+          256.2314,
+          281.0312,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-0-0.glb",
+          "bytes": 789976,
+          "drawPrimitives": 10,
+          "triangles": 3254,
+          "textures": 6,
+          "sha256": "4ff899fdf6209c16d91a27132ae8e1de8349776a09bac9b5f85ef71215c6c7e7",
+          "sourceObjects": 10,
+          "sourceTriangles": 3254,
+          "gzipFile": "surface-0-0.glb.gz",
+          "gzipBytes": 463012,
+          "gzipSha256": "cbdc7f68a01da01f6ced8edd82b69538a56ba38ef7b52fa5d28ec9b46c5bcf3f"
+        }
+      },
+      "tile": "0_0",
+      "replace": [
+        "asphalt",
+        "curb",
+        "cycle",
+        "grass",
+        "leaf",
+        "leaf2",
+        "paving",
+        "steel",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-0-1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          -24.025,
+          230.8421,
+          -0.0
+        ],
+        [
+          288.2293,
+          523.8275,
+          8.4676
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-0-1.glb",
+          "bytes": 1121676,
+          "drawPrimitives": 12,
+          "triangles": 5870,
+          "textures": 6,
+          "sha256": "f564e8f26aca0ebd5ca38a72c7d8bf0d9fce3a33669b7c447c8900bab0a09863",
+          "sourceObjects": 12,
+          "sourceTriangles": 5870,
+          "gzipFile": "surface-0-1.glb.gz",
+          "gzipBytes": 505393,
+          "gzipSha256": "c6065462466b2c6f88af80b4b73f28bebe9a3f1ba5009f2ab4ae1c9b0c3e5668"
+        }
+      },
+      "tile": "0_1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "steel",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-1-m1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          243.837,
+          -328.22,
+          -4.0359
+        ],
+        [
+          574.47,
+          72.4797,
+          8.7749
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-1-m1.glb",
+          "bytes": 1811136,
+          "drawPrimitives": 13,
+          "triangles": 11333,
+          "textures": 6,
+          "sha256": "8dfec919950d1098a361cf45c10c938234c131e6fc4b2608af4b9e97a0e93e6d",
+          "sourceObjects": 13,
+          "sourceTriangles": 11333,
+          "gzipFile": "surface-1-m1.glb.gz",
+          "gzipBytes": 651771,
+          "gzipSha256": "db2f1fcdb1c65bd75b73c730ab03eb665627250bf52b577e20158ec39ddec243"
+        }
+      },
+      "tile": "1_-1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "cycle",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "steel",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-1-m2",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          246.8044,
+          -527.845,
+          -3.1201
+        ],
+        [
+          514.8474,
+          -166.76,
+          7.7601
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-1-m2.glb",
+          "bytes": 1210816,
+          "drawPrimitives": 11,
+          "triangles": 6586,
+          "textures": 6,
+          "sha256": "82008cd0331f513ea48bee111ac8ec8d54b81d7037aaa75bc4a15499f8081cc3",
+          "sourceObjects": 11,
+          "sourceTriangles": 6586,
+          "gzipFile": "surface-1-m2.glb.gz",
+          "gzipBytes": 526054,
+          "gzipSha256": "1a2b8f24773554baf936ca92b9c4c1c729b0e88942707f2647c6661c0566fa95"
+        }
+      },
+      "tile": "1_-2",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-1-0",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          242.2655,
+          -35.1257,
+          -3.926
+        ],
+        [
+          527.725,
+          266.1937,
+          5.874
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-1-0.glb",
+          "bytes": 767548,
+          "drawPrimitives": 10,
+          "triangles": 3736,
+          "textures": 5,
+          "sha256": "a4c0ccc1adf7d6b86f7e6536658ca34c90f33db16762950471a7f20185457d17",
+          "sourceObjects": 10,
+          "sourceTriangles": 3736,
+          "gzipFile": "surface-1-0.glb.gz",
+          "gzipBytes": 387449,
+          "gzipSha256": "5bf22a66b1f2734fbedb4e92eddf7bfdc5e629cdcf178d23f3a791959b9207f2"
+        }
+      },
+      "tile": "1_0",
+      "replace": [
+        "asphalt",
+        "curb",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "surface-1-1",
+      "kind": "tile",
+      "boundsBlender": [
+        [
+          248.12,
+          211.325,
+          -0.0
+        ],
+        [
+          516.505,
+          530.585,
+          9.0548
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "surface-1-1.glb",
+          "bytes": 1021192,
+          "drawPrimitives": 11,
+          "triangles": 5081,
+          "textures": 6,
+          "sha256": "48d2501a9916ba59833d99026cc48884b1b51979fd2bc7489f9f91469b68fde8",
+          "sourceObjects": 11,
+          "sourceTriangles": 5081,
+          "gzipFile": "surface-1-1.glb.gz",
+          "gzipBytes": 503617,
+          "gzipSha256": "1bba5ace2d7002db8bed7c0da6a6052c70797c77757e0f1882dadc577d411b54"
+        }
+      },
+      "tile": "1_1",
+      "replace": [
+        "asphalt",
+        "curb",
+        "grass",
+        "lamp",
+        "lampglass",
+        "leaf",
+        "leaf2",
+        "mark",
+        "paving",
+        "trunk",
+        "wall"
+      ]
+    },
+    {
+      "name": "east-quad-public-realm",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          24.7216,
+          -186.5,
+          -3.8941
+        ],
+        [
+          351.9493,
+          -61.8,
+          14.8437
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "east-quad-public-realm.glb",
+          "bytes": 24672912,
+          "drawPrimitives": 29,
+          "triangles": 141941,
+          "textures": 10,
+          "sha256": "4ebce81863f0ce7673c8337fc7b6bc3f28ef465a56a17151eacdf2e2e8fa2e00",
+          "sourceObjects": 119,
+          "sourceTriangles": 276214,
+          "gzipFile": "east-quad-public-realm.glb.gz",
+          "gzipBytes": 5393035,
+          "gzipSha256": "921e80ec529707fd2dfc6c02ac87bf46008a1e089f6ec7813a613724e0be6c8b"
+        }
+      }
+    },
+    {
+      "name": "campus-public-realm",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          -63.1,
+          -252.4191,
+          -0.5728
+        ],
+        [
+          75.0871,
+          10.0674,
+          13.9613
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "campus-public-realm.glb",
+          "bytes": 29093552,
+          "drawPrimitives": 18,
+          "triangles": 172007,
+          "textures": 8,
+          "sha256": "a92b8e3be5f5b34356463351118e5edb56c13a50eed2ab6ac81ba2a073a8cca4",
+          "sourceObjects": 108,
+          "sourceTriangles": 182329,
+          "gzipFile": "campus-public-realm.glb.gz",
+          "gzipBytes": 5580689,
+          "gzipSha256": "3e760a72c6927a45a45ab93bd0a8aa1992614df32bb3c87c9e24c2c8cd4b59dc"
+        }
+      }
+    },
+    {
+      "name": "campus-landscape-v3",
+      "kind": "public",
+      "boundsBlender": [
+        [
+          -166.0,
+          -164.0794,
+          0.0
+        ],
+        [
+          150.6584,
+          146.0,
+          13.2849
+        ]
+      ],
+      "levels": {
+        "lod1": {
+          "file": "campus-landscape-v3.glb",
+          "bytes": 4788476,
+          "drawPrimitives": 9,
+          "triangles": 49996,
+          "textures": 5,
+          "sha256": "a28f4e863fa017443df08bc16fd4d49dcfaaca7bc2b22e75f9bd9860dc960b21",
+          "sourceObjects": 120,
+          "sourceTriangles": 49996,
+          "gzipFile": "campus-landscape-v3.glb.gz",
+          "gzipBytes": 1951304,
+          "gzipSha256": "ee9d260f5d034490a87fdec6c9120c033703f5c70f46964c52297f6af6c786c2"
         }
       }
     }

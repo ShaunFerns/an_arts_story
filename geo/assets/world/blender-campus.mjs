@@ -4,21 +4,23 @@ import {decodeCampusGlb,distanceToBounds,chooseCampusLevel,validCampusManifest} 
 const manifestUrl = new URL('../blender-campus/manifest.json',import.meta.url);
 function dispose(root){
  const geometries=new Set(),materials=new Set(),textures=new Set();
- root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m){materials.add(m);for(const value of Object.values(m))if(value?.isTexture&&value!==m.envMap)textures.add(value);}});
+ root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m){materials.add(m);for(const [key,value] of Object.entries(m))if(value?.isTexture&&key!=='envMap')textures.add(value);}});
  root.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());
 }
 function reflection(renderer){
- // Original neutral outdoor reflection gradient; only used by the preview.
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
  const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,256);
- g.addColorStop(0,'#89b0ca');g.addColorStop(.38,'#ccdce2');g.addColorStop(.5,'#dae0db');g.addColorStop(.53,'#797c70');g.addColorStop(1,'#4e5348');
- c.fillStyle=g;c.fillRect(0,0,512,256);
+ g.addColorStop(0,'#7096bc');g.addColorStop(.36,'#bacfdd');g.addColorStop(.49,'#dfe5e6');g.addColorStop(.52,'#7f8277');g.addColorStop(1,'#575b50');c.fillStyle=g;c.fillRect(0,0,512,256);
+ // A broad bright region produces readable reflection gradients in glazing.
+ const glow=c.createRadialGradient(350,85,1,350,85,105);glow.addColorStop(0,'rgba(255,255,255,.82)');glow.addColorStop(.5,'rgba(255,255,255,.26)');glow.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=glow;c.fillRect(0,0,512,256);
  const sky=new THREE.CanvasTexture(canvas);sky.colorSpace=THREE.SRGBColorSpace;sky.mapping=THREE.EquirectangularReflectionMapping;
  const gen=new THREE.PMREMGenerator(renderer),target=gen.fromEquirectangular(sky);gen.dispose();sky.dispose();return target;
 }
-async function loadAsset(loader,entry,level,env){
+async function loadAsset(loader,entry,level,env,mobile){
  const spec=entry.levels[level],url=new URL(spec.gzipFile,manifestUrl);
- const r=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('Asset fetch '+r.status);
+ // Revision cache keys prevent a partially cached older campus release.
+ url.searchParams.set('v',spec.sha256.slice(0,12));
+ const r=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error('Asset fetch '+r.status);
  const bytes=await decodeCampusGlb(await r.arrayBuffer(),spec.bytes);
  const gltf=await loader.parseAsync(bytes,new URL('.',url).href),root=gltf.scene;
  root.name='Blender | '+entry.name+' | '+level;
@@ -26,41 +28,98 @@ async function loadAsset(loader,entry,level,env){
  const b=new THREE.Box3().setFromObject(root),[[x0,n0,h0],[x1,n1,h1]]=entry.boundsBlender;
  const expect=[x0,h0,-n1,x1,h1,-n0],actual=[...b.min.toArray(),...b.max.toArray()];
  if(actual.some((v,i)=>!Number.isFinite(v)||Math.abs(v-expect[i])>1.5)){dispose(root);throw Error('Asset coordinate mismatch '+entry.name);}
- root.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.isMeshStandardMaterial){m.envMap=env;m.envMapIntensity=.55;m.needsUpdate=true;}});
+ root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!mobile&&entry.kind!=='terrain';o.receiveShadow=!mobile;
+  for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.isMeshStandardMaterial){
+   m.envMap=env;m.envMapIntensity=.45;
+   const glass=m.metalness>.25&&m.roughness<.42;
+   if(glass){m.envMapIntensity=.82;m.roughness=Math.max(.16,m.roughness);}
+   if(entry.kind==='public'||entry.kind==='tile'){m.polygonOffset=true;m.polygonOffsetFactor=entry.kind==='public'?-2:-1;m.polygonOffsetUnits=entry.kind==='public'?-2:-1;}
+   // Low-cost terrain on small screens; keep PBR glazing, materials and
+   // buildings, but no normal-map tangent processing on distant surfaces.
+   if(mobile&&entry.kind==='terrain')m.normalMap=null;
+   m.needsUpdate=true;
+  }
+ });
  return root;
 }
-/** Explicit opt-in; low level remains loaded so a failed high-detail request
- * can never leave an empty building. Existing OSM collision is authoritative. */
-export async function createBlenderCampusPreview(scene,renderer,{mobile=false}={}){
- const response=await fetch(manifestUrl,{signal:AbortSignal.timeout(8000)});
- if(!response.ok)throw Error('Preview manifest unavailable');
+async function pool(items,n,task){
+ let next=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length)await task(items[next++]);}));
+}
+// The Blender terrain is clipped to the original 10m grid at ±510m.
+// Remove only corresponding original triangles *after* verified GLB load.
+function maskTerrain(scene,bounds){
+ const [[x0,n0],[x1,n1]]=bounds;
+ for(const mesh of scene.children.filter(o=>o.isMesh&&o.name.startsWith('Base terrain'))){
+  const g=mesh.geometry,p=g.attributes.position,index=g.index.array,groups=g.groups.length?g.groups:[{start:0,count:index.length,materialIndex:0}],next=[],ranges=[];
+  for(const group of groups){const start=next.length;
+   for(let i=group.start;i<group.start+group.count;i+=3){let x=0,n=0;for(let j=0;j<3;j++){x+=p.getX(index[i+j])/3;n-=p.getZ(index[i+j])/3;}
+    if(x>=x0&&x<=x1&&n>=n0&&n<=n1)continue;next.push(index[i],index[i+1],index[i+2]);}
+   if(next.length>start)ranges.push({start,count:next.length-start,materialIndex:group.materialIndex});
+  }
+  g.setIndex(next);g.clearGroups();for(const r of ranges)g.addGroup(r.start,r.count,r.materialIndex);
+ }
+}
+export async function createBlenderCampusPreview(scene,renderer,{mobile=false,x=0,n=0}={}){
+ const response=await fetch(new URL('?v=3',manifestUrl),{signal:AbortSignal.timeout(15000),cache:'no-cache'});
+ if(!response.ok)throw Error('Campus manifest unavailable');
  const manifest=await response.json();if(!validCampusManifest(manifest))throw Error('Unexpected Blender manifest');
- const group=new THREE.Group();group.name='Blender architectural preview';
- const reflectionTarget=reflection(renderer),loader=new GLTFLoader(),items=[];
- const failures=[];
- await Promise.all(manifest.assets.map(async entry=>{
-  try{const base=await loadAsset(loader,entry,'lod1',reflectionTarget.texture);base.visible=false;group.add(base);items.push({entry,base,detail:null,pending:false,retryAfter:0,level:'lod1',distance:Infinity});}
-  catch(error){console.warn('Keeping existing model:',entry.name,error);failures.push(entry.name);}
- }));
+ const group=new THREE.Group();group.name='Blender campus production environment';
+ const reflectionTarget=reflection(renderer),loader=new GLTFLoader(),items=[],environment=[],failures=[];
+ const newRoot=async (entry,level)=>loadAsset(loader,entry,level,reflectionTarget.texture,mobile);
+ const sorted=[...manifest.assets].sort((a,b)=>distanceToBounds(x,n,a.boundsBlender)-distanceToBounds(x,n,b.boundsBlender));
+ // Baselines must be available before removing corresponding legacy objects.
+ // Limit requests and parse/decode memory on phones.
+ await pool(sorted,mobile?2:4,async entry=>{
+  try{const base=await newRoot(entry,'lod1');base.visible=false;group.add(base);items.push({entry,base,detail:null,pending:false,retryAfter:0,level:'lod1',distance:Infinity});}
+  catch(error){console.warn('Retaining mapped model:',entry.name,error);failures.push(entry.name);}
+ });
  if(!items.length){reflectionTarget.dispose();return null;}
  scene.add(group);
+ const envEntries=manifest.environment||[];
+ // Terrain + public realm are essential to a coherent campus. Tiles are
+ // streamed independently, only hiding the exact original material batches
+ // for the original owner when the replacement is visible.
+ await pool(envEntries.filter(e=>e.kind!=='tile'),mobile?2:3,async entry=>{
+  try{const root=await newRoot(entry,'lod1');root.visible=true;group.add(root);environment.push({entry,root});
+   if(entry.kind==='terrain')maskTerrain(scene,entry.boundsBlender);
+  }catch(error){failures.push(entry.name);console.warn('Retaining existing terrain/public realm',entry.name,error);}
+ });
+ const tileItems=envEntries.filter(e=>e.kind==='tile').map(entry=>({entry,root:null,pending:false,retryAfter:0}));
+ let inFlight=0,detailFlight=0,activeTiles=new Map(),city=null;
+ function syncTiles(){if(city)city.setArchitecturalSurfaceTiles(activeTiles);}
  function update(x,n){
-  for(const item of items){
-   const d=item.distance=distanceToBounds(x,n,item.entry.boundsBlender);
-   const {level,visible,unload}=chooseCampusLevel(d,item.level,mobile);
-   if(level==='lod0'&&!item.detail&&!item.pending&&performance.now()>item.retryAfter){
-    item.pending=true;
-    loadAsset(loader,item.entry,'lod0',reflectionTarget.texture).then(root=>{
-     if(item.distance>180){dispose(root);return;}
-     item.detail=root;root.visible=false;group.add(root);
-    }).catch(error=>{item.retryAfter=performance.now()+30000;console.warn('Retaining lower-detail model',item.entry.name,error);})
-    .finally(()=>{item.pending=false;});
+  const old=activeTiles;activeTiles=new Map();
+  for(const tile of tileItems){
+   const d=distanceToBounds(x,n,tile.entry.boundsBlender);tile.distance=d;
+   if(tile.root){
+    tile.root.visible=d<(mobile?255:340);
+    if(tile.root.visible)activeTiles.set(tile.entry.tile,tile.entry.replace);
+    if(d>(mobile?430:530)){dispose(tile.root);tile.root=null;}
    }
-   if(unload&&item.detail){dispose(item.detail);item.detail=null;}
-   item.level=level==='lod0'&&item.detail?'lod0':'lod1';
-   item.base.visible=visible&&item.level==='lod1';
-   if(item.detail)item.detail.visible=visible&&item.level==='lod0';
   }
+  if(old.size!==activeTiles.size||[...activeTiles.keys()].some(k=>!old.has(k)))syncTiles();
+  const wanted=tileItems.filter(t=>!t.root&&!t.pending&&performance.now()>t.retryAfter&&t.distance<(mobile?255:340)).sort((a,b)=>a.distance-b.distance);
+  for(const tile of wanted){
+   if(inFlight>=(mobile?2:3))break;
+   inFlight++;tile.pending=true;
+   newRoot(tile.entry,'lod1').then(root=>{tile.root=root;root.visible=false;group.add(root);renderer.shadowMap.needsUpdate=true;}).catch(error=>{tile.retryAfter=performance.now()+30000;console.warn('Mapped surface retained',tile.entry.name,error);}).finally(()=>{tile.pending=false;inFlight--;});
+  }
+  const near=items.sort((a,b)=>distanceToBounds(x,n,a.entry.boundsBlender)-distanceToBounds(x,n,b.entry.boundsBlender));
+  for(const item of near){
+   const d=item.distance=distanceToBounds(x,n,item.entry.boundsBlender),choice=chooseCampusLevel(d,item.level,mobile);
+   if(choice.level==='lod0'&&!item.detail&&!item.pending&&detailFlight<(mobile?1:2)&&performance.now()>item.retryAfter){
+    item.pending=true;detailFlight++;
+    newRoot(item.entry,'lod0').then(root=>{if(item.distance>180){dispose(root);return;}item.detail=root;root.visible=false;group.add(root);renderer.shadowMap.needsUpdate=true;})
+    .catch(error=>{item.retryAfter=performance.now()+30000;console.warn('Retaining lower-detail model',item.entry.name,error);})
+    .finally(()=>{item.pending=false;detailFlight--;});
+   }
+   if(choice.unload&&item.detail){dispose(item.detail);item.detail=null;}
+   item.level=choice.level==='lod0'&&item.detail?'lod0':'lod1';
+   item.base.visible=choice.visible&&item.level==='lod1';
+   if(item.detail)item.detail.visible=choice.visible&&item.level==='lod0';
+  }
+  for(const item of environment)if(item.entry.kind==='public')item.root.visible=distanceToBounds(x,n,item.entry.boundsBlender)<(mobile?230:350);
  }
- return {root:group,ids:new Set(items.map(i=>i.entry.id)),update,stats:()=>({assets:items.map(i=>({name:i.entry.name,level:i.level,visible:i.base.visible||!!i.detail?.visible,pending:i.pending})),failed:failures})};
+ return {root:group,ids:new Set(items.map(i=>i.entry.id)),environmentNames:new Set(environment.map(i=>i.entry.name)),attachCity(c){city=c;syncTiles();},update,
+ stats:()=>({assets:items.map(i=>({id:i.entry.id,name:i.entry.name,level:i.level,visible:i.base.visible||!!i.detail?.visible,pending:i.pending})),environment:environment.map(i=>i.entry.name),surfaceTiles:[...activeTiles.keys()],pendingSurfaces:inFlight,failed:failures})};
 }

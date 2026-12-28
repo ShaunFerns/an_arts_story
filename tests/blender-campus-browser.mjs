@@ -1,24 +1,37 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+const base='http://127.0.0.1:8765/geo/?city=1&start=east-quad&test=1&blender=1';
 try {
  for(const device of ['desktop','mobile']){
   const page=await browser.newPage({viewport:device==='desktop'?{width:1280,height:800}:{width:430,height:850},isMobile:device==='mobile',hasTouch:device==='mobile'});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:8765/geo/?city=1&start=east-quad&test=1&blender=1&device='+device,{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.__artsGeo?.ready,{},{timeout:120000});
+  const errors=[];const failures=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='warning'&&/Retaining|unavailable|mismatch/.test(m.text()))console.log(device,m.text());});
+  page.on('requestfailed',r=>{if(r.url().includes('blender-campus'))failures.push(r.url()+' '+r.failure()?.errorText);});
+  await page.goto(base+'&device='+device,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__artsGeo?.ready,{},{timeout:180000});
   const stats=await page.evaluate(()=>window.__artsGeo.blenderCampus);
-  assert.equal(stats?.assets.length,3,JSON.stringify(stats));assert.equal(stats.failed.length,0);
-  await page.waitForFunction(()=>window.__artsGeo.blenderCampus.assets.some(x=>x.name==='East Quad'&&x.visible),{},{timeout:20000});
-  await page.screenshot({path:'/tmp/blender-campus-'+device+'.png',timeout:90000});
+  console.log(device,'startup',JSON.stringify(stats));assert.equal(stats?.assets.length,18,JSON.stringify(stats));assert.deepEqual(stats.failed,[]);
+  assert.equal(stats.environment.length,4);assert(stats.environment.includes('campus-terrain'));
+  await page.waitForFunction(()=>window.__artsGeo.blenderCampus.assets.some(x=>x.name==='East Quad'&&x.visible)&&window.__artsGeo.blenderCampus.surfaceTiles.length>=2,{},{timeout:100000});
+  await page.screenshot({path:'/tmp/blender-campus-'+device+'.png',timeout:120000});
   console.log(device,JSON.stringify(await page.evaluate(()=>({campus:window.__artsGeo.blenderCampus,performance:window.__artsGeo.performance}))));
-  assert.deepEqual(errors,[]);await page.close();
+  if(device==='desktop'){
+   for(const [name,x,n,tx,tn] of [['central-quad',-166,111,-150,153],['academic-hub',-247,95,-240,140],['rathdown',23,10,0,0]]){
+    const pose=await page.evaluate(async p=>window.__artsGeo.reviewArchitecturalPose(...p),[x,n,tx,tn]);console.log(name,pose);
+    await page.waitForFunction(()=>window.__artsGeo.blenderCampus.surfaceTiles.length>=2,{},{timeout:90000});await page.waitForTimeout(1500);
+    await page.screenshot({path:'/tmp/blender-campus-'+name+'.png',timeout:120000});
+   }
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);await page.close();
  }
- // Simulate a missing building. The regular OSM/hero renderer must still start.
+ // Simulate absent architecture and terrain. Legacy rendering and collision
+ // must remain usable with the failed resources never hiding fallback objects.
  const page=await browser.newPage();
- await page.route('**/central-quad-lod1.glb.gz',route=>route.abort());
- await page.goto('http://127.0.0.1:8765/geo/?city=1&start=east-quad&test=1&blender=1',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__artsGeo?.ready,{},{timeout:120000});
+ await page.route('**/central-quad-lod1.glb.gz*',route=>route.abort());
+ await page.route('**/campus-terrain.glb.gz*',route=>route.abort());
+ await page.goto(base,{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.__artsGeo?.ready,{},{timeout:180000});
  const stats=await page.evaluate(()=>window.__artsGeo.blenderCampus);
- assert.equal(stats.assets.length,2);assert(stats.failed.includes('Central Quad'));
+ assert.equal(stats.assets.length,17);assert(stats.failed.includes('Central Quad'));assert(stats.failed.includes('campus-terrain'));assert(!stats.environment.includes('campus-terrain'));
+ console.log('fallback',JSON.stringify(stats.failed));
 } finally{await browser.close();}

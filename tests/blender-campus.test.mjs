@@ -15,7 +15,8 @@ test('distance to world bounds and profile hysteresis',()=>{
  assert.equal(chooseCampusLevel(200,'lod0',true).unload,true);
 });
 test('all compressed assets decode and match manifest digest',async()=>{
- for(const a of manifest.assets)for(const level of Object.values(a.levels)){
+ assert.equal(manifest.assets.length,18);assert.equal(manifest.environment.length,20);
+ for(const a of [...manifest.assets,...manifest.environment])for(const level of Object.values(a.levels)){
   const raw=await readFile(new URL(level.gzipFile,base));
   const b=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
   const bytes=await decodeCampusGlb(b,level.bytes);

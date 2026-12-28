@@ -5,7 +5,7 @@ import {createCityMaterials,facadeStyle,facadeGeometry,roofDesign,pitchedRoof,la
 import {makeCollisionWorld,barrierDimensions} from '../../collision.mjs';
 import {TILE,bounds,key,centre,insideBounds,estimatedUrbanHeight,legacyCovered,distanceToSegment,inPolygon,featuresWithin,roadWidth,speedFor,railPath} from './city-logic.mjs';
 
-export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,heroIds=new Set(),authoring=false}={}){
+export async function createCityWorld(scene,core,groundHeight,detailMaterials=null,{mobile=false,unified=true,heroIds=new Set(),authoring=false,architectural=false}={}){
  const url=new URL('../../city-data/',import.meta.url), ids=new Map(core.features.map(f=>[f.id,f]));
  let manifest=null;
  try{
@@ -20,10 +20,11 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   if(kind==='land'&&!(['grass','forest','meadow','recreation_ground'].includes(f.tags.landuse)||['park','garden','pitch'].includes(f.tags.leisure)||['wood','grassland'].includes(f.tags.natural)))continue;
   const k=key(...centre(f.coords));if(!fallback.has(k))fallback.set(k,[]);fallback.get(k).push({...f,kind});
  }
+ let architecturalSurfaces=new Map();
  const tiles=new Map(),pending=new Map(),failed=new Map(), loaded=new Set();
  const mats=Object.fromEntries(Object.entries({street:0x626568,walk:0xadaba3,brick:0x9c7969,stone:0xb8b3a5,cream:0xc9beaa,roof:0x57595b,green:0x6e8c60,water:0x597c89,rail:0x6b6660,wall:0x9e998c,bridge:0x63666a}).map(([k,color])=>[k,new THREE.MeshStandardMaterial({color,roughness:.92})]));
  Object.assign(mats,detailMaterials||createCityMaterials());
- if(unified||mobile)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors});
+ if(mobile||unified&&!architectural)for(const [k,m] of Object.entries(mats))mats[k]=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors});
  if(unified)mats.shade=new THREE.MeshBasicMaterial({color:0x31464b,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
  const root=new THREE.Group();root.name='Progressively loaded Dublin context';scene.add(root);
  // The existing 2.2 km terrain contains a locally lowered Broadstone area.
@@ -54,7 +55,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  function build(k,features){
   const group=new THREE.Group();group.name='City chunk '+k; const batches=new Map(),obstacles=[],waters=[],bridges=[];const art={roofs:0,shops:0,trees:0,landmarks:0};
   let buildingBatch=null;const individualBuildings=[];
-  const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if(authoring&&m==='shade'){g.dispose();return;}const target=buildingBatch?.batches||batches;if(!target.has(m))target.set(m,[]);target.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
+  const add=(m,g)=>{if(!g)return;if(!mats[m]){g.dispose();return;}if((authoring||architectural&&!mobile)&&m==='shade'){g.dispose();return;}const target=buildingBatch?.batches||batches;if(!target.has(m))target.set(m,[]);target.get(m).push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();};
   function individualMesh(item){
    const parts=[],materialList=[];
    for(const [name,geoms] of item.batches){
@@ -195,7 +196,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   for(const item of individualBuildings)individualMesh(item);
   for(const [name,geoms] of batches){if(!geoms.length)continue;
    const merged=mergeGeometries(geoms);geoms.forEach(g=>g.dispose());if(!merged)continue;
-   const mesh=new THREE.Mesh(merged,mats[name]);mesh.name=name;if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&!unified;mesh.castShadow=!unified&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));group.add(mesh);
+   const mesh=new THREE.Mesh(merged,mats[name]);mesh.name=name;if(name==='shade')mesh.renderOrder=2;mesh.receiveShadow=!mobile&&(!unified||architectural);mesh.castShadow=(!unified||architectural)&&!mobile&&(name.startsWith('facade-')||name.startsWith('entry-')||['blank','slate','trunk','leaf','leaf2','lamp'].includes(name));if(architecturalSurfaces.get(k)?.includes(name))mesh.visible=false;group.add(mesh);
   }
   group.updateMatrixWorld(true);root.add(group);
   const collider=makeCollisionWorld(obstacles,{worldRadius:Infinity,worldExtent:Infinity,cellSize:18});
@@ -242,6 +243,7 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
  for(const [name,rx,fallbackPosition] of [['Linenhall',/linenhall/i,null],['Bolton Street',/bolton street/i,toLocal(53.35122,-6.26864)],['Aungier Street',/aungier street/i,toLocal(53.33885,-6.2673)]]){
   const l=all.find(f=>rx.test(f.name)); if(l||fallbackPosition)destinations.push({name,position:l?.position||fallbackPosition,available:!!manifest||Math.hypot(...(l?.position||fallbackPosition))<950});
  }
+ if(architectural)destinations.push({name:'Central Quad',position:[-163,116],available:true},{name:'Academic Hub & Library',position:[-240,115],available:true},{name:'Greenway Hub',position:[-50,53],available:true});
  const {bike,animate:animateBike}=createBicycle();scene.add(bike);
  const {walker,animate:animateWalker}=createWalker();scene.add(walker);
  const tram=new THREE.Group(),shell=new THREE.MeshStandardMaterial({color:0xb1b5b3,roughness:.65}),dark=new THREE.MeshStandardMaterial({color:0x263e48,roughness:.6}),purple=new THREE.MeshStandardMaterial({color:0x80648a});
@@ -260,5 +262,6 @@ export async function createCityWorld(scene,core,groundHeight,detailMaterials=nu
   return {path,to,from,i:0,offset:0};
  }
  function readyFor(x,n){return getOwners(key(x,n)).every(k=>loaded.has(k));}
- return {manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,walker,animateWalker,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
+ function setArchitecturalSurfaceTiles(next){architecturalSurfaces=next;for(const [k,t] of tiles)for(const m of t.group.children)if(m.isMesh&&['asphalt','curb','cycle','grass','lamp','lampglass','leaf','leaf2','mark','paving','steel','trunk','wall'].includes(m.name))m.visible=!next.get(k)?.includes(m.name);}
+ return {setArchitecturalSurfaceTiles,manifest,tram,stops,railJourney,readyFor,destinations,update,blocked,bike,tiles,pending,failed,loaded,walker,animateWalker,features:()=>[...tiles.values()].flatMap(t=>t.features),stats:()=>({source:manifest?'Expanded OSM snapshot':'Existing 1 km snapshot only',profile:mobile?'mobile':'desktop',artDirection:unified?'stylised':'legacy',visuals:[...tiles.values()].reduce((a,t)=>({roofs:a.roofs+t.art.roofs,shops:a.shops+t.art.shops,trees:a.trees+t.art.trees,landmarks:a.landmarks+t.art.landmarks}),{roofs:0,shops:0,trees:0,landmarks:0}),chunks:tiles.size,pending:pending.size,failed:failed.size}),speedFor,animateBike};
 }
